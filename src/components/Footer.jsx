@@ -3,7 +3,7 @@ import { PROFILE } from "../data/portfolioData";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-base)] py-8">
+    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-base)] pt-8 pb-20 lg:pb-8">
       <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
         <div>
           © {new Date().getFullYear()} {PROFILE.name} · Ahmedabad, India

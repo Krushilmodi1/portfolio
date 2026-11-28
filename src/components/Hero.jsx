@@ -1,4 +1,4 @@
-import { ArrowDownRight, Download, Eye, Github, Linkedin } from "lucide-react";
+import { ArrowDownRight, Eye, Github, Linkedin, Sparkles } from "lucide-react";
 import profile512 from "../assets/profile-512.webp";
 import profile256 from "../assets/profile-256.webp";
 import {
@@ -8,8 +8,7 @@ import {
   RESUME_VIEW_URL,
 } from "../data/portfolioData";
 
-export default function Hero({ resolvedTheme }) {
-  // Load ONLY the active theme's responsive mountain background (<35 KB desktop / <=15 KB mobile)
+export default function Hero({ resolvedTheme, onOpenAssistant }) {
   const bgDesktop =
     resolvedTheme === "dark"
       ? "/backgrounds/obsidian-1600.webp"
@@ -22,9 +21,8 @@ export default function Hero({ resolvedTheme }) {
   return (
     <section
       id="home"
-      className="relative min-h-[92vh] sm:min-h-[88vh] flex items-center pt-24 pb-16 sm:pt-28 sm:pb-20 overflow-hidden"
+      className="relative min-h-[88vh] flex items-center pt-24 pb-16 sm:pt-28 sm:pb-20 overflow-hidden"
     >
-      {/* Active-theme atmospheric mountain photograph */}
       <picture aria-hidden="true" className="absolute inset-0 pointer-events-none select-none">
         <source media="(max-width: 767px)" srcSet={bgMobile} type="image/webp" />
         <img
@@ -36,7 +34,6 @@ export default function Hero({ resolvedTheme }) {
         />
       </picture>
 
-      {/* Directional scrim + bottom horizon melt */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none"
@@ -44,24 +41,21 @@ export default function Hero({ resolvedTheme }) {
       />
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-36 pointer-events-none"
+        className="absolute inset-x-0 bottom-0 h-32 pointer-events-none"
         style={{ background: "var(--hero-bottom-fade)" }}
       />
 
       <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 w-full">
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Editorial typography left column (7 cols) */}
+          {/* Editorial introduction (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass-surface text-xs font-medium text-[var(--text-secondary)]">
-              <span
-                aria-hidden="true"
-                className="w-2 h-2 rounded-full bg-emerald-500"
-              />
+              <span aria-hidden="true" className="w-2 h-2 rounded-full bg-emerald-500" />
               <span>{PROFILE.availability}</span>
             </div>
 
             <div className="space-y-3">
-              <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--accent-strong)]">
+              <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-[var(--accent-strong)]">
                 {PROFILE.headline}
               </p>
 
@@ -69,48 +63,56 @@ export default function Hero({ resolvedTheme }) {
                 {PROFILE.name}
               </h1>
 
-              <p className="text-lg sm:text-2xl font-normal italic text-[var(--text-secondary)] pt-1">
-                {PROFILE.tagline}
+              <p className="text-base sm:text-xl font-medium text-[var(--text-secondary)]">
+                {PROFILE.subHeadline}
               </p>
             </div>
 
             <p className="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)] max-w-2xl">
-              {PROFILE.bio}
+              {PROFILE.heroIntro}
             </p>
 
-            {/* Focused Primary & Utility Controls */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            {/* Primary Actions (Explore My Work + View Resume) */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <a href="#projects" className="btn-primary">
-                <span>Explore Selected Work</span>
+                <span>Explore My Work</span>
                 <ArrowDownRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-
-              <a
-                href={RESUME_DOWNLOAD_URL}
-                download={RESUME_FILENAME}
-                className="btn-glass"
-              >
-                <Download className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
-                <span>Download PDF</span>
               </a>
 
               <a
                 href={RESUME_VIEW_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
+                className="btn-glass"
               >
-                <Eye className="w-4 h-4" aria-hidden="true" />
+                <Eye className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
                 <span>View Resume</span>
               </a>
+
+              <button
+                type="button"
+                onClick={() => onOpenAssistant && onOpenAssistant()}
+                className="btn-glass text-xs px-3.5"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+                <span>Ask My Portfolio</span>
+              </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-sm font-medium text-[var(--text-secondary)]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs sm:text-sm font-medium text-[var(--text-secondary)]">
+              <a
+                href={RESUME_DOWNLOAD_URL}
+                download={RESUME_FILENAME}
+                className="hover:text-[var(--text-primary)] underline-offset-4 hover:underline transition"
+              >
+                Download PDF
+              </a>
+              <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
               <a
                 href={PROFILE.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 whitespace-nowrap hover:text-[var(--text-primary)] transition"
+                className="inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition"
               >
                 <Github className="w-4 h-4" aria-hidden="true" />
                 <span>GitHub</span>
@@ -120,25 +122,23 @@ export default function Hero({ resolvedTheme }) {
                 href={PROFILE.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 whitespace-nowrap hover:text-[var(--text-primary)] transition"
+                className="inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition"
               >
                 <Linkedin className="w-4 h-4" aria-hidden="true" />
                 <span>LinkedIn</span>
               </a>
-              <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
-              <span className="whitespace-nowrap">Ahmedabad, India</span>
             </div>
           </div>
 
-          {/* Authentic portrait right column (5 cols) */}
+          {/* Authentic portrait without any memorial-style academic date badges */}
           <div className="lg:col-span-5 flex justify-start lg:justify-end">
-            <div className="glass-surface rounded-3xl p-3 sm:p-4 max-w-[300px] sm:max-w-[340px] w-full">
+            <figure className="glass-surface rounded-3xl p-3 sm:p-4 max-w-[290px] sm:max-w-[330px] w-full m-0">
               <div className="aspect-square rounded-2xl overflow-hidden bg-[var(--bg-secondary)]">
                 <img
                   src={profile512}
                   srcSet={`${profile256} 256w, ${profile512} 512w`}
-                  sizes="(max-width: 640px) 256px, 340px"
-                  alt="Krushil Modi"
+                  sizes="(max-width: 640px) 256px, 330px"
+                  alt="Portrait of Krushil Modi"
                   width="512"
                   height="512"
                   decoding="async"
@@ -146,21 +146,11 @@ export default function Hero({ resolvedTheme }) {
                   className="w-full h-full object-cover object-top"
                 />
               </div>
-
-              <div className="pt-3.5 px-1 flex items-center justify-between gap-2 text-xs">
-                <div>
-                  <div className="font-semibold text-[var(--text-primary)]">
-                    MSc Big Data Analytics &amp; AI
-                  </div>
-                  <div className="text-[var(--text-secondary)]">
-                    St. Xavier&apos;s College · Ahmedabad
-                  </div>
-                </div>
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[var(--accent-soft)] text-[var(--accent-strong)]">
-                  2025–2027
-                </span>
-              </div>
-            </div>
+              <figcaption className="pt-3 px-1 flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                <span className="font-semibold text-[var(--text-primary)]">{PROFILE.name}</span>
+                <span>Ahmedabad, Gujarat</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </div>

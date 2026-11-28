@@ -84,7 +84,7 @@ export default function ContactSection() {
                 Let&apos;s work together.
               </h2>
               <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] mt-3">
-                Open to Data Analytics, Artificial Intelligence / Machine Learning, and Software Engineering internships or research collaborations.
+                Open to Data Engineering, Data Analytics, Artificial Intelligence / Machine Learning, and Software Engineering roles or research collaborations.
               </p>
             </div>
 

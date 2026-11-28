@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { Sparkles } from "lucide-react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
+import PipelineShowcase from "./components/PipelineShowcase";
 import Projects from "./components/Projects";
 import ResearchSection from "./components/ResearchSection";
 import SkillsSection from "./components/SkillsSection";
@@ -13,9 +15,13 @@ import Footer from "./components/Footer";
 import ProjectCaseStudyPage from "./components/ProjectCaseStudyPage";
 import { PROJECTS } from "./data/portfolioData";
 
+const GlobalSearchModal = lazy(() => import("./components/GlobalSearchModal"));
+const AssistantWidget = lazy(() => import("./components/AssistantWidget"));
+
 const SECTION_IDS = [
   "home",
   "about",
+  "pipeline",
   "projects",
   "research",
   "skills",
@@ -47,8 +53,30 @@ export default function App() {
       return "system";
     }
   });
+  const [accent, setAccent] = useState(() => {
+    try {
+      return localStorage.getItem("krushil_accent") || "glacier";
+    } catch {
+      return "glacier";
+    }
+  });
+  const [reducedFx, setReducedFx] = useState(() => {
+    try {
+      return localStorage.getItem("krushil_reduced_fx") === "true";
+    } catch {
+      return false;
+    }
+  });
+
   const [resolvedTheme, setResolvedTheme] = useState(() => resolveTheme(themePref));
   const [activeSection, setActiveSection] = useState("home");
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return new URLSearchParams(window.location.search).get("open") === "assistant";
+  });
+
   const [routeProject, setRouteProject] = useState(() =>
     typeof window !== "undefined"
       ? findProjectByPath(window.location.pathname)
@@ -63,34 +91,43 @@ export default function App() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  // Keep page title accurate for both portfolio home and deep project case-study routes
+  // Global keyboard shortcut: Ctrl+K / Cmd+K opens Search
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   useEffect(() => {
     if (routeProject) {
       document.title = `${routeProject.shortTitle} | Krushil Modi`;
     } else {
       document.title =
-        "Krushil Modi — Data Analytics, AI & ML, Software Engineering";
+        "Krushil Modi — Aspiring Data Engineer | M.Sc. Big Data Analytics & AI";
     }
   }, [routeProject]);
 
-  // Sync theme class & system listener
+  // Sync theme, accent tint, and reduced effects
   useEffect(() => {
     const apply = (pref) => {
       const target = resolveTheme(pref);
       setResolvedTheme(target);
       const root = document.documentElement;
-      if (target === "dark") {
-        root.classList.add("dark");
-        root.dataset.theme = "dark";
-      } else {
-        root.classList.remove("dark");
-        root.dataset.theme = "light";
-      }
+      root.classList.toggle("dark", target === "dark");
+      root.dataset.theme = target;
+      root.dataset.accent = accent;
+      root.dataset.reducedFx = String(reducedFx);
     };
-
     apply(themePref);
     try {
       localStorage.setItem("krushil_theme_pref", themePref);
+      localStorage.setItem("krushil_accent", accent);
+      localStorage.setItem("krushil_reduced_fx", String(reducedFx));
     } catch {
       // ignore storage errors
     }
@@ -100,9 +137,8 @@ export default function App() {
     const listener = () => apply("system");
     mq.addEventListener("change", listener);
     return () => mq.removeEventListener("change", listener);
-  }, [themePref]);
+  }, [themePref, accent, reducedFx]);
 
-  // Lightweight section reveal + scroll-spy observer (re-attaches whenever returning to homepage)
   useEffect(() => {
     if (routeProject) return undefined;
 
@@ -116,12 +152,12 @@ export default function App() {
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -40px 0px" },
+      { threshold: 0.06, rootMargin: "0px 0px -30px 0px" },
     );
     revealEls.forEach((el) => revealObserver.observe(el));
 
     const handleScroll = () => {
-      const marker = window.scrollY + 140;
+      const marker = window.scrollY + 150;
       let current = SECTION_IDS[0];
       for (const id of SECTION_IDS) {
         const el = document.getElementById(id);
@@ -138,37 +174,46 @@ export default function App() {
     };
   }, [routeProject]);
 
-  const cycleTheme = () => {
-    setThemePref((prev) => {
-      if (prev === "system") return resolvedTheme === "dark" ? "light" : "dark";
-      if (prev === "light") return "dark";
-      return "system";
-    });
-  };
-
-  const openCaseStudy = (project) => {
+  const openCaseStudy = useCallback((project) => {
     if (!project?.slug) return;
     window.history.pushState({}, "", project.slug);
     setRouteProject(project);
     window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  }, []);
 
-  const navigateHomeSection = (sectionId = "home") => {
-    if (routeProject) {
-      window.history.pushState({}, "", "/");
-      setRouteProject(null);
-      setTimeout(() => {
-        if (sectionId === "home") {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } else {
-          document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
-        }
-      }, 60);
-    } else if (sectionId === "home") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
-    }
+  const openCaseStudyBySlug = useCallback(
+    (slug) => {
+      const proj = PROJECTS.find((p) => p.slug === slug);
+      if (proj) openCaseStudy(proj);
+    },
+    [openCaseStudy],
+  );
+
+  const navigateHomeSection = useCallback(
+    (sectionId = "home") => {
+      if (routeProject) {
+        window.history.pushState({}, "", "/");
+        setRouteProject(null);
+        setTimeout(() => {
+          if (sectionId === "home") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+          }
+        }, 60);
+      } else if (sectionId === "home") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+      }
+    },
+    [routeProject],
+  );
+
+  const resetAppearance = () => {
+    setThemePref("system");
+    setAccent("glacier");
+    setReducedFx(false);
   };
 
   return (
@@ -180,8 +225,15 @@ export default function App() {
       <Navbar
         activeSection={routeProject ? "projects" : activeSection}
         themePref={themePref}
-        onCycleTheme={cycleTheme}
+        onSetThemePref={setThemePref}
+        accent={accent}
+        onSetAccent={setAccent}
+        reducedFx={reducedFx}
+        onToggleReducedFx={setReducedFx}
+        onResetAppearance={resetAppearance}
         onNavigateSection={navigateHomeSection}
+        onOpenSearch={() => setSearchOpen(true)}
+        onOpenAssistant={() => setAssistantOpen(true)}
       />
 
       <main id="main-content" className="flex-1">
@@ -192,9 +244,17 @@ export default function App() {
           />
         ) : (
           <>
-            <Hero resolvedTheme={resolvedTheme} />
-            <About />
-            <Projects onOpenCaseStudy={openCaseStudy} />
+            <Hero
+              resolvedTheme={resolvedTheme}
+              onOpenAssistant={() => setAssistantOpen(true)}
+            />
+            <About onOpenAssistant={() => setAssistantOpen(true)} />
+            <PipelineShowcase />
+            <Projects
+              activeCategory={activeCategory}
+              onSelectCategory={setActiveCategory}
+              onOpenCaseStudy={openCaseStudy}
+            />
             <ResearchSection />
             <SkillsSection />
             <EducationCerts />
@@ -206,6 +266,40 @@ export default function App() {
       </main>
 
       <Footer />
+
+      {/* Lightweight lazy-loaded Global Search */}
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <GlobalSearchModal
+            onClose={() => setSearchOpen(false)}
+            onNavigateSection={navigateHomeSection}
+            onOpenCaseStudy={openCaseStudy}
+          />
+        </Suspense>
+      )}
+
+      {/* Lazy-load complete AI Assistant module only when opened (keeps initial bundle fast) */}
+      {assistantOpen ? (
+        <Suspense fallback={null}>
+          <AssistantWidget
+            isOpen={assistantOpen}
+            onToggleOpen={setAssistantOpen}
+            onNavigateSection={navigateHomeSection}
+            onOpenCaseStudyBySlug={openCaseStudyBySlug}
+            onFilterCategory={setActiveCategory}
+          />
+        </Suspense>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setAssistantOpen(true)}
+          aria-label="Open Ask My Portfolio assistant"
+          className="hidden lg:inline-flex fixed bottom-5 right-5 z-40 glass-nav-capsule rounded-full px-4 py-2.5 items-center gap-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+        >
+          <Sparkles className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+          <span>Ask My Portfolio</span>
+        </button>
+      )}
     </div>
   );
 }

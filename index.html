@@ -13,23 +13,26 @@
             (pref === 'system' &&
               window.matchMedia &&
               window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var root = document.documentElement;
           if (isDark) {
-            document.documentElement.classList.add('dark');
-            document.documentElement.dataset.theme = 'dark';
+            root.classList.add('dark');
+            root.dataset.theme = 'dark';
           } else {
-            document.documentElement.classList.remove('dark');
-            document.documentElement.dataset.theme = 'light';
+            root.classList.remove('dark');
+            root.dataset.theme = 'light';
           }
+          root.dataset.accent = localStorage.getItem('krushil_accent') || 'glacier';
+          root.dataset.reducedFx = String(localStorage.getItem('krushil_reduced_fx') === 'true');
         } catch (e) {}
       })();
     </script>
 
     <link rel="preconnect" href="https://api.web3forms.com" crossorigin />
 
-    <title>Krushil Modi — Data Analytics, AI &amp; ML, Software Engineering</title>
+    <title>Krushil Modi — Aspiring Data Engineer | M.Sc. Big Data Analytics &amp; AI</title>
     <meta
       name="description"
-      content="Portfolio of Krushil Modi — MSc in Big Data Analytics &amp; AI student at St. Xavier's College, Ahmedabad. Building spatial deep learning models, fraud detection ML pipelines, statistical research, and full-stack web applications."
+      content="Portfolio of Krushil Modi — Aspiring Data Engineer and MSc in Big Data Analytics &amp; AI student at St. Xavier's College, Ahmedabad. Python &amp; SQL ETL pipelines, geospatial ML, behavioral research, and full-stack software."
     />
     <meta
       name="keywords"

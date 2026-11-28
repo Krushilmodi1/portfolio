@@ -2,18 +2,17 @@ import { useState } from "react";
 import { ArrowLeft, AlertCircle, ExternalLink, FolderGit2, Layers, SlidersHorizontal } from "lucide-react";
 
 const COHORT_BENCHMARKS = [
-  { label: "Low Usage Cohort (n = 41)", usageMean: "1.54", attentionFrag: "1.90", medianGpa: "~8.2 / 10" },
-  { label: "Moderate Usage Cohort (n = 102)", usageMean: "2.82", attentionFrag: "2.84", medianGpa: "~7.2 / 10" },
-  { label: "High Usage Cohort (n = 64)", usageMean: "3.96", attentionFrag: "3.65", medianGpa: "~5.7 / 10" },
+  { label: "Low Usage Group (n = 41)", usageMean: "1.54", attentionFrag: "1.90", medianGpa: "~8.2 / 10" },
+  { label: "Moderate Usage Group (n = 102)", usageMean: "2.82", attentionFrag: "2.84", medianGpa: "~7.2 / 10" },
+  { label: "High Usage Group (n = 64)", usageMean: "3.96", attentionFrag: "3.65", medianGpa: "~5.7 / 10" },
 ];
 
 export default function ProjectCaseStudyPage({ project, onBack }) {
-  // Strictly educational anonymized cohort explorer for Short-Form Video (uses aggregate survey distributions, zero PII)
   const [usageIdx, setUsageIdx] = useState(1);
   const selectedCohort = COHORT_BENCHMARKS[usageIdx];
 
   return (
-    <div className="pt-24 pb-20 max-w-5xl mx-auto px-5 sm:px-8 space-y-10">
+    <div className="pt-24 pb-24 max-w-5xl mx-auto px-5 sm:px-8 space-y-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <button
           type="button"
@@ -66,20 +65,22 @@ export default function ProjectCaseStudyPage({ project, onBack }) {
           {project.live && (
             <a
               href={project.live}
-              target={project.live.startsWith("/") ? undefined : "_blank"}
-              rel={project.live.startsWith("/") ? undefined : "noopener noreferrer"}
+              target="_blank"
+              rel="noopener noreferrer"
               className="btn-primary text-xs py-2.5 px-5"
             >
-              <span>Launch {project.liveLabel || "Live Demo"}</span>
+              <span>{project.liveLabel || "Open Live Dashboard"}</span>
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           )}
           {project.companionDemo && (
             <a
               href={project.companionDemo}
+              target="_blank"
+              rel="noopener noreferrer"
               className="btn-glass text-xs py-2.5 px-5"
             >
-              <span>Launch {project.companionLabel || "Public Explorer"}</span>
+              <span>{project.companionLabel || "Open Risk Explorer"}</span>
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           )}
@@ -95,9 +96,9 @@ export default function ProjectCaseStudyPage({ project, onBack }) {
         </div>
       </header>
 
-      {/* Visual Architecture Flow (Verified Pipeline Stages) */}
+      {/* Architecture Stages */}
       {project.architectureSteps?.length > 0 && (
-        <section className="editorial-panel rounded-2xl p-6 space-y-4">
+        <section className="editorial-panel rounded-3xl p-6 space-y-4">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-strong)]">
             Implemented System Architecture &amp; Data Flow
           </h2>
@@ -105,7 +106,7 @@ export default function ProjectCaseStudyPage({ project, onBack }) {
             {project.architectureSteps.map((step) => (
               <div
                 key={step.stage}
-                className="rounded-xl p-3.5 bg-[var(--bg-secondary)]/55 border border-[var(--border-subtle)]"
+                className="rounded-2xl p-3.5 bg-[var(--bg-secondary)]/55 border border-[var(--border-subtle)]"
               >
                 <div className="text-xs font-mono font-bold text-[var(--accent-strong)]">
                   {step.stage}
@@ -136,7 +137,7 @@ export default function ProjectCaseStudyPage({ project, onBack }) {
 
         <div className="editorial-panel rounded-3xl p-6 space-y-4">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-strong)]">
-            My Contribution &amp; Architecture
+            My Contribution &amp; Pipeline
           </h2>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
             {project.contribution}
@@ -148,22 +149,28 @@ export default function ProjectCaseStudyPage({ project, onBack }) {
         </div>
       </section>
 
-      {/* Anonymized Cohort Interactive Explorer exclusively on Short-Form Video Case Study */}
+      {/* Group Comparison Benchmark Summary (Strictly aggregated, no individual scoring) */}
       {project.id === "shortform-video" && (
         <section className="editorial-panel rounded-3xl p-6 sm:p-8 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent-strong)]">
                 <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Anonymized Cohort Explorer (n = 207)</span>
+                <span>Aggregated Cluster Comparison (n = 207)</span>
               </span>
               <h2 className="text-xl font-bold text-[var(--text-primary)] mt-1">
-                K-Means Behavioral Segments &amp; Observed GPA Distributions
+                Observed Group Summaries (No Individual Student Scoring)
               </h2>
             </div>
-            <span className="text-xs text-[var(--text-muted)]">
-              Aggregated cohort statistics · zero respondent PII
-            </span>
+            <a
+              href="/demos/shortform-video/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary text-xs py-2 px-4"
+            >
+              <span>Launch 7-Tab Research Explorer</span>
+              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -197,7 +204,7 @@ export default function ProjectCaseStudyPage({ project, onBack }) {
               </div>
             </div>
             <div className="rounded-2xl p-4 bg-[var(--bg-secondary)]/55 border border-[var(--border-subtle)]">
-              <div className="text-xs text-[var(--text-muted)]">Observed Cohort Median GPA</div>
+              <div className="text-xs text-[var(--text-muted)]">Observed Group Median GPA</div>
               <div className="text-2xl font-bold text-[var(--accent-strong)] mt-1">
                 {selectedCohort.medianGpa}
               </div>
@@ -206,7 +213,7 @@ export default function ProjectCaseStudyPage({ project, onBack }) {
         </section>
       )}
 
-      {/* Results & Authentic Visualizations */}
+      {/* Results & Visualizations */}
       {project.results?.length > 0 && (
         <section className="editorial-panel rounded-3xl p-6 sm:p-8 space-y-4">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-strong)]">
@@ -259,7 +266,6 @@ export default function ProjectCaseStudyPage({ project, onBack }) {
         </section>
       )}
 
-      {/* Stack */}
       <div className="editorial-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2">
           {project.tech.map((t) => (
@@ -272,7 +278,7 @@ export default function ProjectCaseStudyPage({ project, onBack }) {
           ))}
         </div>
         <button type="button" onClick={onBack} className="btn-glass text-xs py-2 px-4">
-          ← Return to Portfolio Overview
+          &larr; Return to Portfolio Overview
         </button>
       </div>
     </div>

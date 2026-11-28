@@ -65,8 +65,9 @@ npx vite preview --port 4173
 
 ---
 
-## Performance, Accessibility & Privacy Notes
+## Performance, Accessibility & AI Configuration
 
-- Only the active theme's responsive mountain background WebP (`≤ 33 KB` desktop, `≤ 15 KB` mobile) is loaded during initial render; project and research graphics load lazily below the fold.
-- Targets semantic HTML landmarks, keyboard navigation (`Escape` dismissal for modals and lightboxes), `prefers-reduced-motion` compliance, skip-to-content navigation, and visible focus outlines.
-- Excludes personal phone numbers from public DOM and structured JSON-LD metadata.
+- **AI Assistant (`netlify/functions/assistant.js`)**: Supports generative Q&A via Google Gemini when `GEMINI_API_KEY` is configured as a Netlify server-side environment variable (never exposed in client code). Without an external key configured, `src/utils/assistantEngine.js` operates cleanly in a clearly labeled **Verified Knowledge Fallback** mode grounded in `src/data/assistantKnowledge.json`.
+- **Adding Projects or Updating Resume Links**: Add entries in `src/data/projectRegistry.json`, run `python scripts/update_resume_links.py` to refresh PDF annotations while checking `0` text/pixel diff, and run `python pipelines/etl_warehouse_demo.py` + `python -m unittest discover -s pipelines` to verify the SQLite ETL demo.
+- **Optimization**: Only the active theme's responsive background WebP (`≤ 33 KB` desktop, `≤ 15 KB` mobile) loads initially; Search and AI Assistant dialogs are dynamically code-split (`React.lazy`).
+- **Privacy & Integrity**: Excludes personal phone numbers from public DOM and JSON-LD metadata and never exposes raw respondent records.

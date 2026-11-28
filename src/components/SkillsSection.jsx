@@ -17,7 +17,7 @@ export default function SkillsSection() {
           </h2>
         </div>
         <p className="text-sm text-[var(--text-secondary)] max-w-md">
-          Every listed technology connects directly to verified repositories, research notebooks, or academic coursework—no arbitrary percentage bars.
+          Every listed technology connects directly to verified projects, distinguishing applied work from academic study—no arbitrary skill percentages.
         </p>
       </div>
 
@@ -25,7 +25,7 @@ export default function SkillsSection() {
         {EVIDENCE_SKILLS.map((group, idx) => (
           <div
             key={group.domain}
-            className="editorial-panel rounded-2xl p-6 sm:p-7 space-y-5"
+            className="editorial-panel rounded-3xl p-6 sm:p-7 space-y-5"
           >
             <div className="space-y-1.5 pb-3 border-b border-[var(--border-subtle)]">
               <div className="flex items-center justify-between gap-2">
@@ -33,7 +33,7 @@ export default function SkillsSection() {
                   0{idx + 1}
                 </span>
                 <span className="text-[11px] font-medium text-[var(--text-muted)]">
-                  Verified Practice &amp; Study
+                  Grounded in Evidence
                 </span>
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
@@ -46,20 +46,25 @@ export default function SkillsSection() {
 
             <ul className="space-y-2.5">
               {group.items.map((item) => {
-                const isExternal = item.link.startsWith("http");
+                const openBlank = Boolean(item.external);
                 return (
                   <li key={item.name}>
                     <a
                       href={item.link}
-                      target={isExternal ? "_blank" : undefined}
-                      rel={isExternal ? "noopener noreferrer" : undefined}
-                      className="group flex items-start justify-between gap-3 rounded-xl p-3 bg-[var(--bg-secondary)]/55 border border-[var(--border-subtle)] hover:border-[var(--accent)] transition"
+                      target={openBlank ? "_blank" : undefined}
+                      rel={openBlank ? "noopener noreferrer" : undefined}
+                      className="group flex items-start justify-between gap-3 rounded-2xl p-3 bg-[var(--bg-secondary)]/55 border border-[var(--border-subtle)] hover:border-[var(--accent)] transition"
                     >
                       <div className="min-w-0">
-                        <div className="text-sm font-semibold text-[var(--text-primary)]">
-                          {item.name}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-[var(--text-primary)]">
+                            {item.name}
+                          </span>
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)]">
+                            {item.status}
+                          </span>
                         </div>
-                        <div className="text-xs text-[var(--text-secondary)] mt-0.5 leading-snug">
+                        <div className="text-xs text-[var(--text-secondary)] mt-1 leading-snug">
                           {item.proof}
                         </div>
                       </div>

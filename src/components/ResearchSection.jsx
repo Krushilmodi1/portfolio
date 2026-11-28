@@ -75,9 +75,11 @@ export default function ResearchSection() {
             {study.liveUrl && (
               <a
                 href={study.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn-primary text-xs py-2 px-4"
               >
-                <span>Interactive Explorer</span>
+                <span>Open Dashboard</span>
                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             )}

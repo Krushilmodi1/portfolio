@@ -1196,51 +1196,239 @@ window.SHORTFORM_RESEARCH_DATA = {
       "importance": 7.3
     }
   ],
-  "explorerSurrogate": {
-    "intercept": 9.9098,
-    "coefs": [
-      -0.1975,
-      -0.2476,
-      -0.245,
-      -0.2228,
-      -0.1064
-    ],
-    "scalerMean": [
-      2.9203,
-      2.9042,
-      2.9662,
-      2.9388,
-      2.9034
-    ],
-    "scalerScale": [
-      1.1655,
-      0.8312,
-      1.1526,
-      1.0904,
-      0.7651
-    ],
-    "centroids": {
-      "High Usage": [
-        0.8929,
-        0.8954,
-        0.9693,
-        0.9732,
-        0.1399
-      ],
-      "Moderate Usage": [
-        -0.0851,
-        -0.0774,
-        -0.1691,
-        -0.0548,
-        -0.0659
-      ],
-      "Low Usage": [
-        -1.182,
-        -1.2052,
-        -1.0922,
-        -1.3829,
-        -0.0544
-      ]
+  "leakageAblation": [
+    {
+      "featureSet": "Full Notebook Features (5 Subscales + K-Means Cluster)",
+      "rfR2": 0.7942,
+      "rfRmse": 0.4348,
+      "lrR2": 0.7841,
+      "lrRmse": 0.4453
+    },
+    {
+      "featureSet": "Without Unsupervised Cluster Label (5 Subscales Only)",
+      "rfR2": 0.7166,
+      "rfRmse": 0.5102,
+      "lrR2": 0.7015,
+      "lrRmse": 0.5236
+    },
+    {
+      "featureSet": "Excluding Academic-Impact Self-Report (Leakage Check: 4 Behavioural Subscales)",
+      "rfR2": 0.7192,
+      "rfRmse": 0.5078,
+      "lrR2": 0.7079,
+      "lrRmse": 0.5179
     }
-  }
+  ],
+  "predVsObserved": [
+    {
+      "actual": 7.41,
+      "predicted": 7.24,
+      "residual": 0.17
+    },
+    {
+      "actual": 5.58,
+      "predicted": 5.64,
+      "residual": -0.06
+    },
+    {
+      "actual": 6.43,
+      "predicted": 5.67,
+      "residual": 0.76
+    },
+    {
+      "actual": 8.32,
+      "predicted": 8.2,
+      "residual": 0.12
+    },
+    {
+      "actual": 7.43,
+      "predicted": 7.21,
+      "residual": 0.22
+    },
+    {
+      "actual": 7.32,
+      "predicted": 7.14,
+      "residual": 0.18
+    },
+    {
+      "actual": 6.53,
+      "predicted": 7.18,
+      "residual": -0.65
+    },
+    {
+      "actual": 7.72,
+      "predicted": 7.11,
+      "residual": 0.61
+    },
+    {
+      "actual": 6.74,
+      "predicted": 7.29,
+      "residual": -0.55
+    },
+    {
+      "actual": 7.31,
+      "predicted": 6.99,
+      "residual": 0.32
+    },
+    {
+      "actual": 7.87,
+      "predicted": 8.34,
+      "residual": -0.47
+    },
+    {
+      "actual": 6.86,
+      "predicted": 7.12,
+      "residual": -0.26
+    },
+    {
+      "actual": 6.81,
+      "predicted": 7.12,
+      "residual": -0.31
+    },
+    {
+      "actual": 6.72,
+      "predicted": 7.0,
+      "residual": -0.28
+    },
+    {
+      "actual": 7.98,
+      "predicted": 7.2,
+      "residual": 0.78
+    },
+    {
+      "actual": 5.45,
+      "predicted": 5.62,
+      "residual": -0.17
+    },
+    {
+      "actual": 7.49,
+      "predicted": 6.98,
+      "residual": 0.51
+    },
+    {
+      "actual": 7.59,
+      "predicted": 8.24,
+      "residual": -0.65
+    },
+    {
+      "actual": 7.88,
+      "predicted": 8.3,
+      "residual": -0.42
+    },
+    {
+      "actual": 8.53,
+      "predicted": 8.22,
+      "residual": 0.31
+    },
+    {
+      "actual": 6.03,
+      "predicted": 5.74,
+      "residual": 0.29
+    },
+    {
+      "actual": 5.44,
+      "predicted": 5.5,
+      "residual": -0.06
+    },
+    {
+      "actual": 8.14,
+      "predicted": 8.21,
+      "residual": -0.07
+    },
+    {
+      "actual": 6.93,
+      "predicted": 7.16,
+      "residual": -0.23
+    },
+    {
+      "actual": 5.54,
+      "predicted": 5.74,
+      "residual": -0.2
+    },
+    {
+      "actual": 7.14,
+      "predicted": 7.12,
+      "residual": 0.02
+    },
+    {
+      "actual": 5.21,
+      "predicted": 5.44,
+      "residual": -0.23
+    },
+    {
+      "actual": 6.69,
+      "predicted": 7.06,
+      "residual": -0.37
+    },
+    {
+      "actual": 6.32,
+      "predicted": 5.65,
+      "residual": 0.67
+    },
+    {
+      "actual": 5.71,
+      "predicted": 5.58,
+      "residual": 0.13
+    },
+    {
+      "actual": 7.22,
+      "predicted": 7.05,
+      "residual": 0.17
+    },
+    {
+      "actual": 5.94,
+      "predicted": 5.79,
+      "residual": 0.15
+    },
+    {
+      "actual": 5.77,
+      "predicted": 5.6,
+      "residual": 0.17
+    },
+    {
+      "actual": 6.12,
+      "predicted": 5.66,
+      "residual": 0.46
+    },
+    {
+      "actual": 5.27,
+      "predicted": 5.86,
+      "residual": -0.59
+    },
+    {
+      "actual": 7.1,
+      "predicted": 7.05,
+      "residual": 0.05
+    },
+    {
+      "actual": 7.43,
+      "predicted": 7.25,
+      "residual": 0.18
+    },
+    {
+      "actual": 8.96,
+      "predicted": 8.07,
+      "residual": 0.89
+    },
+    {
+      "actual": 5.51,
+      "predicted": 5.77,
+      "residual": -0.26
+    },
+    {
+      "actual": 6.79,
+      "predicted": 5.69,
+      "residual": 1.1
+    },
+    {
+      "actual": 7.64,
+      "predicted": 7.26,
+      "residual": 0.38
+    },
+    {
+      "actual": 7.68,
+      "predicted": 7.2,
+      "residual": 0.48
+    }
+  ]
 };

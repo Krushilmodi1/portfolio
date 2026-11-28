@@ -32,4 +32,8 @@
     <loc>https://krushilmodi.netlify.app/demos/upi-fraudguard/</loc>
     <priority>0.85</priority>
   </url>
+  <url>
+    <loc>https://krushilmodi.netlify.app/demos/data-pipeline/</loc>
+    <priority>0.85</priority>
+  </url>
 </urlset>

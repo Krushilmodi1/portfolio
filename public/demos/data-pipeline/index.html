@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spatial ETL &amp; SQLite Quality Warehouse | Krushil Modi</title>
+  <meta name="description" content="Reproducible Python + SQLite ETL pipeline validating, normalizing, and querying 1,661 spatial urban grid cells with automated unit tests and data quality checks." />
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("krushil_theme_pref") || "system";
+        var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var dark = pref === "dark" || (pref === "system" && sysDark);
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch (e) {
+        document.documentElement.classList.add("dark");
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #f5f7fa;
+      --bg-card: #ffffff;
+      --bg-soft: #e9eff4;
+      --border: #cad7e1;
+      --text: #142532;
+      --text-sec: #536778;
+      --accent: #386d94;
+      --green: #059669;
+      --amber: #d97706;
+      --shadow: 0 12px 30px -18px rgba(20, 37, 50, 0.14);
+    }
+    html.dark {
+      --bg-base: #080c12;
+      --bg-card: #101821;
+      --bg-soft: #192633;
+      --border: #344553;
+      --text: #f0f5f9;
+      --text-sec: #a8b7c5;
+      --accent: #8db9d5;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.65);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg-base); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55; overflow-x: clip;
+    }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+      backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1180px; margin: 0 auto; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); display: block; }
+    h1 { margin: 2px 0 0; font-size: clamp(1rem, 2.2vw, 1.35rem); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-link, .theme-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--bg-soft);
+      color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+    main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 18px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); min-width: 0; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .kpi { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .kpi-val { font-size: 1.4rem; font-weight: 700; }
+    .kpi-lbl { font-size: 12px; font-weight: 600; color: var(--accent); margin-top: 4px; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-sec); margin-top: 4px; }
+    .pass-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .stage-btn {
+      text-align: left; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--text); cursor: pointer; transition: border-color 150ms ease;
+    }
+    .stage-btn.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    pre {
+      background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; overflow-x: auto; font-size: 12px; line-height: 1.5; margin: 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--accent); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .table-scroll { overflow-x: auto; }
+    .chart-wrap { position: relative; width: 100%; height: 260px; }
+    .muted { color: var(--text-sec); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <span class="eyebrow">Data Engineering Demonstration · Python 3 + SQLite3 + Unittest</span>
+        <h1>Urban Spatial Grid ETL &amp; SQL Quality Warehouse</h1>
+      </div>
+      <div class="actions">
+        <a class="pill-link" href="/">&larr; Portfolio Home</a>
+        <a class="pill-link" href="https://github.com/Krushilmodi1/portfolio/tree/main/pipelines" target="_blank" rel="noopener noreferrer">Pipeline Source</a>
+        <a class="pill-link" href="/demos/urban-heat/" target="_blank" rel="noopener noreferrer">Urban Heat Map</a>
+        <button type="button" class="theme-btn" id="themeToggle">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2 style="margin:0 0 6px; font-size:1.15rem;">Reproducible ETL Pipeline &amp; Warehouse Summary</h2>
+      <p class="muted" style="margin:0 0 14px;">
+        Built cleanly with Python stdlib (<code>sqlite3</code>, <code>unittest</code>) over the 1,661-cell Ahmedabad research grid dataset: enforces schema contracts, checks coordinate &amp; spectral bounds, normalizes records across three foreign-key tables, and runs SQL analytical views.
+      </p>
+      <div class="grid-4" id="kpiGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 6px; font-size:1.1rem;">Interactive 6-Stage ETL Architecture</h2>
+      <p class="muted" style="margin:0;">Select any stage to inspect its inputs, transformations, SQL constraints, and automated quality controls.</p>
+      <div class="stages" id="stageList"></div>
+      <div class="kpi" style="margin-top:14px;" id="stageDetail"></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2 style="margin:0 0 8px; font-size:1.05rem;">Automated Data Quality Assertions (5 / 5 PASS)</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Validation Rule</th><th>Status</th><th>Verified Measurement</th></tr></thead>
+            <tbody id="qaBody"></tbody>
+          </table>
+        </div>
+        <h3 style="margin:16px 0 8px; font-size:0.95rem;">Warehouse View Query</h3>
+        <pre id="sqlBox"></pre>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px; font-size:1.05rem;">SQL Aggregation: Priority Tier Mean LST (&deg;C)</h2>
+        <p class="muted" style="font-size:12.5px; margin:0 0 10px;">
+          <strong>What this chart shows:</strong> Output computed directly by querying <code>vw_priority_tier_summary</code> inside SQLite across all 1,661 cells.
+        </p>
+        <div class="chart-wrap"><canvas id="tierChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 8px; font-size:1.05rem;">Normalized Warehouse Output (`vw_priority_tier_summary` &amp; Density Buckets)</h2>
+      <div class="grid-2">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Priority Tier</th><th>Cells</th><th>Mean LST</th><th>Mean NDVI</th><th>Combined &Delta;LST</th></tr></thead>
+            <tbody id="tierBody"></tbody>
+          </table>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Built Density Bucket</th><th>Cells</th><th>Avg LST (&deg;C)</th><th>Avg NDVI</th></tr></thead>
+            <tbody id="densBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./data.js"></script>
+  <script>
+    (function () {
+      const R = window.DATA_PIPELINE_REPORT;
+      if (!R) return;
+      const m = R.pipelineMeta;
+      document.getElementById("kpiGrid").innerHTML = [
+        { v: m.recordsIngested.toLocaleString(), l: "Records Ingested", s: "Raw grid JSON spatial entries" },
+        { v: m.recordsLoaded.toLocaleString(), l: "Loaded Into SQLite", s: "3 normalized tables + 2 SQL views" },
+        { v: m.duplicatesDropped + " / " + m.nullKeysDropped, l: "Duplicates / Null Keys", s: "Primary-key deduplication pass" },
+        { v: "5 / 5 PASS", l: "Quality Checks", s: "Verified by python -m unittest" },
+      ].map((x) => `<div class="kpi"><div class="kpi-val">${x.v}</div><div class="kpi-lbl">${x.l}</div><div class="kpi-sub">${x.s}</div></div>`).join("");
+
+      const stages = [
+        { k: "1. Ingest", t: "JSON Grid Extraction", d: "Reads spatial grid attributes (id, coordinates, zone, land surface temperature, NDVI, NDBI, building density) using defensive schema lookups.", tech: "Python pathlib + json" },
+        { k: "2. Validate", t: "Contract & Range Checks", d: "Rejects null identifiers, deduplicates cell_id keys, clamps NDVI strictly inside [-1, 1], and ensures non-negative building density.", tech: "Schema Assertions + Guardrails" },
+        { k: "3. Normalize", t: "Relational Star Modeling", d: "Splits flat records into 3 linked entities: dim_grid_cells, fact_thermal_observations, and fact_cooling_scenarios with CHECK & FK constraints.", tech: "SQLite3 PRAGMA foreign_keys = ON" },
+        { k: "4. Index & View", t: "Indexed SQL Aggregations", d: "Creates tier and hazard indexes alongside vw_priority_tier_summary and vw_city_vs_buffer analytical SQL views.", tech: "SQL CREATE VIEW / GROUP BY" },
+        { k: "5. Test Suite", t: "Automated Verification", d: "Re-runs the full ETL into an isolated temporary SQLite database and asserts exact 1,661 row counts across every table and view.", tech: "unittest.TestCase (0.22s)" },
+        { k: "6. Export", t: "Dashboard Data Contract", d: "Exports clean aggregated SQL summaries and validation telemetry without exposing local paths or raw intermediate files.", tech: "JSON Data Contract" },
+      ];
+
+      let activeStage = 0;
+      const stageList = document.getElementById("stageList");
+      const stageDetail = document.getElementById("stageDetail");
+      function renderStages() {
+        stageList.innerHTML = stages.map((s, idx) =>
+          `<button type="button" class="stage-btn ${idx === activeStage ? "active" : ""}" data-st="${idx}">
+            <div style="font-size:11px;font-weight:700;color:var(--accent);">${s.k}</div>
+            <div style="font-size:13px;font-weight:700;margin-top:2px;">${s.t}</div>
+          </button>`
+        ).join("");
+        const cur = stages[activeStage];
+        stageDetail.innerHTML = `<div class="kpi-lbl">${cur.k} — ${cur.t} (${cur.tech})</div><p style="margin:6px 0 0;font-size:13.5px;">${cur.d}</p>`;
+        stageList.querySelectorAll(".stage-btn").forEach((b) => {
+          b.addEventListener("click", () => { activeStage = Number(b.dataset.st); renderStages(); });
+        });
+      }
+      renderStages();
+
+      document.getElementById("qaBody").innerHTML = R.qualityChecks.map((q) =>
+        `<tr><td><strong>${q.check}</strong></td><td><span class="pass-badge">${q.status}</span></td><td>${q.detail}</td></tr>`
+      ).join("");
+      document.getElementById("sqlBox").textContent = R.sampleSql;
+
+      document.getElementById("tierBody").innerHTML = R.tierSummary.map((r) =>
+        `<tr><td><strong>${r.priority_tier}</strong></td><td>${r.cell_count}</td><td>${r.mean_lst_c} &deg;C</td><td>${r.mean_ndvi}</td><td>${r.mean_combined_dlst} &deg;C</td></tr>`
+      ).join("");
+      document.getElementById("densBody").innerHTML = R.densityBins.map((r) =>
+        `<tr><td><strong>${r.density_bucket}</strong></td><td>${r.cells}</td><td>${r.avg_lst} &deg;C</td><td>${r.avg_ndvi}</td></tr>`
+      ).join("");
+
+      let chart;
+      function drawChart() {
+        const dark = document.documentElement.classList.contains("dark");
+        const sec = dark ? "#a8b7c5" : "#536778";
+        const grid = dark ? "rgba(141,185,213,0.14)" : "rgba(20,37,50,0.10)";
+        const accent = dark ? "#8db9d5" : "#386d94";
+        if (chart) chart.destroy();
+        chart = new Chart(document.getElementById("tierChart"), {
+          type: "bar",
+          data: {
+            labels: R.tierSummary.map((r) => r.priority_tier.split(":")[0]),
+            datasets: [{ label: "Mean LST (°C)", data: R.tierSummary.map((r) => r.mean_lst_c), backgroundColor: accent, borderRadius: 8 }],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: sec }, grid: { display: false } },
+              y: { min: 30, ticks: { color: sec }, grid: { color: grid } },
+            },
+          },
+        });
+      }
+      drawChart();
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const nextDark = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", nextDark);
+        document.documentElement.dataset.theme = nextDark ? "dark" : "light";
+        try { localStorage.setItem("krushil_theme_pref", nextDark ? "dark" : "light"); } catch (e) {}
+        drawChart();
+      });
+    })();
+  </script>
+</body>
+</html>

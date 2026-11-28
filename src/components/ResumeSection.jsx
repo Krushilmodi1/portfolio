@@ -17,7 +17,7 @@ export default function ResumeSection() {
             Approved One-Page Resume with Live Project Links
           </h2>
           <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
-            ATS-friendly selectable PDF preserving verified academic coursework, technical skills, and clickable links from each project title directly to its live demonstration or research case study.
+            Original, visually unchanged one-page PDF with searchable text and clickable project and verified certificate links that open directly in your browser.
           </p>
         </div>
 

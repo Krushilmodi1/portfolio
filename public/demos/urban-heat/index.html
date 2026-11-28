@@ -728,28 +728,37 @@
                 <div class="kpi-card">
                     <div class="kpi-header">
                         Building Footprints
-                        <span class="kpi-badge badge-synthetic">SYNTHETIC PROXY</span>
+                        <span class="kpi-badge badge-pinn">PROTOTYPE DATA</span>
                     </div>
                     <div class="kpi-value" id="kpi-bldgs">4,777</div>
-                    <div class="kpi-footer">395_buildings.csv (sampled Open Buildings proxy) (6,027 rows)</div>
+                    <div class="kpi-footer">Sampled Open Buildings proxy (4,777 polygons in domain)</div>
                 </div>
 
                 <div class="kpi-card">
                     <div class="kpi-header">
                         Baseline LST
-                        <span class="kpi-badge badge-synthetic">CALIBRATED PROXY</span>
+                        <span class="kpi-badge badge-verified">MODELED PROXY</span>
                     </div>
                     <div class="kpi-value"><span id="kpi-mean-lst">32.08</span> <small style="font-size: 1rem;">°C</small></div>
-                    <div class="kpi-footer">Peak hotspot: 32.41 °C (Min: 31.84 °C)</div>
+                    <div class="kpi-footer">Peak grid cell: 32.41 °C (Min: 31.84 °C)</div>
                 </div>
 
                 <div class="kpi-card">
                     <div class="kpi-header">
                         Peak Surface ΔLST
-                        <span class="kpi-badge badge-pinn">PINN PROJECTION</span>
+                        <span class="kpi-badge badge-pinn">SCENARIO ESTIMATE</span>
                     </div>
                     <div class="kpi-value"><span id="kpi-peak-cooling">-0.88</span> <small style="font-size: 1rem;">°C</small></div>
                     <div class="kpi-footer">Max modeled surface cooling ΔLST (Cell E251_N2548 | Domain mean ΔLST: -0.40 °C)</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        Best Test RMSE (8 km Holdout)
+                        <span class="kpi-badge badge-verified">RIDGE vs. PINN</span>
+                    </div>
+                    <div class="kpi-value">0.396 <small style="font-size: 1rem;">°C</small></div>
+                    <div class="kpi-footer">Ridge 0.396°C (R² 0.056) · PINN 0.405°C (-22.2% PDE error)</div>
                 </div>
 
                 <div class="kpi-card">
@@ -797,9 +806,9 @@
                     <div class="filter-group">
                         <label>Observation Year</label>
                         <select id="sel-year-filter" class="select-input" onchange="applyAllFilters()">
-                            <option value="all">All Available Years (2024 &amp; 2025 Synthetic Proxies)</option>
-                            <option value="2025" selected>2025 (Calibrated Synthetic Proxy Baseline)</option>
-                            <option value="2024">2024 (10-Month Calibrated Synthetic Proxy)</option>
+                            <option value="all">All Years (2024 &amp; 2025 Research Proxies)</option>
+                            <option value="2025" selected>2025 (Research Prototype Baseline)</option>
+                            <option value="2024">2024 (10-Month Research Proxy)</option>
                         </select>
                     </div>
 

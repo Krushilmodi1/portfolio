@@ -33,6 +33,16 @@
   status = 200
 
 [[redirects]]
+  from = "/demos/data-pipeline"
+  to = "/demos/data-pipeline/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/demos/data-pipeline/*"
+  to = "/demos/data-pipeline/index.html"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
