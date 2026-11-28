@@ -71,15 +71,26 @@ export default function ResearchSection() {
               {study.title}
             </h3>
           </div>
-          <a
-            href={study.repoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-glass text-xs py-2 px-4 shrink-0 self-start"
-          >
-            <span>Notebook &amp; Source</span>
-            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </a>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start">
+            {study.liveUrl && (
+              <a
+                href={study.liveUrl}
+                className="btn-primary text-xs py-2 px-4"
+              >
+                <span>Interactive Explorer</span>
+                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            )}
+            <a
+              href={study.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-glass text-xs py-2 px-4"
+            >
+              <span>Notebook &amp; Source</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
         <div className="grid lg:grid-cols-12 gap-8 items-start">

@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Habits &amp; Academic Performance — Research Explorer | Krushil Modi</title>
+  <meta name="description" content="Interactive 6-page research dashboard examining short-form video consumption, cognitive load, K-Means cohorts, ANOVA, and GPA modeling across 207 student respondents." />
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("theme-preference") || "dark";
+        var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var dark = pref === "dark" || (pref === "system" && sysDark);
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch (e) {
+        document.documentElement.classList.add("dark");
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #f5f7fa;
+      --bg-elevated: #ffffff;
+      --bg-soft: #e9eff4;
+      --border: #cad7e1;
+      --text: #142532;
+      --text-sec: #536778;
+      --accent: #386d94;
+      --accent-soft: rgba(56, 109, 148, 0.12);
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --shadow: 0 12px 30px -18px rgba(20, 37, 50, 0.16);
+    }
+    html.dark {
+      --bg-base: #080c12;
+      --bg-elevated: #101821;
+      --bg-soft: #192633;
+      --border: #344553;
+      --text: #f0f5f9;
+      --text-sec: #a8b7c5;
+      --accent: #8db9d5;
+      --accent-soft: rgba(141, 185, 213, 0.14);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --shadow: 0 18px 38px -18px rgba(0, 0, 0, 0.65);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-base);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      overflow-x: clip;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .brand-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill-link, .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-link:hover, .theme-btn:hover { border-color: var(--accent); text-decoration: none; }
+    nav.tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+    .tab-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-sec);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: #080c12;
+      border-color: var(--accent);
+    }
+    html:not(.dark) .tab-btn[aria-selected="true"] { color: #ffffff; }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: grid;
+      gap: 18px;
+    }
+    .panel-view { display: none; gap: 18px; }
+    .panel-view.active { display: grid; }
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .kpi {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .kpi-val { font-size: 1.45rem; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .kpi-lbl { font-size: 12px; font-weight: 600; color: var(--accent); margin-top: 4px; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-sec); margin-top: 4px; }
+    h2 { margin: 0 0 6px; font-size: 1.15rem; font-weight: 700; }
+    h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 700; }
+    .muted { color: var(--text-sec); font-size: 0.9rem; }
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .chart-wrap { position: relative; width: 100%; height: 290px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--accent); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .table-scroll { overflow-x: auto; }
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: minmax(110px, 1.3fr) repeat(6, minmax(58px, 1fr));
+      gap: 4px;
+      min-width: 500px;
+    }
+    .hm-hdr { font-size: 11px; font-weight: 700; color: var(--text-sec); text-align: center; padding: 6px 4px; }
+    .hm-row-lbl { font-size: 11.5px; font-weight: 600; display: flex; align-items: center; padding-right: 6px; }
+    .hm-cell {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 4px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-sec);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn.active { background: var(--accent); color: #080c12; border-color: var(--accent); }
+    html:not(.dark) .chip-btn.active { color: #ffffff; }
+    .slider-row { display: grid; gap: 4px; margin-bottom: 12px; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .btn-export {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #080c12;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    html:not(.dark) .btn-export { color: #ffffff; }
+    @media (max-width: 480px) {
+      .card { padding: 14px; }
+      .chart-wrap { height: 245px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="top-bar">
+        <div class="brand">
+          <span class="brand-eyebrow">Interactive Research Explorer · Anonymized Study Outputs (n = 207)</span>
+          <h1>Digital Habits &amp; Academic Performance — Research Explorer</h1>
+        </div>
+        <div class="actions">
+          <a class="pill-link" href="/projects/shortform-video">&larr; Portfolio Case Study</a>
+          <a class="pill-link" href="https://github.com/Krushilmodi1/Impact-of-shortform_video" target="_blank" rel="noopener noreferrer">Source Notebook</a>
+          <a class="pill-link" href="/resume/Krushil_Modi_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume PDF</a>
+          <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle Light/Dark theme">Theme</button>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Research dashboard sections">
+        <button class="tab-btn" role="tab" aria-selected="true" data-tab="overview">1. Overview</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="behavior">2. Behavioral Explorer</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="correlation">3. Correlation Intelligence</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="cohorts">4. Student Cohorts (K-Means + LDA)</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="statistics">5. Statistical Tests (ANOVA)</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="ml">6. ML Lab &amp; Safe Explorer</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Overview -->
+    <section class="panel-view active" id="tab-overview" role="tabpanel">
+      <div class="card">
+        <span class="badge">Official Title: Impact of Short-Form Video Usage on Academic Performance</span>
+        <h2 style="margin-top:8px;">Research Scope &amp; Psychometric Reliability</h2>
+        <p class="muted">
+          Cross-sectional quantitative study investigating self-reported short-form video consumption habits, cognitive load, attention fragmentation, and academic GPA across 207 university students using 29 survey variables and five Likert subscales.
+        </p>
+        <div class="grid-4" style="margin-top:14px;">
+          <div class="kpi"><div class="kpi-val" id="ovN">207</div><div class="kpi-lbl">Respondents</div><div class="kpi-sub">Minimum displayed subgroup n &ge; 30</div></div>
+          <div class="kpi"><div class="kpi-val">29 &rarr; 5</div><div class="kpi-lbl">Subscale Structure</div><div class="kpi-sub">Likert items with 3 reverse-coded (Q10, Q18, Q19)</div></div>
+          <div class="kpi"><div class="kpi-val">r = -0.72</div><div class="kpi-lbl">Strongest Inverse Link</div><div class="kpi-sub">Academic Impact subscale vs. GPA</div></div>
+          <div class="kpi"><div class="kpi-val">R&sup2; = 0.7942</div><div class="kpi-lbl">RF Regressor (RMSE 0.43)</div><div class="kpi-sub">Holdout evaluation (n_test = 42)</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Five Behavioural Subscales &amp; Cronbach&apos;s Alpha (&alpha;)</h3>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Subscale</th><th>Mean (1–5)</th><th>Std Dev</th><th>Median</th><th>Corr. vs GPA (r)</th><th>Cronbach&apos;s &alpha;</th></tr>
+            </thead>
+            <tbody id="subscaleTableBody"></tbody>
+          </table>
+        </div>
+        <div class="callout" style="margin-top:14px;">
+          <strong>Methodological Transparency:</strong> Four core behavioral subscales demonstrated acceptable to high internal reliability (&alpha; = 0.734 to 0.902). The 3-item <em>Sleep &amp; Self-Regulation</em> subscale showed low internal consistency (&alpha; = -0.003), matching its weak bivariate correlation with GPA (r = -0.096). All results reflect observational survey associations, not causal effects.
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Behavioral Explorer -->
+    <section class="panel-view" id="tab-behavior" role="tabpanel">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:10px; margin-bottom:12px;">
+          <div>
+            <h2>Aggregated Behavioral Distributions</h2>
+            <p class="muted" style="margin:0;">Privacy-protected group summaries by daily short-form video duration (all groups n &ge; 30; individual responses are never exposed).</p>
+          </div>
+          <div class="chip-bar" style="margin:0;">
+            <button class="chip-btn active" data-beh="meanGpa">Mean GPA</button>
+            <button class="chip-btn" data-beh="meanUsage">Usage Score</button>
+            <button class="chip-btn" data-beh="meanFrag">Attention Frag.</button>
+            <button class="chip-btn" data-beh="meanCog">Cognitive Load</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card" style="padding:14px; box-shadow:none;">
+            <h3 id="behChartTitle">Mean GPA by Daily Short-Form Video Duration</h3>
+            <div class="chart-wrap"><canvas id="behBarChart"></canvas></div>
+          </div>
+          <div class="card" style="padding:14px; box-shadow:none;">
+            <h3>Respondent GPA Distribution (n = 207)</h3>
+            <div class="chart-wrap"><canvas id="gpaHistChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Exposure Group Summary Table</h3>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Daily Short-Form Video Duration</th><th>Students (n)</th><th>Mean GPA</th><th>Median GPA</th><th>Usage (1–5)</th><th>Attention Frag.</th><th>Academic Impact</th></tr>
+            </thead>
+            <tbody id="behTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Correlation Intelligence -->
+    <section class="panel-view" id="tab-correlation" role="tabpanel">
+      <div class="card">
+        <h2>Pearson Correlation Intelligence Matrix</h2>
+        <p class="muted">Click any cell below to inspect the exact correlation between psychometric subscales and student GPA.</p>
+        <div class="callout" id="corrInspector" style="margin-bottom:14px;">
+          <strong>Selected Pair:</strong> Academic Impact &harr; GPA &mdash; <strong>r = -0.720</strong> (Strongest inverse behavioral association across all five survey subscales).
+        </div>
+        <div class="table-scroll">
+          <div class="heatmap-grid" id="heatmapGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Student Cohorts -->
+    <section class="panel-view" id="tab-cohorts" role="tabpanel">
+      <div class="card">
+        <h2>Unsupervised K-Means Cohorts &amp; LDA Discriminant Space</h2>
+        <p class="muted">Standardized K-Means clustering (k = 3, random_state = 42) across the five subscales segmented students into distinct engagement risk cohorts.</p>
+        <div class="grid-3 grid-4" id="cohortCards"></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>2D Linear Discriminant Analysis (LDA) Projection</h3>
+          <p class="muted" style="font-size:12px;">Anonymized discriminant coordinates showing separation across the three clusters.</p>
+          <div class="chart-wrap"><canvas id="ldaScatterChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Subscale Means Across Usage Cohorts (1–5 Scale)</h3>
+          <p class="muted" style="font-size:12px;">Notice Sleep &amp; Self-Regulation varies minimally across clusters while Academic Impact doubles.</p>
+          <div class="chart-wrap"><canvas id="cohortSubChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Statistical Research -->
+    <section class="panel-view" id="tab-statistics" role="tabpanel">
+      <div class="card">
+        <h2>Hypothesis Testing &amp; Assumption Verification</h2>
+        <p class="muted">Parametric One-Way ANOVA tested after confirming homogeneity of variance via Levene&apos;s test.</p>
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="kpi">
+            <div class="kpi-lbl">Analysis 1 · GPA Across K-Means Usage Cohorts</div>
+            <div class="kpi-val" style="margin-top:6px;">F = 500.23 <span style="font-size:0.9rem; font-weight:500;">(p &lt; 0.001)</span></div>
+            <div class="kpi-sub" style="margin-top:8px;">
+              Levene&apos;s equality of variances: <strong>p = 0.1812</strong> (assumption met).<br />
+              Effect size: <strong>&eta;&sup2; = 0.831</strong> (clusters directly encode the correlated subscales).
+            </div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Analysis 2 · GPA Across Daily Short-Video Duration Groups</div>
+            <div class="kpi-val" style="margin-top:6px;">F = 11.75 <span style="font-size:0.9rem; font-weight:500;">(p &lt; 0.001)</span></div>
+            <div class="kpi-sub" style="margin-top:8px;">
+              Levene&apos;s equality of variances: <strong>p = 0.4361</strong> (assumption met).<br />
+              Effect size: <strong>&eta;&sup2; = 0.148</strong> (&lt;30 min mean GPA 7.27 vs. &gt;2h mean GPA 6.11).
+            </div>
+          </div>
+        </div>
+        <div class="callout" style="margin-top:16px;">
+          <strong>Demographic Controls (Notebook Reference):</strong> Gender (p = 0.075), Age (p = 0.062), and Field of Study (p = 0.922) showed no statistically significant GPA differences at &alpha; = 0.05 in the same sample, indicating behavioral usage patterns account for more variance than broad demographics. Correlation and group differences still do not establish causality.
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ML Lab & Safe Explorer -->
+    <section class="panel-view" id="tab-ml" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Regression Benchmarking (n_train = 165, n_test = 42)</h3>
+          <div class="chart-wrap"><canvas id="regBenchChart"></canvas></div>
+          <div class="table-scroll" style="margin-top:10px;">
+            <table>
+              <thead><tr><th>Model</th><th>R&sup2;</th><th>RMSE</th><th>MAE</th></tr></thead>
+              <tbody id="regTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>GPA Band Classification (Low &lt;7.0 · Mid 7.0–7.6 · High &gt;7.6)</h3>
+          <div class="chip-bar">
+            <button class="chip-btn active" data-cm="0">Random Forest (69.05%)</button>
+            <button class="chip-btn" data-cm="1">Logistic Reg. (66.67%)</button>
+          </div>
+          <div id="cmTableContainer" class="table-scroll"></div>
+          <h4 style="margin:14px 0 6px; font-size:13px;">Classification Subscale Importances</h4>
+          <div class="chart-wrap" style="height:190px;"><canvas id="fiChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <div>
+            <h2>Safe Educational Cohort &amp; Trend Explorer</h2>
+            <p class="muted" style="margin:0;">Adjust anonymous 1–5 Likert subscale sliders below to see which study cluster centroid matches closest and the linear survey trend. Does not store input or diagnose outcomes.</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn-export" id="exportJsonBtn">Export Summary JSON</button>
+            <button type="button" class="pill-link" id="exportCsvBtn">Export Summary CSV</button>
+          </div>
+        </div>
+        <div class="grid-2" style="align-items:start;">
+          <div>
+            <div class="slider-row"><label>Usage Behaviour (1–5)<span id="vUsage">2.8</span></label><input type="range" min="1" max="5" step="0.1" value="2.8" id="sUsage" /></div>
+            <div class="slider-row"><label>Attention Fragmentation (1–5)<span id="vAtt">2.8</span></label><input type="range" min="1" max="5" step="0.1" value="2.8" id="sAtt" /></div>
+            <div class="slider-row"><label>Cognitive Load (1–5)<span id="vCog">2.9</span></label><input type="range" min="1" max="5" step="0.1" value="2.9" id="sCog" /></div>
+            <div class="slider-row"><label>Academic Impact (1–5)<span id="vAcad">2.9</span></label><input type="range" min="1" max="5" step="0.1" value="2.9" id="sAcad" /></div>
+            <div class="slider-row"><label>Sleep &amp; Self-Regulation (1–5)<span id="vSleep">2.7</span></label><input type="range" min="1" max="5" step="0.1" value="2.7" id="sSleep" /></div>
+          </div>
+          <div class="kpi" style="padding:18px;">
+            <div class="kpi-lbl">Nearest K-Means Study Cohort</div>
+            <div class="kpi-val" id="expCohort" style="margin-top:6px;">Moderate Usage</div>
+            <div class="kpi-lbl" style="margin-top:14px;">Linear Survey Trend Estimate (Reference Only)</div>
+            <div class="kpi-val" id="expGpa">7.12 / 10</div>
+            <p class="kpi-sub" style="margin-top:12px;">
+              <strong>Important Notice:</strong> Individual academic performance depends heavily on study habits, course rigor, prior knowledge, and exam factors not captured here. Values above reflect purely statistical trends fitted to the 207-student survey.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./data.js"></script>
+  <script>
+    (function () {
+      const D = window.SHORTFORM_RESEARCH_DATA;
+      if (!D) return;
+
+      // Theme switching
+      const charts = {};
+      function themeColors() {
+        const dark = document.documentElement.classList.contains("dark");
+        return {
+          dark,
+          text: dark ? "#f0f5f9" : "#142532",
+          sec: dark ? "#a8b7c5" : "#536778",
+          grid: dark ? "rgba(141, 185, 213, 0.14)" : "rgba(20, 37, 50, 0.10)",
+          accent: dark ? "#8db9d5" : "#386d94",
+          green: dark ? "#34d399" : "#059669",
+          amber: dark ? "#fbbf24" : "#d97706",
+          red: dark ? "#f87171" : "#dc2626",
+        };
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const nextDark = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", nextDark);
+        document.documentElement.dataset.theme = nextDark ? "dark" : "light";
+        try { localStorage.setItem("theme-preference", nextDark ? "dark" : "light"); } catch (e) {}
+        renderAllCharts();
+      });
+
+      // Tabs
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tabBtns.forEach((b) => b.setAttribute("aria-selected", "false"));
+          btn.setAttribute("aria-selected", "true");
+          document.querySelectorAll(".panel-view").forEach((p) => p.classList.remove("active"));
+          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+          Object.values(charts).forEach((ch) => ch && ch.resize());
+        });
+      });
+
+      // Populate Overview Table
+      document.getElementById("subscaleTableBody").innerHTML = D.subscaleStats.map((s) => `
+        <tr>
+          <td><strong>${s.label}</strong></td>
+          <td>${s.mean.toFixed(2)}</td>
+          <td>${s.std.toFixed(2)}</td>
+          <td>${s.median.toFixed(2)}</td>
+          <td style="color:${s.corrWithGpa < -0.5 ? 'var(--red)' : 'var(--text-sec)'}; font-weight:700;">${s.corrWithGpa.toFixed(3)}</td>
+          <td>${s.cronbachAlpha.toFixed(3)}</td>
+        </tr>
+      `).join("");
+
+      // Exposure table
+      document.getElementById("behTableBody").innerHTML = D.videoExposureGroups.map((g) => `
+        <tr>
+          <td><strong>${g.label}</strong></td>
+          <td>${g.count}</td>
+          <td><strong>${g.meanGpa.toFixed(2)}</strong></td>
+          <td>${g.medianGpa.toFixed(2)}</td>
+          <td>${g.meanUsage.toFixed(2)}</td>
+          <td>${g.meanFrag.toFixed(2)}</td>
+          <td>${g.meanAcad.toFixed(2)}</td>
+        </tr>
+      `).join("");
+
+      // Correlation Heatmap
+      function renderHeatmap() {
+        const hm = document.getElementById("heatmapGrid");
+        const labels = D.correlation.labels;
+        const mat = D.correlation.matrix;
+        let html = `<div></div>` + labels.map((l) => `<div class="hm-hdr">${l}</div>`).join("");
+        mat.forEach((row, i) => {
+          html += `<div class="hm-row-lbl">${labels[i]}</div>`;
+          row.forEach((v, j) => {
+            const abs = Math.abs(v);
+            const bg = v >= 0
+              ? `rgba(56, 109, 148, ${0.12 + abs * 0.45})`
+              : `rgba(220, 38, 38, ${0.12 + abs * 0.48})`;
+            html += `<button type="button" class="hm-cell" data-i="${i}" data-j="${j}" data-v="${v}" style="background:${bg}; color:var(--text);">${v.toFixed(2)}</button>`;
+          });
+        });
+        hm.innerHTML = html;
+        hm.querySelectorAll(".hm-cell").forEach((cell) => {
+          cell.addEventListener("click", () => {
+            const i = Number(cell.dataset.i), j = Number(cell.dataset.j), v = Number(cell.dataset.v);
+            document.getElementById("corrInspector").innerHTML =
+              `<strong>Selected Pair:</strong> ${labels[i]} &harr; ${labels[j]} &mdash; <strong>r = ${v.toFixed(3)}</strong> (Computed across n = 207 respondents; observational correlation only).`;
+          });
+        });
+      }
+      renderHeatmap();
+
+      // Cohort Cards
+      document.getElementById("cohortCards").innerHTML = D.cohorts.map((c) => `
+        <div class="kpi">
+          <div class="kpi-lbl">${c.name} Cohort</div>
+          <div class="kpi-val">${c.count} students <span style="font-size:0.85rem; color:var(--text-sec);">(${c.sharePct}%)</span></div>
+          <div class="kpi-sub">Mean GPA: <strong>${c.gpaMean.toFixed(2)}</strong> &middot; Median: ${c.gpaMedian.toFixed(2)}</div>
+          <div class="kpi-sub">Usage: ${c.subscales.usage.toFixed(2)} &middot; Academic Impact: ${c.subscales.academic.toFixed(2)}</div>
+        </div>
+      `).join("");
+
+      // Regression Table + Confusion Matrix
+      document.getElementById("regTableBody").innerHTML = D.regressionModels.map((m) => `
+        <tr>
+          <td><strong>${m.name}</strong><div class="muted" style="font-size:11px;">${m.params}</div></td>
+          <td><strong>${m.r2.toFixed(4)}</strong></td>
+          <td>${m.rmse.toFixed(4)}</td>
+          <td>${m.mae.toFixed(4)}</td>
+        </tr>
+      `).join("");
+
+      let activeCm = 0;
+      function renderCM() {
+        const m = D.classificationModels[activeCm];
+        const bands = ["Low", "Mid", "High"];
+        document.getElementById("cmTableContainer").innerHTML = `
+          <table>
+            <thead><tr><th>Actual \\ Predicted</th><th>Pred Low</th><th>Pred Mid</th><th>Pred High</th></tr></thead>
+            <tbody>
+              ${m.confusionMatrix.map((row, r) => `
+                <tr>
+                  <th>Actual ${bands[r]}</th>
+                  ${row.map((val, c) => `<td style="font-weight:${r === c ? '700' : '500'}; color:${r === c ? 'var(--green)' : 'var(--text-sec)'};">${val}</td>`).join("")}
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+          <p class="muted" style="font-size:11.5px; margin:6px 0 0;">Holdout n_test = 42 · Accuracy: <strong>${m.accuracy}%</strong> (${m.params})</p>
+        `;
+      }
+      renderCM();
+
+      document.querySelectorAll("[data-cm]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-cm]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeCm = Number(btn.dataset.cm);
+          renderCM();
+        });
+      });
+
+      // Behavioral switcher
+      let activeBehKey = "meanGpa";
+      const behTitles = {
+        meanGpa: "Mean GPA by Daily Short-Form Video Duration",
+        meanUsage: "Mean Usage Behaviour (1–5) by Video Duration",
+        meanFrag: "Mean Attention Fragmentation (1–5) by Video Duration",
+        meanCog: "Mean Cognitive Load (1–5) by Video Duration",
+      };
+      document.querySelectorAll("[data-beh]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-beh]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeBehKey = btn.dataset.beh;
+          document.getElementById("behChartTitle").textContent = behTitles[activeBehKey];
+          renderBehaviorChart();
+        });
+      });
+
+      function destroyChart(id) {
+        if (charts[id]) { charts[id].destroy(); charts[id] = null; }
+      }
+
+      function renderBehaviorChart() {
+        const tc = themeColors();
+        destroyChart("behBarChart");
+        charts.behBarChart = new Chart(document.getElementById("behBarChart"), {
+          type: "bar",
+          data: {
+            labels: D.videoExposureGroups.map((g) => g.label),
+            datasets: [{
+              label: behTitles[activeBehKey],
+              data: D.videoExposureGroups.map((g) => g[activeBehKey]),
+              backgroundColor: [tc.green, tc.accent, tc.amber, tc.red],
+              borderRadius: 8,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: tc.sec }, grid: { display: false } },
+              y: { beginAtZero: true, max: activeBehKey === "meanGpa" ? 10 : 5, ticks: { color: tc.sec }, grid: { color: tc.grid } },
+            },
+          },
+        });
+      }
+
+      function renderAllCharts() {
+        const tc = themeColors();
+        renderBehaviorChart();
+
+        destroyChart("gpaHistChart");
+        charts.gpaHistChart = new Chart(document.getElementById("gpaHistChart"), {
+          type: "bar",
+          data: {
+            labels: D.gpaHistogram.labels,
+            datasets: [{ label: "Students", data: D.gpaHistogram.counts, backgroundColor: tc.accent, borderRadius: 6 }],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: tc.sec, maxRotation: 45 }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { color: tc.sec }, grid: { color: tc.grid } },
+            },
+          },
+        });
+
+        destroyChart("ldaScatterChart");
+        const cColors = { "Low Usage": tc.green, "Moderate Usage": tc.accent, "High Usage": tc.red };
+        charts.ldaScatterChart = new Chart(document.getElementById("ldaScatterChart"), {
+          type: "scatter",
+          data: {
+            datasets: D.cohorts.map((c) => ({
+              label: `${c.name} (n=${c.count})`,
+              data: c.ldaPoints,
+              backgroundColor: cColors[c.name],
+              pointRadius: 4,
+            })),
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tc.text } } },
+            scales: {
+              x: { title: { display: true, text: "LD1", color: tc.sec }, ticks: { color: tc.sec }, grid: { color: tc.grid } },
+              y: { title: { display: true, text: "LD2", color: tc.sec }, ticks: { color: tc.sec }, grid: { color: tc.grid } },
+            },
+          },
+        });
+
+        destroyChart("cohortSubChart");
+        charts.cohortSubChart = new Chart(document.getElementById("cohortSubChart"), {
+          type: "bar",
+          data: {
+            labels: ["Usage", "Attention", "Cognitive", "Academic Impact", "Sleep & Reg."],
+            datasets: D.cohorts.map((c) => ({
+              label: c.name,
+              data: [c.subscales.usage, c.subscales.attention, c.subscales.cognitive, c.subscales.academic, c.subscales.sleep],
+              backgroundColor: cColors[c.name],
+              borderRadius: 6,
+            })),
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tc.text } } },
+            scales: {
+              x: { ticks: { color: tc.sec }, grid: { display: false } },
+              y: { beginAtZero: true, max: 5, ticks: { color: tc.sec }, grid: { color: tc.grid } },
+            },
+          },
+        });
+
+        destroyChart("regBenchChart");
+        charts.regBenchChart = new Chart(document.getElementById("regBenchChart"), {
+          type: "bar",
+          data: {
+            labels: D.regressionModels.map((m) => m.name),
+            datasets: [
+              { label: "Test R²", data: D.regressionModels.map((m) => m.r2), backgroundColor: tc.accent, borderRadius: 6 },
+              { label: "Test RMSE", data: D.regressionModels.map((m) => m.rmse), backgroundColor: tc.amber, borderRadius: 6 },
+            ],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tc.text } } },
+            scales: {
+              x: { ticks: { color: tc.sec }, grid: { display: false } },
+              y: { beginAtZero: true, max: 1, ticks: { color: tc.sec }, grid: { color: tc.grid } },
+            },
+          },
+        });
+
+        destroyChart("fiChart");
+        charts.fiChart = new Chart(document.getElementById("fiChart"), {
+          type: "bar",
+          data: {
+            labels: D.rfClfFeatureImportance.map((f) => f.feature),
+            datasets: [{ label: "Importance (%)", data: D.rfClfFeatureImportance.map((f) => f.importance), backgroundColor: tc.green, borderRadius: 6 }],
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, ticks: { color: tc.sec }, grid: { color: tc.grid } },
+              y: { ticks: { color: tc.sec, font: { size: 11 } }, grid: { display: false } },
+            },
+          },
+        });
+      }
+      renderAllCharts();
+
+      // Safe Educational Trend Explorer
+      const sliders = [
+        { s: "sUsage", v: "vUsage" },
+        { s: "sAtt", v: "vAtt" },
+        { s: "sCog", v: "vCog" },
+        { s: "sAcad", v: "vAcad" },
+        { s: "sSleep", v: "vSleep" },
+      ];
+      function updateExplorer() {
+        const vals = sliders.map((item) => {
+          const val = parseFloat(document.getElementById(item.s).value);
+          document.getElementById(item.v).textContent = val.toFixed(1);
+          return val;
+        });
+        const sur = D.explorerSurrogate;
+        const scaled = vals.map((x, idx) => (x - sur.scalerMean[idx]) / sur.scalerScale[idx]);
+        let bestCohort = "Moderate Usage";
+        let bestDist = Infinity;
+        Object.entries(sur.centroids).forEach(([name, cent]) => {
+          const dist = Math.hypot(...scaled.map((sv, i) => sv - cent[i]));
+          if (dist < bestDist) { bestDist = dist; bestCohort = name; }
+        });
+        const estGpa = Math.min(9.9, Math.max(4.0, sur.intercept + vals.reduce((acc, x, i) => acc + x * sur.coefs[i], 0)));
+        document.getElementById("expCohort").textContent = bestCohort;
+        document.getElementById("expGpa").textContent = estGpa.toFixed(2) + " / 10";
+      }
+      sliders.forEach((item) => document.getElementById(item.s).addEventListener("input", updateExplorer));
+      updateExplorer();
+
+      // Aggregate Safe Downloads
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const safeSummary = {
+          meta: D.meta,
+          subscaleStats: D.subscaleStats,
+          videoExposureGroups: D.videoExposureGroups,
+          anova: D.anova,
+          regressionModels: D.regressionModels,
+          classificationModels: D.classificationModels,
+        };
+        downloadFile("shortform_video_research_summary.json", JSON.stringify(safeSummary, null, 2), "application/json");
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const rows = [
+          ["Section_Type", "Name", "Count", "Mean_Value", "Secondary_Metric", "Notes"],
+          ...D.subscaleStats.map((s) => ["Subscale", s.label, D.meta.respondents, s.mean, `r=${s.corrWithGpa}`, `alpha=${s.cronbachAlpha}`]),
+          ...D.cohorts.map((c) => ["KMeans_Cohort", c.name, c.count, c.gpaMean, `Usage=${c.subscales.usage}`, `Academic=${c.subscales.academic}`]),
+          ...D.videoExposureGroups.map((v) => ["Daily_Exposure", v.label, v.count, v.meanGpa, `Usage=${v.meanUsage}`, `Academic=${v.meanAcad}`]),
+        ];
+        const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        downloadFile("shortform_video_aggregate_stats.csv", csv, "text/csv;charset=utf-8");
+      });
+    })();
+  </script>
+</body>
+</html>

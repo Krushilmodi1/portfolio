@@ -74,6 +74,15 @@ export default function ProjectCaseStudyPage({ project, onBack }) {
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           )}
+          {project.companionDemo && (
+            <a
+              href={project.companionDemo}
+              className="btn-glass text-xs py-2.5 px-5"
+            >
+              <span>Launch {project.companionLabel || "Public Explorer"}</span>
+              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          )}
           <a
             href={project.github}
             target="_blank"
@@ -85,6 +94,30 @@ export default function ProjectCaseStudyPage({ project, onBack }) {
           </a>
         </div>
       </header>
+
+      {/* Visual Architecture Flow (Verified Pipeline Stages) */}
+      {project.architectureSteps?.length > 0 && (
+        <section className="editorial-panel rounded-2xl p-6 space-y-4">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-strong)]">
+            Implemented System Architecture &amp; Data Flow
+          </h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {project.architectureSteps.map((step) => (
+              <div
+                key={step.stage}
+                className="rounded-xl p-3.5 bg-[var(--bg-secondary)]/55 border border-[var(--border-subtle)]"
+              >
+                <div className="text-xs font-mono font-bold text-[var(--accent-strong)]">
+                  {step.stage}
+                </div>
+                <div className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
+                  {step.detail}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Problem, Objective, Contribution & Technical Architecture */}
       <section className="grid md:grid-cols-2 gap-6">

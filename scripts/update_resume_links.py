@@ -1,4 +1,4 @@
-"""Inject verified hyperlinks into approved resume PDF without altering text, layout, or appearance."""
+"""Inject verified project and certificate hyperlinks into approved resume PDF without altering text or layout."""
 from __future__ import annotations
 
 import json
@@ -27,8 +27,6 @@ def main() -> None:
 
     doc = fitz.open(SOURCE_PDF)
     page = doc[0]
-
-    # Collect existing URIs so we don't duplicate preserved links
     existing_uris = {lk.get("uri") for lk in page.get_links() if lk.get("uri")}
 
     # 1. Clickable email annotation
@@ -40,16 +38,33 @@ def main() -> None:
         for rect in rects:
             page.insert_link({"kind": fitz.LINK_URI, "from": rect, "uri": email_uri})
 
-    # 2. Clickable project title annotations (exact match from unified registry)
+    # 2. Clickable project title annotations (y between 200 and 500)
     for proj in registry["projects"]:
         title = proj.get("resumeTitle")
         target = proj.get("resumeTargetUrl")
         if not title or not target:
             continue
-        rects = page.search_for(title)
+        rects = [r for r in page.search_for(title) if 200 <= r.y0 <= 500]
         assert rects, f"Could not locate resume project title: {title!r}"
         for rect in rects:
             page.insert_link({"kind": fitz.LINK_URI, "from": rect, "uri": target})
+
+    # 3. Clickable verified certificate annotations (strictly within certifications block, y >= minY)
+    for cert in registry.get("certificates", []):
+        phrases = cert.get("resumeMatchPhrases") or []
+        verify_url = cert.get("verifyUrl")
+        min_y = cert.get("minY", 535)
+        if not phrases or not verify_url:
+            continue
+        matched_rects = []
+        for phrase in phrases:
+            hits = [r for r in page.search_for(phrase) if r.y0 >= min_y]
+            assert hits, f"Certificate phrase {phrase!r} not found >= y={min_y}"
+            matched_rects.append(hits[0])
+        combined = matched_rects[0]
+        for r in matched_rects[1:]:
+            combined = combined | r
+        page.insert_link({"kind": fitz.LINK_URI, "from": combined, "uri": verify_url})
 
     doc.save(DEST_PDF, garbage=3, deflate=True)
     doc.close()
@@ -63,8 +78,7 @@ def main() -> None:
     new_pix = doc_new[0].get_pixmap(dpi=150)
     im1 = Image.frombytes("RGB", [orig_pix.width, orig_pix.height], orig_pix.samples)
     im2 = Image.frombytes("RGB", [new_pix.width, new_pix.height], new_pix.samples)
-    diff = ImageChops.difference(im1, im2)
-    bbox = diff.getbbox()
+    bbox = ImageChops.difference(im1, im2).getbbox()
     assert bbox is None, f"Visual pixel diff detected inside PDF render: {bbox}"
 
     SCRATCH_VERIFY.parent.mkdir(parents=True, exist_ok=True)

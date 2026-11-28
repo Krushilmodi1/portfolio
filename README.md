@@ -25,10 +25,13 @@ Personal portfolio showcasing my work in **Data Analytics, Artificial Intelligen
 
 ## Sections & Key Features
 
-- **Hero & Dedicated Resume Section (`/resume/Krushil_Modi_Resume.pdf`)**: Identity, availability, direct **View Resume** and **Download PDF** controls backed by a hyperlinked 1-page PDF maintained via `scripts/update_resume_links.py` and `src/data/projectRegistry.json`.
-- **Selected Projects & Dedicated Case Study Routes (`/projects/:id`)**: Alternating editorial layouts for **Mitigating Urban Heat & Enhancing Cooling Strategies through Deep Learning** (with a staged live interactive static dashboard at `/demos/urban-heat/`), **UPI FraudGuard — AI-Powered Fraud Detection Platform** (paired with live app `https://upi-frauddetection.netlify.app/`), **Impact of Short-Form Video Usage on Academic Performance** (with interactive cohort explorer on `/projects/shortform-video`), **Nestory — Real Estate Marketplace**, and **CodeAlpha Python Tasks**, each linking to a full deep-linkable `/projects/:id` case-study page.
-- **Research & Data Analytics**: Interactive switcher comparing the 207-respondent Short-Form Video behavioral study (Pearson heatmap, K-Means & LDA projections, ANOVA results, Random Forest/Linear/SVR evaluation) and the 1,661-cell Ahmedabad urban thermal study (8 km spatial block validation & PINN diagnostics) with full-figure lightbox preview.
-- **Technical Expertise, Education & Certifications**: Practice-grounded capability mapping, academic timeline (`St. Xavier's College (Autonomous), Ahmedabad` — M.Sc. in Big Data Analytics & AI & `Indus University`), Power BI workshop highlight, and verified credential links.
+- **Hero, Recruiter Quick Overview & Dedicated Resume Section (`/resume/Krushil_Modi_Resume.pdf`)**: Identity, availability, structured recruiter brief, and direct **View Resume** / **Download PDF** controls backed by a hyperlinked 1-page PDF maintained via `scripts/update_resume_links.py` and `src/data/projectRegistry.json`.
+- **Selected Projects, Architecture Flows & Interactive Dashboards**:
+  - **Mitigating Urban Heat & Enhancing Cooling Strategies through Deep Learning**: Case study (`/projects/urban-heat`) + staged live Leaflet & Chart.js dashboard (`/demos/urban-heat/`).
+  - **Impact of Short-Form Video Usage on Academic Performance**: Case study (`/projects/shortform-video`) + 6-tab anonymized Research Explorer (`/demos/shortform-video/`).
+  - **UPI FraudGuard — AI-Powered Fraud Detection Platform**: Case study (`/projects/upi-fraudguard`), live auth-gated Netlify + Render app (`https://upi-frauddetection.netlify.app/`), and public synthetic Risk Explorer (`/demos/upi-fraudguard/`).
+  - **Nestory — Real Estate Marketplace** & **CodeAlpha Python Tasks** (`/projects/:id`).
+- **Evidence-Based Capabilities & Verified Credentials**: Skills mapped directly to implemented repos and coursework, grouped credentials with verified Kaggle, Credly, Microsoft & LinkedIn, and Udemy links + inline certificate previews.
 - **GitHub Activity & Contact Form**: Asynchronous public GitHub profile integration with static offline fallback alongside an accessible Web3Forms contact form (`react-hot-toast` feedback, honeypot check, and validation).
 
 ---

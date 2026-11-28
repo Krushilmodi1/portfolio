@@ -1,8 +1,17 @@
 {
+  "profile": {
+    "name": "Krushil Modi",
+    "portfolioUrl": "https://krushilmodi.netlify.app/",
+    "githubUrl": "https://github.com/Krushilmodi1",
+    "linkedinUrl": "https://linkedin.com/in/krushil-modi-803037268",
+    "leetcodeUrl": "https://leetcode.com/u/krushilModi/",
+    "email": "krushilmodi1234@gmail.com"
+  },
   "resume": {
     "filename": "Krushil_Modi_Resume.pdf",
     "viewUrl": "/resume/Krushil_Modi_Resume.pdf",
     "downloadUrl": "/resume/Krushil_Modi_Resume.pdf",
+    "liveUrl": "https://krushilmodi.netlify.app/resume/Krushil_Modi_Resume.pdf",
     "email": "mailto:krushilmodi1234@gmail.com"
   },
   "projects": [
@@ -19,7 +28,7 @@
       "livePath": "/demos/urban-heat/",
       "caseStudyUrl": "https://krushilmodi.netlify.app/projects/urban-heat",
       "resumeTargetUrl": "https://krushilmodi.netlify.app/demos/urban-heat/",
-      "deploymentStatus": "Live Interactive Demo",
+      "deploymentStatus": "Interactive Research Demo",
       "previewImage": "/media/projects/uhm-lst-density.webp",
       "techStack": [
         "Physics-Informed Neural Networks (PINNs)",
@@ -36,15 +45,15 @@
       "slug": "/projects/shortform-video",
       "resumeTitle": "Impact of Short-Form Video Usage on Academic Performance",
       "title": "Impact of Short-Form Video Usage on Academic Performance",
-      "shortTitle": "Short-Form Video & Academic Performance Study",
+      "shortTitle": "Digital Habits & Academic Performance — Research Explorer",
       "category": "Statistical Research · Behavioral Machine Learning",
       "ownership": "Academic Research Case Study",
       "repositoryUrl": "https://github.com/Krushilmodi1/Impact-of-shortform_video",
-      "liveUrl": null,
-      "livePath": null,
+      "liveUrl": "https://krushilmodi.netlify.app/demos/shortform-video/",
+      "livePath": "/demos/shortform-video/",
       "caseStudyUrl": "https://krushilmodi.netlify.app/projects/shortform-video",
-      "resumeTargetUrl": "https://krushilmodi.netlify.app/projects/shortform-video",
-      "deploymentStatus": "Interactive Case Study",
+      "resumeTargetUrl": "https://krushilmodi.netlify.app/demos/shortform-video/",
+      "deploymentStatus": "Interactive Research Demo",
       "previewImage": "/media/projects/sf-corr-heatmap.webp",
       "techStack": [
         "Python",
@@ -54,7 +63,7 @@
         "LDA",
         "ANOVA",
         "Random Forest",
-        "EDA"
+        "Chart.js"
       ]
     },
     {
@@ -68,9 +77,11 @@
       "repositoryUrl": "https://github.com/Krushilmodi1/upi-fraud-detection",
       "liveUrl": "https://upi-frauddetection.netlify.app/",
       "livePath": "https://upi-frauddetection.netlify.app/",
+      "companionDemoUrl": "https://krushilmodi.netlify.app/demos/upi-fraudguard/",
+      "companionDemoPath": "/demos/upi-fraudguard/",
       "caseStudyUrl": "https://krushilmodi.netlify.app/projects/upi-fraudguard",
       "resumeTargetUrl": "https://upi-frauddetection.netlify.app/",
-      "deploymentStatus": "Live Frontend (Backend Sleeps on Free Tier)",
+      "deploymentStatus": "Live App (Auth-Gated) + Public Risk Explorer",
       "previewImage": "/media/projects/upi-ui.webp",
       "techStack": [
         "XGBoost",
@@ -115,8 +126,8 @@
       "resumeTitle": null,
       "title": "CodeAlpha Python Tasks",
       "shortTitle": "CodeAlpha Python Tasks",
-      "category": "Applied Python Scripting",
-      "ownership": "Internship Task Repository",
+      "category": "Applied Python Coursework",
+      "ownership": "Internship Exercise Repository",
       "repositoryUrl": "https://github.com/Krushilmodi1/CodeAlpha_tasks",
       "liveUrl": null,
       "livePath": null,
@@ -126,9 +137,132 @@
       "previewImage": null,
       "techStack": [
         "Python",
-        "CLI Scripting",
-        "Algorithms"
+        "Scikit-Learn",
+        "Pandas",
+        "Matplotlib"
       ]
+    }
+  ],
+  "certificates": [
+    {
+      "id": "kaggle-ml",
+      "title": "Intro to Machine Learning",
+      "issuer": "Kaggle",
+      "issued": "Feb 10, 2026",
+      "category": "Machine Learning & AI",
+      "detail": "Course completion certificate · krushilmodi19",
+      "verifyUrl": "https://www.kaggle.com/learn/certification/krushilmodi19/intro-to-machine-learning",
+      "previewImage": "/media/credentials/kaggle-ml.webp",
+      "resumeMatchPhrases": ["Machine Learning"],
+      "minY": 535
+    },
+    {
+      "id": "kaggle-cleaning",
+      "title": "Data Cleaning",
+      "issuer": "Kaggle",
+      "issued": "Feb 9, 2026",
+      "category": "Data Analytics & Engineering",
+      "detail": "Course completion certificate · krushilmodi19",
+      "verifyUrl": "https://www.kaggle.com/learn/certification/krushilmodi19/data-cleaning",
+      "previewImage": "/media/credentials/kaggle-data-cleaning.webp",
+      "resumeMatchPhrases": ["Data Cleaning"],
+      "minY": 535
+    },
+    {
+      "id": "kaggle-fe",
+      "title": "Feature Engineering",
+      "issuer": "Kaggle",
+      "issued": "Feb 9, 2026",
+      "category": "Data Analytics & Engineering",
+      "detail": "Course completion certificate · krushilmodi19",
+      "verifyUrl": "https://www.kaggle.com/learn/certification/krushilmodi19/feature-engineering",
+      "previewImage": "/media/credentials/kaggle-feature-engineering.webp",
+      "resumeMatchPhrases": [],
+      "minY": 535
+    },
+    {
+      "id": "ms-linkedin-data",
+      "title": "Career Essentials in Data Analysis",
+      "issuer": "Microsoft & LinkedIn Learning",
+      "issued": "Sep 16, 2025",
+      "category": "Data Analytics & Engineering",
+      "detail": "Verified LinkedIn Learning Path · 9h 13m",
+      "verifyUrl": "https://www.linkedin.com/learning/certificates/48b7177809caad0766cd5182216ebeede95aa5705e80c85fe75d851005e71a0c",
+      "previewImage": "/media/credentials/microsoft-linkedin-data-analysis.webp",
+      "resumeMatchPhrases": [],
+      "minY": 535
+    },
+    {
+      "id": "credly-data-fundamentals",
+      "title": "Data Fundamentals",
+      "issuer": "Credly",
+      "issued": "Jun 30, 2026",
+      "category": "Data Analytics & Engineering",
+      "detail": "Verified public Credly digital badge",
+      "verifyUrl": "https://www.credly.com/badges/3d8cc920-458c-4077-9ea9-cd39209c548b/public_url",
+      "previewImage": null,
+      "resumeMatchPhrases": [],
+      "minY": 535
+    },
+    {
+      "id": "udemy-uml",
+      "title": "UML – Complete Guide with Real-Life Examples",
+      "issuer": "Udemy",
+      "issued": "Dec 2, 2024",
+      "category": "Software Architecture & Systems",
+      "detail": "Verified course certificate · UC-31321bd5",
+      "verifyUrl": "https://www.udemy.com/certificate/UC-31321bd5-c7ba-4e8b-9ac7-d94a4c3d2401/",
+      "previewImage": null,
+      "resumeMatchPhrases": ["UML", "Complete Guide"],
+      "minY": 535
+    },
+    {
+      "id": "udemy-biz",
+      "title": "Executive Certificate in Business Management",
+      "issuer": "Udemy",
+      "issued": "Dec 2, 2024",
+      "category": "Software Architecture & Systems",
+      "detail": "Verified course certificate · UC-f787606c",
+      "verifyUrl": "https://www.udemy.com/certificate/UC-f787606c-c5aa-4cb3-8b82-b598557c5fc6/",
+      "previewImage": null,
+      "resumeMatchPhrases": ["Business Management"],
+      "minY": 535
+    },
+    {
+      "id": "coursera-py4e",
+      "title": "Python for Everybody (University of Michigan)",
+      "issuer": "Coursera",
+      "issued": "Resume Listed",
+      "category": "Additional Coursework (Listed on Resume)",
+      "detail": "Course completion listed on approved resume (public verify ID not linked)",
+      "verifyUrl": null,
+      "previewImage": null,
+      "resumeMatchPhrases": [],
+      "minY": 535
+    },
+    {
+      "id": "udemy-cpp",
+      "title": "C and C++ Programming",
+      "issuer": "Udemy",
+      "issued": "Resume Listed",
+      "category": "Additional Coursework (Listed on Resume)",
+      "detail": "Course completion listed on approved resume",
+      "verifyUrl": null,
+      "previewImage": null,
+      "resumeMatchPhrases": [],
+      "minY": 535
+    },
+    {
+      "id": "skillnation-ai",
+      "title": "AI Tools & Applications + Power BI 2-Day Course",
+      "issuer": "Skill Nation · Workshop",
+      "issued": "Resume Listed",
+      "category": "Additional Coursework (Listed on Resume)",
+      "detail": "Completed BI & applied AI productivity workshops",
+      "verifyUrl": null,
+      "previewImage": null,
+      "resumeMatchPhrases": [],
+      "minY": 535
     }
   ]
 }

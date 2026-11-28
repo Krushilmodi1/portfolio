@@ -13,6 +13,26 @@
   status = 200
 
 [[redirects]]
+  from = "/demos/shortform-video"
+  to = "/demos/shortform-video/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/demos/shortform-video/*"
+  to = "/demos/shortform-video/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/demos/upi-fraudguard"
+  to = "/demos/upi-fraudguard/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/demos/upi-fraudguard/*"
+  to = "/demos/upi-fraudguard/index.html"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

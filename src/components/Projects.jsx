@@ -156,6 +156,24 @@ export default function Projects({ onOpenCaseStudy }) {
               </button>
             </div>
           </div>
+
+          {flagship.architectureSteps?.length > 0 && (
+            <div className="mt-8 pt-6 border-t border-[var(--border-subtle)] grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {flagship.architectureSteps.map((step) => (
+                <div
+                  key={step.stage}
+                  className="rounded-xl p-3 bg-[var(--bg-secondary)]/45 border border-[var(--border-subtle)]"
+                >
+                  <div className="text-[11px] font-mono font-semibold text-[var(--accent-strong)]">
+                    {step.stage}
+                  </div>
+                  <div className="text-xs text-[var(--text-secondary)] mt-1 leading-snug">
+                    {step.detail}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </article>
       )}
 
@@ -242,12 +260,21 @@ export default function Projects({ onOpenCaseStudy }) {
                     {project.live && (
                       <a
                         href={project.live}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        target={project.live.startsWith("/") ? undefined : "_blank"}
+                        rel={project.live.startsWith("/") ? undefined : "noopener noreferrer"}
                         className="btn-primary text-xs py-2 px-4"
                       >
                         <span>{project.liveLabel || "Live Demo"}</span>
                         <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                      </a>
+                    )}
+                    {project.companionDemo && (
+                      <a
+                        href={project.companionDemo}
+                        className="btn-glass text-xs py-2 px-3.5"
+                      >
+                        <span>{project.companionLabel || "Public Explorer"}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     )}
                   </div>
