@@ -1,7 +1,12 @@
 import { ArrowDownRight, Download, Eye, Github, Linkedin } from "lucide-react";
 import profile512 from "../assets/profile-512.webp";
 import profile256 from "../assets/profile-256.webp";
-import { PROFILE, RESUME_DOWNLOAD_URL, RESUME_VIEW_URL } from "../data/portfolioData";
+import {
+  PROFILE,
+  RESUME_DOWNLOAD_URL,
+  RESUME_FILENAME,
+  RESUME_VIEW_URL,
+} from "../data/portfolioData";
 
 export default function Hero({ resolvedTheme }) {
   // Load ONLY the active theme's responsive mountain background (<35 KB desktop / <=15 KB mobile)
@@ -82,12 +87,11 @@ export default function Hero({ resolvedTheme }) {
 
               <a
                 href={RESUME_DOWNLOAD_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                download={RESUME_FILENAME}
                 className="btn-glass"
               >
                 <Download className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
-                <span>Download Resume</span>
+                <span>Download PDF</span>
               </a>
 
               <a
@@ -97,7 +101,7 @@ export default function Hero({ resolvedTheme }) {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
               >
                 <Eye className="w-4 h-4" aria-hidden="true" />
-                <span>Preview CV</span>
+                <span>View Resume</span>
               </a>
             </div>
 
@@ -146,7 +150,7 @@ export default function Hero({ resolvedTheme }) {
               <div className="pt-3.5 px-1 flex items-center justify-between gap-2 text-xs">
                 <div>
                   <div className="font-semibold text-[var(--text-primary)]">
-                    MSc Big Data Analysis
+                    MSc Big Data Analytics &amp; AI
                   </div>
                   <div className="text-[var(--text-secondary)]">
                     St. Xavier&apos;s College · Ahmedabad

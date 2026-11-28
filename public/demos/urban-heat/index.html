@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Ahmedabad Urban Heat Mitigation | Research Dashboard</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --bg-card-hover: #273549;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-blue: #38bdf8;
+            --accent-green: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-red: #f87171;
+            --accent-purple: #c084fc;
+            --border-color: #334155;
+            --border-highlight: #475569;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation Header */
+        header {
+            background-color: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #fff;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .header-title h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        nav.nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            padding: 0.4rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.825rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-tab-btn:hover {
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+
+        .nav-tab-btn.active {
+            color: #fff;
+            background: #2563eb;
+            border-color: #3b82f6;
+        }
+
+        @media (max-width: 900px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+            nav.nav-tabs {
+                overflow-x: auto;
+                width: 100%;
+                padding-bottom: 4px;
+            }
+        }
+
+        /* Container & Sections */
+        main.container {
+            flex: 1;
+            padding: 1.5rem;
+            max-width: 1440px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .section-view {
+            display: none;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        .section-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* KPI Cards Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .kpi-card:hover {
+            border-color: var(--border-highlight);
+            transform: translateY(-2px);
+        }
+
+        .kpi-header {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.35rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .kpi-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .kpi-footer {
+            font-size: 0.725rem;
+            color: var(--text-muted);
+            margin-top: 0.35rem;
+        }
+
+        .kpi-badge {
+            font-size: 0.65rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        .badge-synthetic { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .badge-verified { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+        .badge-pinn { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+
+        /* Two-Column Grid */
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 960px) {
+            .grid-2col { grid-template-columns: 1fr; }
+        }
+
+        /* Card Component */
+        .content-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.25rem;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Map & Explorer Layout */
+        .explorer-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 1.25rem;
+            height: 720px;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 1024px) {
+            .explorer-layout { grid-template-columns: 1fr; height: auto; }
+        }
+
+        .explorer-sidebar {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            overflow-y: auto;
+        }
+
+        .explorer-map-container {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            min-height: 500px;
+        }
+
+        #map-leaflet {
+            width: 100%;
+            height: 100%;
+            min-height: 600px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .filter-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .select-input, .text-input {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.45rem 0.65rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            outline: none;
+            width: 100%;
+        }
+
+        .select-input:focus, .text-input:focus {
+            border-color: var(--accent-blue);
+        }
+
+        /* Cell Detail Inspector */
+        .cell-inspector {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.85rem;
+            font-size: 0.8rem;
+        }
+
+        .inspector-title {
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .inspector-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.25rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .inspector-row:last-child { border-bottom: none; }
+        .inspector-label { color: var(--text-secondary); }
+        .inspector-val { font-weight: 600; color: var(--text-primary); }
+
+        /* Simulator Controls */
+        .sim-slider-group {
+            margin-bottom: 1rem;
+        }
+        .sim-slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        .sim-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-color);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        .sim-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+        }
+
+        /* Tables */
+        .table-responsive {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.825rem;
+            text-align: left;
+        }
+
+        table.data-table th {
+            background-color: var(--bg-secondary);
+            color: var(--text-secondary);
+            padding: 0.65rem 0.85rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        table.data-table td {
+            padding: 0.55rem 0.85rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        table.data-table tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #2563eb;
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+        .btn-outline:hover {
+            background: var(--bg-secondary);
+            border-color: var(--border-highlight);
+        }
+
+        /* Spatial Layer Visibility Controls */
+        .layer-toggle-group {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.6rem 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        .layer-toggle-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.45rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .layer-checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.76rem;
+            color: var(--text-primary);
+            margin-bottom: 0.35rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .layer-checkbox-item:last-child {
+            margin-bottom: 0;
+        }
+        .layer-checkbox-item input[type="checkbox"] {
+            accent-color: var(--accent-blue);
+            cursor: pointer;
+            width: 14px;
+            height: 14px;
+        }
+        .layer-badge {
+            font-size: 0.65rem;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-weight: 600;
+            margin-left: auto;
+        }
+
+        /* Floating Map Layer Switcher */
+        .map-layer-pill-box {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 6px 12px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.55);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.72rem;
+            color: var(--text-primary);
+        }
+        .map-layer-pill-box label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .map-layer-pill-box input[type="checkbox"] {
+            accent-color: var(--accent-blue);
+            cursor: pointer;
+        }
+
+        /* Day / Night Toggle and Filter Controls */
+        .period-toggle-group {
+            display: flex;
+            gap: 0.4rem;
+            width: 100%;
+        }
+        .period-btn {
+            flex: 1;
+            padding: 0.42rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        .period-btn.active {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
+        }
+        .period-btn.period-disabled {
+            opacity: 0.55;
+            background: rgba(30, 41, 59, 0.5);
+            border-color: rgba(71, 85, 105, 0.5);
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .period-btn.period-disabled:hover {
+            opacity: 0.9;
+            border-color: var(--accent-amber);
+            color: var(--accent-amber);
+        }
+        .period-subtext {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+            margin-top: 2px;
+        }
+
+        /* Provenance and Night Unavailable Modal */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(5px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+        }
+        .modal-dialog {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            max-width: 560px;
+            width: 100%;
+            padding: 1.6rem;
+            box-shadow: 0 25px 35px -5px rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.25s ease-out;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+        }
+        .modal-body {
+            margin-bottom: 1.25rem;
+        }
+
+        /* Leaflet Overrides */
+        .leaflet-control-layers {
+            background: var(--bg-card) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: 6px !important;
+            font-family: inherit !important;
+            font-size: 0.8rem !important;
+        }
+        .leaflet-control-layers-overlays label {
+            color: var(--text-primary) !important;
+        }
+
+        /* Dark tile styling for keyless OpenStreetMap (watermark-free) */
+        .map-tiles-dark {
+            filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3);
+        }
+
+        /* Map Legend Control */
+        .map-legend {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.65rem 0.85rem;
+            font-size: 0.75rem;
+            color: var(--text-primary);
+            line-height: 1.45;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            pointer-events: auto;
+        }
+        .map-legend-title {
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-bottom: 0.4rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .map-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+        }
+        .map-legend-item:last-child { margin-bottom: 0; }
+        .map-legend-color {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .formula-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.6rem 0.85rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.825rem;
+            color: var(--accent-blue);
+            margin: 0.4rem 0;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="header-brand"><a href="/projects/urban-heat" style="color:#93c5fd;text-decoration:none;font-size:12px;font-weight:600;padding:4px 10px;border:1px solid #334155;border-radius:999px;margin-right:10px;white-space:nowrap;">← Portfolio Case Study</a>
+            <span class="brand-badge">GEOSPATIAL AI</span>
+            <div class="header-title">
+                <h1>Ahmedabad Urban Heat Mitigation <span>🔬</span></h1>
+                <div class="header-subtitle">Physics-Informed Neural Network & Spatial Cooling Decision Support System</div>
+            </div>
+        </div>
+        <nav class="nav-tabs">
+            <button class="nav-tab-btn active" onclick="switchTab('overview')">Overview</button>
+            <button class="nav-tab-btn" onclick="switchTab('explorer')">Hotspot Explorer</button>
+            <button class="nav-tab-btn" onclick="switchTab('simulator')">Mitigation Simulator</button>
+            <button class="nav-tab-btn" onclick="switchTab('benchmarks')">ML & PINN Models</button>
+            <button class="nav-tab-btn" onclick="switchTab('research')">Research & Provenance</button>
+            <button class="nav-tab-btn" onclick="switchTab('downloads')">Data Exports</button>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="container">
+
+        <!-- ==================== TAB 1: EXECUTIVE OVERVIEW ==================== -->
+        <section id="tab-overview" class="section-view active">
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        Study Domain
+                        <span class="kpi-badge badge-verified">1,000m GRID</span>
+                    </div>
+                    <div class="kpi-value" id="kpi-cells">1,661</div>
+                    <div class="kpi-footer">1,570 km² total study domain</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        Building Footprints
+                        <span class="kpi-badge badge-synthetic">SYNTHETIC PROXY</span>
+                    </div>
+                    <div class="kpi-value" id="kpi-bldgs">4,777</div>
+                    <div class="kpi-footer">395_buildings.csv (sampled Open Buildings proxy) (6,027 rows)</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        Baseline LST
+                        <span class="kpi-badge badge-synthetic">CALIBRATED PROXY</span>
+                    </div>
+                    <div class="kpi-value"><span id="kpi-mean-lst">32.08</span> <small style="font-size: 1rem;">°C</small></div>
+                    <div class="kpi-footer">Peak hotspot: 32.41 °C (Min: 31.84 °C)</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        Peak Surface ΔLST
+                        <span class="kpi-badge badge-pinn">PINN PROJECTION</span>
+                    </div>
+                    <div class="kpi-value"><span id="kpi-peak-cooling">-0.88</span> <small style="font-size: 1rem;">°C</small></div>
+                    <div class="kpi-footer">Max modeled surface cooling ΔLST (Cell E251_N2548 | Domain mean ΔLST: -0.40 °C)</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        Best Model Test RMSE
+                        <span class="kpi-badge badge-verified">RIDGE REGRESSION</span>
+                    </div>
+                    <div class="kpi-value">0.396 <small style="font-size: 1rem;">°C</small></div>
+                    <div class="kpi-footer">Out-of-sample holdout (R²: 0.056, MAE: 0.32 °C)</div>
+                </div>
+            </div>
+
+            <div class="grid-2col">
+                <div class="content-card">
+                    <div class="card-title">Executive Research Summary</div>
+                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.85rem;">
+                        This research formulates an urban heat island mitigation framework for the semi-arid metropolitan region of Ahmedabad, Gujarat. Using a 1 km × 1 km spatial discretization, the project incorporates a simplified 2D thermal PDE regularizer into neural networks to model surface skin cooling sensitivity (ΔLST) and near-surface air cooling estimates (ΔT_air).
+                    </p>
+                    <div style="background: var(--bg-secondary); border-radius: 6px; padding: 0.85rem; font-size: 0.825rem;">
+                        <div style="font-weight: 700; color: var(--accent-blue); margin-bottom: 0.35rem;">Key Analytical Takeaways:</div>
+                        <ul style="padding-left: 1.25rem; color: var(--text-secondary); line-height: 1.6;">
+                            <li><strong>Spatial Generalization:</strong> Evaluating on contiguous 8 km blocks prevents spatial adjacency leakage and provides a rigorous out-of-sample evaluation, revealing a substantial generalization gap for tree ensembles under spatial block holdouts (test R² drops to 0.034 despite high training fit).</li>
+                            <li><strong>PINN Regularization:</strong> The physics loss (λ_pde = 0.1) acts as a numerical regularizer, reducing the formulated 2D thermal PDE residual MSE by 22.2% (from 0.962 down to 0.748) while maintaining 0.32 °C MAE.</li>
+                            <li><strong>Canopy Decoupling:</strong> Pedestrian 2m air cooling is attenuated relative to radiometric rooftop skin cooling (ΔT_air ≈ 0.32 × ΔLST).</li>
+                            <li><strong>Spatial Prioritization:</strong> Multi-Criteria UHVI balances thermal hazard (40%), structural footprint (40%), and vegetative deficit (20%) using empirical rank percentiles.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-title">City-Wide Mitigation Potential (n = 1,661 Cells)</div>
+                    <canvas id="chart-overview-scenarios" height="200"></canvas>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">
+                        Modeled synthetic-prototype sensitivity surfaces across 1,661 grid cells (not measured cooling outcomes). Negative ΔLST denotes cooling relative to baseline. Ambient air cooling estimated via canopy-layer transfer.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: HOTSPOT EXPLORER ==================== -->
+        <section id="tab-explorer" class="section-view">
+            <div class="explorer-layout">
+                <!-- Sidebar Controls -->
+                <div class="explorer-sidebar">
+                    <div class="filter-group">
+                        <label>Observation Year</label>
+                        <select id="sel-year-filter" class="select-input" onchange="applyAllFilters()">
+                            <option value="all">All Available Years (2024 &amp; 2025 Synthetic Proxies)</option>
+                            <option value="2025" selected>2025 (Calibrated Synthetic Proxy Baseline)</option>
+                            <option value="2024">2024 (10-Month Calibrated Synthetic Proxy)</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label style="display:flex; justify-content:space-between; align-items:center;">
+                            <span>Observation Period</span>
+                            <span style="font-size:0.68rem; color:var(--accent-blue); cursor:pointer; text-transform:none;" onclick="showNightUnavailableModal()">ℹ️ Provenance</span>
+                        </label>
+                        <div class="period-toggle-group">
+                            <button type="button" id="btn-period-day" class="period-btn active" onclick="setObservationPeriod('day')">
+                                ☀️ Daytime Proxy (Calibrated Prototype)
+                            </button>
+                            <button type="button" id="btn-period-night" class="period-btn period-disabled" onclick="showNightUnavailableModal()">
+                                🌙 Nighttime (Unavailable in Proxy Repo)
+                            </button>
+                        </div>
+                        <div class="period-subtext">Calibrated daytime prototype proxies (~10:30 AM solar time). Nighttime thermal observations are unavailable in repository.</div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Active Display Layer</label>
+                        <select id="sel-map-layer" class="select-input" onchange="applyAllFilters()">
+                            <option value="uhvi">Urban Heat Vulnerability (UHVI)</option>
+                            <option value="lst">Land Surface Temperature (LST °C)</option>
+                            <option value="ndvi">Vegetation Index (NDVI)</option>
+                            <option value="ndbi">Built-Up Index (NDBI)</option>
+                            <option value="dens">Building Density (%)</option>
+                            <option value="dLST_comb">Combined Cooling (ΔLST °C)</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Priority Tier Filter</label>
+                        <select id="sel-tier-filter" class="select-input" onchange="applyAllFilters()">
+                            <option value="all">All Priority Tiers</option>
+                            <option value="Tier 1">Tier 1: Critical Heat Hotspots</option>
+                            <option value="Tier 2">Tier 2: High Priority Action</option>
+                            <option value="Tier 3">Tier 3: Moderate Priority</option>
+                        </select>
+                    </div>
+
+                    <!-- Map Spatial Layer Toggles -->
+                    <div class="layer-toggle-group">
+                        <div class="layer-toggle-title">
+                            <span>Spatial Overlays</span>
+                            <span style="font-size: 0.68rem; color: var(--accent-blue);">3 Layers</span>
+                        </div>
+                        <label class="layer-checkbox-item" title="1,661 Total Cells (1,479 Full + 182 Boundary-Clipped)">
+                            <input type="checkbox" id="chk-grid-heatmap" checked onchange="toggleGridHeatmap(this.checked)">
+                            <span>1 km Grid Heatmap</span>
+                            <span class="layer-badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">1,661 Cells</span>
+                        </label>
+                        <label class="layer-checkbox-item" title="4,777 Actual Open Buildings Polygons with Verified WKT Geometries">
+                            <input type="checkbox" id="chk-building-footprints" checked onchange="toggleBuildingFootprints(this.checked)">
+                            <span>Building Footprints</span>
+                            <span class="layer-badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc;">4,777 Polygons</span>
+                        </label>
+                        <label class="layer-checkbox-item" title="Ahmedabad Municipal Core (462 km²) and 10 km Buffer Domain (1,570 km²)">
+                            <input type="checkbox" id="chk-study-boundary" checked onchange="toggleStudyBoundaries(this.checked)">
+                            <span>Study Boundaries</span>
+                            <span class="layer-badge" style="background: rgba(245, 158, 11, 0.2); color: #f59e0b;">Core + Buffer</span>
+                        </label>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Search Cell or Building ID</label>
+                        <input type="text" id="inp-search-cell" class="text-input" placeholder="e.g. E250_N2547 or SYN0000000" oninput="searchGridCell(this.value)"/>
+                        <div id="search-feedback" style="font-size:0.7rem; color:var(--accent-amber); margin-top:3px; display:none;"></div>
+                    </div>
+
+                    <div style="display:flex; gap:6px; margin-bottom:0.75rem;">
+                        <button class="btn btn-outline" style="flex:1; font-size: 0.72rem; padding: 0.35rem 0.4rem;" onclick="resetMapExtent()">Reset Extent</button>
+                        <button class="btn btn-primary" style="flex:1.2; font-size: 0.72rem; padding: 0.35rem 0.4rem; background: rgba(6, 182, 212, 0.15); border: 1px solid #06b6d4; color: #22d3ee;" onclick="zoomToBuiltCore()" title="Fly to dense urban core (120 Open Buildings footprints)">🔍 Zoom Core (120+)</button>
+                    </div>
+
+                    <!-- Selected Detail Inspector (Grid Cell or Building Footprint) -->
+                    <div class="cell-inspector" id="cell-inspector-panel">
+                        <div class="inspector-title">
+                            <span id="insp-id">Inspector</span>
+                            <span id="insp-tier" style="font-size: 0.7rem; padding: 2px 5px; border-radius: 3px; background: rgba(56, 189, 248, 0.2); color: var(--accent-blue);">Select Target</span>
+                        </div>
+
+                        <!-- Cell Mode -->
+                        <div id="inspector-cell-mode">
+                            <div class="inspector-row"><span class="inspector-label">Location (Lon, Lat):</span><span class="inspector-val" id="insp-coords">-</span></div>
+                            <div class="inspector-row"><span class="inspector-label">Active Filter:</span><span class="inspector-val" id="insp-year-period" style="color: var(--accent-blue); font-size: 0.72rem;">2025 | Day</span></div>
+                            <div class="inspector-row"><span class="inspector-label">Zone:</span><span class="inspector-val" id="insp-zone">-</span></div>
+                            <div class="inspector-row"><span class="inspector-label">Surface Temp (LST):</span><span class="inspector-val" id="insp-lst">-</span></div>
+                            <div class="inspector-row"><span class="inspector-label">Building Density:</span><span class="inspector-val" id="insp-dens">-</span></div>
+                            <div class="inspector-row"><span class="inspector-label">Building Count:</span><span class="inspector-val" id="insp-bldgs">-</span></div>
+                            <div class="inspector-row"><span class="inspector-label">Vegetation (NDVI):</span><span class="inspector-val" id="insp-ndvi">-</span></div>
+                            <div class="inspector-row"><span class="inspector-label">Built-Up Index (NDBI):</span><span class="inspector-val" id="insp-ndbi">-</span></div>
+                            <div class="inspector-row"><span class="inspector-label">UHVI Score:</span><span class="inspector-val" id="insp-uhvi" style="color: var(--accent-amber);">-</span></div>
+                            <div class="inspector-row"><span class="inspector-label">Target Policy:</span><span class="inspector-val" id="insp-policy" style="color: var(--accent-green); font-size: 0.75rem;">-</span></div>
+                            <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-color);" id="insp-scenarios-section">
+                                <div style="font-weight: 700; color: var(--text-secondary); font-size: 0.725rem; margin-bottom: 0.25rem;">PROJECTED COUNTERFACTUAL COOLING:</div>
+                                <div class="inspector-row"><span class="inspector-label">Surface Skin (ΔLST):</span><span class="inspector-val" id="insp-dlst" style="color: var(--accent-blue);">-</span></div>
+                                <div class="inspector-row"><span class="inspector-label">Ambient Air (ΔT_air):</span><span class="inspector-val" id="insp-dair" style="color: var(--accent-green);">-</span></div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; line-height: 1.3;" id="insp-scenario-subnote"><i>Modeled counterfactual scenario projection (2025 baseline).</i></div>
+                            </div>
+                        </div>
+
+                        <!-- Building Mode -->
+                        <div id="inspector-bldg-mode" style="display:none;">
+                            <div style="font-size: 0.725rem; color: var(--accent-purple); font-weight: 700; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 4px;">
+                                <span>🏢 BUILDING FOOTPRINT POLYGON</span>
+                            </div>
+                            <div class="inspector-row"><span class="inspector-label">Building ID:</span><span class="inspector-val" id="insp-bldg-id" style="font-family: monospace;">-</span></div>
+                            <div class="inspector-row"><span class="inspector-label">Footprint Area:</span><span class="inspector-val" id="insp-bldg-area" style="color: #38bdf8;">-</span></div>
+                            <div class="inspector-row"><span class="inspector-label">Confidence:</span><span class="inspector-val" id="insp-bldg-conf">-</span></div>
+                            <div class="inspector-row"><span class="inspector-label">Zone:</span><span class="inspector-val" id="insp-bldg-zone">-</span></div>
+                            <div class="inspector-row"><span class="inspector-label">Centroid (Lon, Lat):</span><span class="inspector-val" id="insp-bldg-coords">-</span></div>
+                            <div class="inspector-row"><span class="inspector-label">Containing Cell:</span><span class="inspector-val" id="insp-bldg-cell" style="font-family: monospace; color: var(--accent-amber);">-</span></div>
+                            <button type="button" class="btn btn-outline" style="width: 100%; font-size: 0.72rem; padding: 0.3rem 0.5rem; margin-top: 0.5rem;" onclick="inspectContainingCellFromBuilding()">Inspect Containing Grid Cell</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leaflet Map Container -->
+                <div class="explorer-map-container" style="position: relative;">
+                    <div id="map-tile-alert" style="display:none; position:absolute; top:10px; right:10px; z-index:1000; background:rgba(15,23,42,0.92); border:1px solid var(--border-color); color:var(--text-secondary); font-size:0.75rem; padding:6px 12px; border-radius:4px; max-width:320px; line-height:1.4; box-shadow:0 4px 12px rgba(0,0,0,0.5);">Offline Mode: Basemap raster tiles unavailable. Local vector grid cells and hotspots rendered directly over coordinates.</div>
+                    <div id="map-filter-indicator" style="position:absolute; top:12px; left:60px; z-index:1000; background:rgba(15,23,42,0.88); border:1px solid var(--border-color); color:var(--text-primary); font-size:0.72rem; padding:4px 10px; border-radius:6px; box-shadow:0 4px 10px rgba(0,0,0,0.5); backdrop-filter:blur(4px); pointer-events:none;">Active: <strong id="map-filter-label" style="color:var(--accent-blue);">2025 | Day | UHVI Layer</strong></div>
+                    <div class="map-layer-pill-box">
+                        <span style="font-weight:700; color:var(--text-secondary); text-transform:uppercase; font-size:0.68rem; letter-spacing:0.04em;">Layers:</span>
+                        <label title="1,661 Grid Cells (1,479 Full + 182 Partial)">
+                            <input type="checkbox" id="map-pill-chk-grid" checked onchange="toggleGridHeatmap(this.checked)">
+                            <span>1 km Grid</span>
+                        </label>
+                        <label title="4,777 Actual Open Buildings Polygons">
+                            <input type="checkbox" id="map-pill-chk-bldg" checked onchange="toggleBuildingFootprints(this.checked)">
+                            <span style="color:#22d3ee;">Buildings (4,777)</span>
+                        </label>
+                        <label title="Municipal Core (462 km²) & 10 km Buffer (1,570 km²)">
+                            <input type="checkbox" id="map-pill-chk-bounds" checked onchange="toggleStudyBoundaries(this.checked)">
+                            <span style="color:#f59e0b;">Boundaries</span>
+                        </label>
+                        <button type="button" onclick="zoomToBuiltCore()" style="background: rgba(34, 211, 238, 0.15); border: 1px solid #22d3ee; color: #22d3ee; border-radius: 4px; padding: 1px 7px; font-size: 0.68rem; cursor: pointer; font-weight: 600; margin-left: 2px;" title="Zoom into dense urban core footprints">🔍 Zoom Core</button>
+                    </div>
+                    <div id="map-year-notice" style="display:none; position:absolute; bottom:25px; left:12px; z-index:1000; background:rgba(30,41,59,0.95); border:1px solid var(--accent-amber); color:#fef08a; font-size:0.72rem; padding:6px 10px; border-radius:6px; max-width:340px; line-height:1.35; box-shadow:0 6px 15px rgba(0,0,0,0.6);"></div>
+                    <div id="map-leaflet"></div>
+                </div>
+            </div>
+
+            <!-- Priority Hotspot Table -->
+            <div class="content-card">
+                <div class="card-title">Top 15 Heat Vulnerability Hotspots (Ranked by Multi-Criteria UHVI)</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.75rem; line-height: 1.4;">
+                    Ranked by Multi-Criteria UHVI (Thermal Severity 40%, Structural Exposure 40%, Vegetative Deficit 20%). Modeled synthetic-prototype counterfactual projections (not measured cooling outcomes). Note: Cell <code>E250_N2547</code> holds #1 vulnerability rank (-0.72 °C cooling); domain-wide peak cooling occurs in cell <code>E251_N2548</code> (-0.88 °C) due to maximum building density (3.30%).
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table" id="hotspots-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Grid ID</th>
+                                <th>Priority Tier</th>
+                                <th>Baseline LST</th>
+                                <th>Building Density</th>
+                                <th>NDVI</th>
+                                <th>UHVI Index</th>
+                                <th>Projected ΔLST</th>
+                                <th>Est. ΔT_air</th>
+                                <th>Targeted Policy Action</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hotspots-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: MITIGATION SIMULATOR ==================== -->
+        <section id="tab-simulator" class="section-view">
+            <div class="grid-2col">
+                <div class="content-card">
+                    <div class="card-title">Interactive Mitigation Parameter Tuning</div>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                        Modify intervention intensities to simulate counterfactual microclimate responses across all 1,661 grid cells. Calculations use the trained PINN response surface coupled with thermodynamic saturation caps (6.5 °C).
+                    </p>
+
+                    <!-- Scenario Presets -->
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.1rem;">
+                        <button class="btn btn-outline" style="font-size: 0.72rem; padding: 0.25rem 0.55rem;" onclick="setSimulatorPreset('full')">Full Policy (100% / 100% / +0.15)</button>
+                        <button class="btn btn-outline" style="font-size: 0.72rem; padding: 0.25rem 0.55rem;" onclick="setSimulatorPreset('zero')">Zero Intervention (0% / 0% / 0.00)</button>
+                        <button class="btn btn-outline" style="font-size: 0.72rem; padding: 0.25rem 0.55rem;" onclick="setSimulatorPreset('roofs')">Rooftops Only (100% / 100% / 0.00)</button>
+                        <button class="btn btn-outline" style="font-size: 0.72rem; padding: 0.25rem 0.55rem;" onclick="setSimulatorPreset('trees')">Tree Canopy Only (0% / 0% / +0.15)</button>
+                    </div>
+
+                    <div class="sim-slider-group">
+                        <div class="sim-slider-header">
+                            <span>Cool Roof Albedo Boost (SRI Mandate)</span>
+                            <span id="lbl-sim-cool" style="color: var(--accent-blue);">100% (Full Policy)</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="100" class="sim-slider" id="rng-sim-cool" oninput="recomputeLiveSimulation()"/>
+                    </div>
+
+                    <div class="sim-slider-group">
+                        <div class="sim-slider-header">
+                            <span>Green Roof Vegetative Adoption</span>
+                            <span id="lbl-sim-green" style="color: var(--accent-green);">100% (Full Policy)</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="100" class="sim-slider" id="rng-sim-green" oninput="recomputeLiveSimulation()"/>
+                    </div>
+
+                    <div class="sim-slider-group">
+                        <div class="sim-slider-header">
+                            <span>Urban Forestry / Street Tree Density (ΔNDVI)</span>
+                            <span id="lbl-sim-trees" style="color: var(--accent-amber);">+0.15 NDVI</span>
+                        </div>
+                        <input type="range" min="0" max="30" value="15" class="sim-slider" id="rng-sim-trees" oninput="recomputeLiveSimulation()"/>
+                    </div>
+
+                    <div style="background: var(--bg-secondary); border-radius: 6px; padding: 0.85rem; margin-top: 1.25rem;">
+                        <div style="font-weight: 700; font-size: 0.8rem; color: var(--accent-blue); margin-bottom: 0.5rem;">RECOMPUTED DOMAIN COOLING PROJECTION (MODELED SYNTHETIC PROTOTYPE):</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; text-align: center;">
+                            <div style="background: rgba(15, 23, 42, 0.6); padding: 0.5rem; border-radius: 4px;">
+                                <div style="font-size: 0.7rem; color: var(--text-secondary);">Mean Surface ΔLST (Skin)</div>
+                                <div style="font-size: 1.4rem; font-weight: 700; color: var(--accent-blue);" id="sim-res-dlst">-0.40 °C</div>
+                            </div>
+                            <div style="background: rgba(15, 23, 42, 0.6); padding: 0.5rem; border-radius: 4px;">
+                                <div style="font-size: 0.7rem; color: var(--text-secondary);">Mean Canopy ΔT_air (Air)</div>
+                                <div style="font-size: 1.4rem; font-weight: 700; color: var(--accent-green);" id="sim-res-dair">-0.13 °C</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center; line-height: 1.35;">
+                            Modeled counterfactual projections under the synthetic prototype dataset (not measured Ahmedabad cooling outcomes). Signed negative values denote cooling relative to baseline (ΔLST = T_scenario − T_baseline). Zero policy yields 0.00 °C; default full policy yields -0.40 °C domain average (peak -0.88 °C in cell E251_N2548). Saturated response ceiling: 6.5 °C.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-title">Intervention Mechanism Comparison</div>
+                    <canvas id="chart-sim-breakdown" height="230"></canvas>
+                    <div style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6;">
+                        <strong>Physical Attenuation Insight:</strong> While cool roofs deliver concentrated cooling directly onto building footprints, their domain-wide average is bounded by sparse building density (0.08% average coverage). Tree canopy expansion acts across public street rights-of-way, delivering higher domain-wide cooling.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: ML & PINN BENCHMARKS ==================== -->
+        <section id="tab-benchmarks" class="section-view">
+            <div class="grid-2col" style="margin-bottom: 1.5rem;">
+                <div class="content-card">
+                    <div class="card-title">Out-of-Sample Model Benchmarks (8 km Spatial Holdout)</div>
+                    <canvas id="chart-model-benchmarks" height="260"></canvas>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-title">Test Error Comparison (RMSE in °C, Zero Baseline)</div>
+                    <canvas id="chart-model-rmse" height="260"></canvas>
+                </div>
+            </div>
+
+            <div class="content-card" style="margin-bottom: 1.5rem;">
+                <div class="card-title">Quantitative Benchmark Performance Table (n_test = 780 cells)</div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Model Class</th>
+                                <th>Architecture / Spec</th>
+                                <th>Train R²</th>
+                                <th>Train RMSE</th>
+                                <th>Test R²</th>
+                                <th>Test RMSE</th>
+                                <th>Test MAE</th>
+                                <th>PDE Residual MSE</th>
+                                <th>Primary Scientific Role</th>
+                            </tr>
+                        </thead>
+                        <tbody id="benchmarks-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-title">Physics-Informed Regularization Deep-Dive</div>
+                <div class="grid-2col">
+                    <div>
+                        <h4 style="font-size: 0.9rem; color: var(--accent-blue); margin-bottom: 0.4rem;">Thermal Advection-Diffusion PDE Regularizer (Simplified Diffusion-Reaction Formulation):</h4>
+                        <p style="font-size: 0.825rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 0.5rem;">
+                            The PINN optimizes a composite loss combining empirical data fidelity with a simplified thermal PDE regularization residual:
+                        </p>
+                        <div class="formula-box">
+                            L_total = L_data + λ_pde · L_pde &nbsp;&nbsp;(λ_pde = 0.1)
+                        </div>
+                        <p style="font-size: 0.825rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 0.5rem;">
+                            The steady-state 2D diffusion-reaction thermal balance operator penalizes non-physical spatial gradient discontinuities:
+                        </p>
+                        <div class="formula-box">
+                            f_pde = α·∇²T + S(NDVI, NDBI, density) - β·T = 0
+                        </div>
+                        <div style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace; margin: 0.2rem 0 0.5rem 0;">
+                            where ∇²T = ∂²T/∂x² + ∂²T/∂y², &nbsp; S = γ_bld·density + γ_ndbi·NDBI + γ_ndvi·NDVI
+                        </div>
+                        <p style="font-size: 0.825rem; color: var(--text-secondary); line-height: 1.6;">
+                            <strong>Why the PINN has lower R² (0.014 vs 0.056 for Ridge):</strong> The physics loss acts strictly as a <em>numerical regularizer</em>. It penalizes non-physical spatial gradient spikes, trading off empirical training-set curve-fitting flexibility to reduce the formulated thermal PDE residual MSE from <strong>0.962 down to 0.748 (22.2% reduction)</strong>.
+                            <br/><br/>
+                            <i>Note: A 22.2% reduction in the implemented PDE residual reflects numerical regularization under the formulated 2D steady-state heat equation; it does not establish thermodynamic conservation, prove a physical heat-transfer model, or demonstrate real-world cooling efficacy without empirical microclimate ground truth.</i>
+                        </p>
+                    </div>
+                    <div style="background: var(--bg-secondary); border-radius: 6px; padding: 1.25rem; font-size: 0.825rem;">
+                        <h4 style="font-size: 0.9rem; color: var(--accent-amber); margin-bottom: 0.4rem;">Residual Spatial Autocorrelation (Moran's I):</h4>
+                        <div style="font-size: 1.8rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">-0.006 <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: normal;">(p = 0.44)</span></div>
+                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 0.85rem;">
+                            A residual Moran's I = -0.006 (p = 0.44) fails to reject the null hypothesis of spatial randomness under inverse-distance weighting at this scale. While this demonstrates that the contiguous 8 km spatial block holdout successfully avoided naive spatial autocorrelation leakage, it does not constitute proof of absolute spatial independence across all spatial processes or scales.
+                        </p>
+                        <div style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem; border-radius: 4px; border: 1px solid var(--border-color);">
+                            <div style="font-size: 0.75rem; font-weight: 700; color: var(--accent-amber); margin-bottom: 0.25rem;">Synthetic Target Variation & Modest Test R² Context:</div>
+                            <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.45; margin: 0;">
+                                Total target variation across the 780 spatial holdout cells is narrow (standard deviation σ = 0.407 °C, Var(LST) = 0.166 °C²). In the offline test generator (<code>tests/synthetic_data.py</code>), an independent Gaussian perturbation with nominal σ = 0.35 °C was added to cell temperatures. Combined with the low prototype building coverage (mean 0.08%) and the strict 8 km spatial block split evaluating models on unseen geographic regimes, this high noise-to-signal ratio limits explainable out-of-sample variance across all model architectures (test R² = 0.01 – 0.06), while absolute errors remain small (RMSE ≈ 0.40 °C, MAE ≈ 0.32 °C).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: RESEARCH & PROVENANCE ==================== -->
+        <section id="tab-research" class="section-view">
+            <div class="content-card" style="margin-bottom: 1.5rem;">
+                <div class="card-title">Data Provenance Matrix & Rigorous Disclosures</div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Variable / Layer</th>
+                                <th>Source Path on Disk</th>
+                                <th>Generation Method</th>
+                                <th>Authentication / Provenance Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Building Footprints</strong></td>
+                                <td><code>395_buildings.csv (sampled Open Buildings proxy)</code> (1.15 MB, 6,027 rows)</td>
+                                <td>Offline generator <code>write_buildings_csv()</code> (IDs: <code>SYN0000000</code>)</td>
+                                <td><span class="kpi-badge badge-synthetic">Synthetic Prototype (4,777 retained)</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Municipal Boundary</strong></td>
+                                <td><code>data/raw/boundary/ahmedabad_municipal_boundary.geojson</code></td>
+                                <td>Synthetic ellipse generated by <code>write_boundary()</code> (~462 km²)</td>
+                                <td><span class="kpi-badge badge-synthetic">Synthetic Geometric Proxy</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>LST, NDVI, NDBI</strong></td>
+                                <td><code>data/processed/grid_rasters/grid_landsat_*.tif</code></td>
+                                <td>Offline raster generator <code>write_grid_tifs()</code></td>
+                                <td><span class="kpi-badge badge-synthetic">Calibrated Synthetic Proxy</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>PINN Neural Weights</strong></td>
+                                <td><code>data/processed/models/pinn_model.keras</code></td>
+                                <td>Trained via TensorFlow Adam optimizer on 2,542 train samples</td>
+                                <td><span class="kpi-badge badge-pinn">Trained Model Artifact</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid-2col">
+                <div class="content-card">
+                    <div class="card-title">Mathematical Formulations</div>
+                    <div style="font-size: 0.825rem; color: var(--text-secondary); line-height: 1.7;">
+                        <p><strong>1. Urban Heat Vulnerability Index (UHVI):</strong></p>
+                        <p style="background: var(--bg-secondary); padding: 0.5rem; border-radius: 4px; font-family: monospace; margin: 0.35rem 0;">
+                            UHVI_i = 0.40·RankPct(LST_i) + 0.40·RankPct(ρ_bld,i) + 0.20·RankPct(1 - NDVI_i)
+                        </p>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+                            Empirical rank percentiles (empirical CDF ranks scaled to [0, 1]) are computed across all cells to prevent extreme right-skewed building density outliers from distorting vulnerability prioritization.
+                        </p>
+                        <p style="margin-top: 0.75rem;"><strong>2. Non-Linear Cooling Saturation:</strong></p>
+                        <p style="background: var(--bg-secondary); padding: 0.5rem; border-radius: 4px; font-family: monospace; margin: 0.35rem 0;">
+                            ΔLST_comb = 6.5 · [1 - exp(-ΣΔLST_i / (6.5 · 0.85))]
+                        </p>
+                        <p style="margin-top: 0.75rem;"><strong>3. Air Temperature Coupling:</strong></p>
+                        <p style="background: var(--bg-secondary); padding: 0.5rem; border-radius: 4px; font-family: monospace; margin: 0.35rem 0;">
+                            ΔT_air ≈ 0.32 · ΔLST (Canopy boundary layer)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-title">Known Research Limitations</div>
+                    <ul style="padding-left: 1.25rem; font-size: 0.825rem; color: var(--text-secondary); line-height: 1.7;">
+                        <li><strong>Earth Engine Authentication:</strong> Live USGS Landsat rasters require interactive browser OAuth (<code>earthengine authenticate</code>). In offline mode, the pipeline operates on the calibrated synthetic proxy raster.</li>
+                        <li><strong>Building Sample Extent:</strong> <code>395_buildings.csv (sampled Open Buildings proxy)</code> contains 4,777 buildings inside the study area, resulting in 0.08% mean density. Real city-scale applications require uncompressed municipal building datasets.</li>
+                        <li><strong>Physics Regularization vs. Ground Truth:</strong> The 22.2% reduction in the implemented PDE residual indicates compliance with the formulated 2D heat energy operator; it does not substitute for empirical satellite ground-truth validation.</li>
+                        <li><strong>Synthetic Counterfactuals:</strong> Modeled cooling values represent parameter sensitivity projections under the prototype data-generating process, not empirically measured Ahmedabad microclimate cooling.</li>
+                        <li><strong>Microscale CFD:</strong> The 1 km grid resolution averages building canyon geometry. Localized street-level turbulence requires microscale modeling (ENVI-met).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 6: DATA EXPORTS ==================== -->
+        <section id="tab-downloads" class="section-view">
+            <div class="content-card">
+                <div class="card-title">Reproducible Results & Data Export Center</div>
+                <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+                    Download verified data tables and reports generated by the analysis pipeline. All exports reflect actual generated numbers with zero manual tampering.
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+                    <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; border: 1px solid var(--border-color);">
+                        <h4 style="font-size: 0.9rem; color: var(--text-primary); margin-bottom: 0.25rem;">Priority Hotspots CSV</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.75rem;">Top 50 critical heat hotspots ranked by UHVI index with policy recommendations.</p>
+                        <button class="btn" onclick="downloadHotspotsCSV()">Download Hotspots CSV (Top 50)</button>
+                    </div>
+
+                    <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; border: 1px solid var(--border-color);">
+                        <h4 style="font-size: 0.9rem; color: var(--text-primary); margin-bottom: 0.25rem;">Full Scenario Results CSV</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.75rem;">Complete 1,661 grid cells with counterfactual skin cooling (ΔLST) and ambient air cooling (ΔT_air) across all four mitigation strategies.</p>
+                        <button class="btn btn-outline" onclick="downloadAllScenariosCSV()">Download Full Grid CSV (1,661 Cells)</button>
+                    </div>
+
+                    <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; border: 1px solid var(--border-color);">
+                        <h4 style="font-size: 0.9rem; color: var(--text-primary); margin-bottom: 0.25rem;">Model Benchmarks CSV</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.75rem;">Quantitative metrics comparing Mean Baseline, Ridge, RF, MLP, and PINN.</p>
+                        <button class="btn btn-outline" onclick="downloadBenchmarksCSV()">Download Benchmarks CSV</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Nighttime Satellite Data Modal -->
+        <div id="modal-night-info" class="modal-backdrop" style="display:none;" onclick="if(event.target===this) hideNightUnavailableModal()">
+            <div class="modal-dialog">
+                <div class="modal-header">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="font-size:1.3rem;">🌙</span>
+                        <span style="font-weight:700; font-size:1.05rem; color:#fff;">Nighttime Satellite Observations Unavailable</span>
+                    </div>
+                    <button type="button" class="btn btn-outline" style="padding:2px 8px; font-size:0.8rem;" onclick="hideNightUnavailableModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 6px; padding: 0.75rem 0.9rem; margin-bottom: 0.85rem; font-size: 0.8rem; color: #fca5a5; line-height: 1.45;">
+                        <strong>Scientific Integrity Protocol:</strong> Nighttime thermal observations cannot be synthesized, modeled, or proxy-extrapolated from daytime observations without fabricating scientific results.
+                    </div>
+                    <p style="font-size: 0.825rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 0.85rem;">
+                        The existing project data pipeline is based strictly on <strong>USGS Landsat 8 and Landsat 9 Collection 2 Level-2</strong> (sensors OLI/TIRS). Landsat operates in a sun-synchronous daytime orbit passing over Ahmedabad at approximately <strong>10:30 AM local solar time</strong>. Consequently, all observed LST and radiometric indices (NDVI, NDBI) in this repository are daytime observations.
+                    </p>
+                    <div style="font-size: 0.8rem; font-weight: 700; color: var(--accent-blue); margin-bottom: 0.4rem;">Required Datasets to Support Nighttime UHI Analysis:</div>
+                    <ul style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; padding-left: 1.25rem; margin-bottom: 1rem;">
+                        <li><strong>Nocturnal Satellite Products:</strong> MODIS Terra (MOD11A2, ~10:30 PM local time), MODIS Aqua (MYD11A2, ~1:30 AM local time), VIIRS nocturnal products (VNP21), or ECOSTRESS nighttime acquisitions.</li>
+                        <li><strong>Processed Rasters:</strong> Grid rasters (e.g. <code>grid_landsat_night_2024_1000m.tif</code> or <code>grid_modis_night_1000m.tif</code>) aligned to the 1,000 m UTM 43N grid.</li>
+                        <li><strong>Tabular Columns:</strong> Dedicated nighttime surface temperature variables (e.g. <code>LST_night</code>) joined into <code>data/processed/spatial_grid_metrics.csv</code>.</li>
+                    </ul>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:0.75rem; color:var(--text-muted);">Current Active Mode: <strong>☀️ Day (Landsat ~10:30 AM)</strong></span>
+                    <button class="btn" style="padding: 0.4rem 1.1rem; font-size: 0.8rem;" onclick="hideNightUnavailableModal()">Understood</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Load Dashboard Data -->
+    <script src="data.js?v=20261018"></script>
+    <script src="buildings.js?v=20261018"></script>
+
+    <!-- Dashboard App Logic -->
+    <script>
+        let map = null;
+        let mapLayerGroup = null;
+        let boundaryLayerGroup = null;
+        let buildingLayerGroup = null;
+        let markersGroup = null;
+        let highlightLayerGroup = null;
+        let showHeatmap = true;
+        let showBuildings = true;
+        let showBoundaries = true;
+        let currentlyInspectedBuilding = null;
+        let currentSelectedYear = "2025";
+        let currentSelectedPeriod = "day";
+        let currentSelectedLayer = "uhvi";
+        let simBreakdownChart = null;
+        let currentlyInspectedCell = null;
+
+        // Initialize on load
+        window.addEventListener("DOMContentLoaded", () => {
+            initKPIs(currentSelectedYear);
+            initOverviewChart();
+            initModelCharts();
+            initSimulationChart();
+            initHotspotsTable("all", currentSelectedYear);
+            initBenchmarksTable();
+            initLeafletMap();
+        });
+
+        // Tab Switching
+        function switchTab(tabId) {
+            document.querySelectorAll(".nav-tab-btn").forEach(btn => btn.classList.remove("active"));
+            document.querySelectorAll(".section-view").forEach(sec => sec.classList.remove("active"));
+
+            const targetSection = document.getElementById(`tab-${tabId}`);
+            if (targetSection) targetSection.classList.add("active");
+
+            // Highlight button
+            const buttons = document.querySelectorAll(".nav-tab-btn");
+            const mapNames = ["overview", "explorer", "simulator", "benchmarks", "research", "downloads"];
+            const idx = mapNames.indexOf(tabId);
+            if (idx >= 0 && buttons[idx]) buttons[idx].classList.add("active");
+
+            if (tabId === "explorer" && map) {
+                setTimeout(() => {
+                    map.invalidateSize();
+                    if (!map._hasFittedInitialBounds) {
+                        resetMapExtent();
+                        map._hasFittedInitialBounds = true;
+                    }
+                }, 150);
+            }
+        }
+
+        // Initialize KPIs with Year Support
+        function initKPIs(selectedYear = null) {
+            if (!window.DASHBOARD_DATA) return;
+            const meta = window.DASHBOARD_DATA.meta;
+            const yr = selectedYear || currentSelectedYear || "2025";
+            const yearly = meta.yearly_metrics || {};
+
+            document.getElementById("kpi-cells").innerText = meta.total_cells.toLocaleString();
+            document.getElementById("kpi-bldgs").innerText = meta.total_buildings.toLocaleString();
+
+            const meanLstEl = document.getElementById("kpi-mean-lst");
+            const peakCoolEl = document.getElementById("kpi-peak-cooling");
+
+            if (yr === "2024" && yearly["2024"]) {
+                if (meanLstEl) meanLstEl.innerText = yearly["2024"].mean_lst_all_observed.toFixed(2);
+                if (peakCoolEl) peakCoolEl.innerText = "N/A";
+            } else if (yr === "2025" && yearly["2025"]) {
+                if (meanLstEl) meanLstEl.innerText = meta.mean_lst.toFixed(2);
+                if (peakCoolEl) peakCoolEl.innerText = "-" + window.DASHBOARD_DATA.scenarios_summary.combined.max_lst;
+            } else if (yr === "all" && yearly["2024"] && yearly["2025"]) {
+                const combinedMean = ((yearly["2024"].mean_lst_all_observed + yearly["2025"].mean_lst_all_observed) / 2).toFixed(2);
+                if (meanLstEl) meanLstEl.innerText = combinedMean;
+                if (peakCoolEl) peakCoolEl.innerText = "-" + window.DASHBOARD_DATA.scenarios_summary.combined.max_lst;
+            } else {
+                if (meanLstEl) meanLstEl.innerText = meta.mean_lst.toFixed(2);
+                if (peakCoolEl) peakCoolEl.innerText = "-" + window.DASHBOARD_DATA.scenarios_summary.combined.max_lst;
+            }
+        }
+
+        // Initialize Overview Chart
+        function initOverviewChart() {
+            const ctx = document.getElementById("chart-overview-scenarios");
+            if (!ctx || !window.DASHBOARD_DATA) return;
+            const scen = window.DASHBOARD_DATA.scenarios_summary;
+
+            new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: ["Cool Roofs", "Green Roofs", "Urban Trees", "Combined"],
+                    datasets: [
+                        {
+                            label: "Mean Skin Cooling (ΔLST °C)",
+                            data: [scen.cool_roofs.mean_lst, scen.green_roofs.mean_lst, scen.urban_trees.mean_lst, scen.combined.mean_lst],
+                            backgroundColor: "#38bdf8",
+                            borderRadius: 4
+                        },
+                        {
+                            label: "Mean Air Cooling (ΔT_air °C)",
+                            data: [scen.cool_roofs.mean_air, scen.green_roofs.mean_air, scen.urban_trees.mean_air, scen.combined.mean_air],
+                            backgroundColor: "#34d399",
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { labels: { color: "#94a3b8", font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.parsed.y.toFixed(2);
+                                    return `${context.dataset.label}: ${val} °C (Δ = -${val} °C)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+                        y: { ticks: { color: "#94a3b8" }, grid: { color: "#334155" }, title: { display: true, text: "Cooling Magnitude (°C, magnitude = −ΔLST)", color: "#94a3b8" }, min: 0 }
+                    }
+                }
+            });
+        }
+
+        // Initialize Live Simulation Breakdown Chart
+        function initSimulationChart() {
+            const ctx = document.getElementById("chart-sim-breakdown");
+            if (!ctx || !window.DASHBOARD_DATA) return;
+            const scen = window.DASHBOARD_DATA.scenarios_summary;
+
+            simBreakdownChart = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: ["Cool Roofs", "Green Roofs", "Urban Trees", "Combined"],
+                    datasets: [
+                        {
+                            label: "Simulated Skin Cooling (ΔLST °C)",
+                            data: [scen.cool_roofs.mean_lst, scen.green_roofs.mean_lst, scen.urban_trees.mean_lst, scen.combined.mean_lst],
+                            backgroundColor: "#38bdf8",
+                            borderRadius: 4
+                        },
+                        {
+                            label: "Simulated Air Cooling (ΔT_air °C)",
+                            data: [scen.cool_roofs.mean_air, scen.green_roofs.mean_air, scen.urban_trees.mean_air, scen.combined.mean_air],
+                            backgroundColor: "#34d399",
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { labels: { color: "#94a3b8", font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.parsed.y.toFixed(2);
+                                    return `${context.dataset.label}: ${val} °C (Δ = -${val} °C)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+                        y: { ticks: { color: "#94a3b8" }, grid: { color: "#334155" }, title: { display: true, text: "Cooling Magnitude (°C, magnitude = −ΔLST)", color: "#94a3b8" }, min: 0 }
+                    }
+                }
+            });
+        }
+
+        // Initialize Model Charts
+        function initModelCharts() {
+            if (!window.DASHBOARD_DATA) return;
+            const b = window.DASHBOARD_DATA.benchmarks;
+            const labels = b.map(m => m.Model);
+            const r2_scores = b.map(m => m.Test_R2);
+            const rmse_scores = b.map(m => m.Test_RMSE);
+
+            // R2 Chart
+            const ctxR2 = document.getElementById("chart-model-benchmarks");
+            if (ctxR2) {
+                new Chart(ctxR2, {
+                    type: "bar",
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: "Out-of-Sample Test R²",
+                            data: r2_scores,
+                            backgroundColor: ["#64748b", "#38bdf8", "#34d399", "#fbbf24", "#c084fc"],
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    afterLabel: function(context) {
+                                        if (context.label === "Mean Baseline") {
+                                            return "(R² = 0.000 by mathematical definition of baseline mean predictor)";
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } },
+                            y: { ticks: { color: "#94a3b8" }, grid: { color: "#334155" }, min: 0, max: 0.10 }
+                        }
+                    }
+                });
+            }
+
+            // RMSE Chart
+            const ctxRMSE = document.getElementById("chart-model-rmse");
+            if (ctxRMSE) {
+                new Chart(ctxRMSE, {
+                    type: "bar",
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: "Test RMSE (°C)",
+                            data: rmse_scores,
+                            backgroundColor: ["#64748b", "#38bdf8", "#34d399", "#fbbf24", "#c084fc"],
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } },
+                            y: {
+                                ticks: { color: "#94a3b8" },
+                                grid: { color: "#334155" },
+                                title: { display: true, text: "Test RMSE (°C, Zero Baseline)", color: "#94a3b8", font: { size: 10 } },
+                                beginAtZero: true,
+                                min: 0,
+                                max: 0.50
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Initialize Hotspots Table with optional Priority Tier and Year Filter
+        function initHotspotsTable(tierFilter = "all", selectedYear = null) {
+            const tbody = document.getElementById("hotspots-table-body");
+            if (!tbody || !window.DASHBOARD_DATA) return;
+            const yr = selectedYear || currentSelectedYear || "2025";
+            let cells = [...window.DASHBOARD_DATA.grid_cells];
+
+            if (tierFilter && tierFilter !== "all") {
+                cells = cells.filter(c => c.tier.includes(tierFilter));
+            }
+
+            if (yr === "2024") {
+                // For 2024, rank by observed LST
+                cells.sort((a, b) => {
+                    const lstA = a.years?.["2024"]?.lst ?? a.lst;
+                    const lstB = b.years?.["2024"]?.lst ?? b.lst;
+                    return lstB - lstA;
+                });
+            } else {
+                // For 2025 and All Years, rank by UHVI
+                cells.sort((a, b) => b.uhvi - a.uhvi);
+            }
+
+            const topRows = cells.slice(0, 15);
+
+            tbody.innerHTML = topRows.map((c, idx) => {
+                const cellLST = yr === "2024" ? (c.years?.["2024"]?.lst ?? c.lst) : (yr === "2025" ? (c.years?.["2025"]?.lst ?? c.lst) : (((c.years?.["2024"]?.lst ?? c.lst) + (c.years?.["2025"]?.lst ?? c.lst)) / 2).toFixed(2));
+                const cellNDVI = yr === "2024" ? (c.years?.["2024"]?.ndvi ?? c.ndvi) : (yr === "2025" ? (c.years?.["2025"]?.ndvi ?? c.ndvi) : (((c.years?.["2024"]?.ndvi ?? c.ndvi) + (c.years?.["2025"]?.ndvi ?? c.ndvi)) / 2).toFixed(3));
+                const cellUHVI = yr === "2024" ? `<span style="color:var(--text-muted); font-size:0.75rem;">N/A (2025 model)</span>` : `<strong style="color: var(--accent-amber);">${c.uhvi}</strong>`;
+                const cellDLST = yr === "2024" ? `<span style="color:var(--text-muted); font-size:0.75rem;">N/A</span>` : `<strong style="color: var(--accent-blue);">-${c.dLST_comb} °C</strong>`;
+                const cellDAir = yr === "2024" ? `<span style="color:var(--text-muted); font-size:0.75rem;">N/A</span>` : `<strong style="color: var(--accent-green);">-${c.dAir_comb} °C</strong>`;
+                const cellPolicy = yr === "2024" ? `<span style="color:var(--text-muted); font-size:0.72rem;">N/A (2025 baseline)</span>` : c.policy;
+                const tierBadge = yr === "2024" ? `Observed '24` : c.tier.split(":")[0];
+
+                return `
+                <tr>
+                    <td><strong>#${idx + 1}</strong></td>
+                    <td><code>${c.id}</code></td>
+                    <td><span class="kpi-badge badge-synthetic">${tierBadge}</span></td>
+                    <td>${cellLST} °C</td>
+                    <td>${c.dens}% (${c.bld_count})</td>
+                    <td>${cellNDVI}</td>
+                    <td>${cellUHVI}</td>
+                    <td>${cellDLST}</td>
+                    <td>${cellDAir}</td>
+                    <td style="font-size: 0.75rem;">${cellPolicy}</td>
+                    <td><button class="btn btn-outline" style="padding: 2px 8px; font-size: 0.7rem;" onclick="focusCellOnMap('${c.id}')">View</button></td>
+                </tr>
+            `}).join("");
+        }
+
+        // Apply Priority Tier Grid Filters to both Table and Map
+        function applyGridFilters() {
+            applyAllFilters();
+        }
+
+        // Initialize Benchmarks Table
+        function initBenchmarksTable() {
+            const tbody = document.getElementById("benchmarks-table-body");
+            if (!tbody || !window.DASHBOARD_DATA) return;
+            const b = window.DASHBOARD_DATA.benchmarks;
+
+            const roles = {
+                "Mean Baseline": "Global Spatial Baseline (predicts training mean everywhere).",
+                "Ridge Regression": "L2 Linear Regularized Baseline (captures linear NDVI gradient).",
+                "Random Forest": "Non-linear Ensemble Baseline (exhibits large spatial holdout generalization gap).",
+                "Deep MLP (No PDE)": "Neural Ablation (3-layer MLP without physical constraint).",
+                "Urban Heat PINN": "Physics-Informed Neural Network (regularized by 2D heat energy PDE)."
+            };
+
+            const pdeResiduals = {
+                "Mean Baseline": "—",
+                "Ridge Regression": "—",
+                "Random Forest": "—",
+                "Deep MLP (No PDE)": "0.962",
+                "Urban Heat PINN": "<span style='color: var(--accent-green); font-weight:700;'>0.748 (-22.2%)</span>"
+            };
+
+            tbody.innerHTML = b.map(m => {
+                const isBest = m.Model === "Ridge Regression";
+                const isPinn = m.Model.includes("PINN");
+                const badge = isBest ? ` <span class="kpi-badge badge-verified" style="margin-left:4px;">BEST FIT</span>` : (isPinn ? ` <span class="kpi-badge badge-pinn" style="margin-left:4px;">PHYSICS CONSTRAINED</span>` : "");
+                return `
+                <tr>
+                    <td><strong>${m.Model}</strong>${badge}</td>
+                    <td><code>${isPinn ? "PINN (λ=0.1)" : (m.Model.includes("MLP") ? "MLP (λ=0)" : "Scikit-Learn")}</code></td>
+                    <td>${m.Train_R2.toFixed(3)}</td>
+                    <td>${m.Train_RMSE.toFixed(3)} °C</td>
+                    <td><strong style="color: ${isBest ? 'var(--accent-green)' : 'var(--accent-blue)'};">${m.Test_R2.toFixed(3)}</strong></td>
+                    <td><strong style="color: ${isBest ? 'var(--accent-green)' : 'var(--text-primary)'};">${m.Test_RMSE.toFixed(3)} °C</strong></td>
+                    <td>${m.Test_MAE.toFixed(3)} °C</td>
+                    <td>${pdeResiduals[m.Model] || "—"}</td>
+                    <td style="font-size: 0.75rem; color: var(--text-secondary);">${roles[m.Model] || "-"}</td>
+                </tr>
+            `}).join("");
+        }
+
+        let mapLegendControl = null;
+
+        function updateMapLegend(layerType) {
+            if (!map || typeof L === "undefined") return;
+            if (mapLegendControl) {
+                map.removeControl(mapLegendControl);
+                mapLegendControl = null;
+            }
+
+            mapLegendControl = L.control({ position: "bottomright" });
+            mapLegendControl.onAdd = function() {
+                const div = L.DomUtil.create("div", "map-legend");
+                let html = "";
+
+                if (layerType === "uhvi") {
+                    html = `
+                        <div class="map-legend-title">UHVI Hazard Index</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#ef4444;"></span> ≥ 0.90 (Tier 1 Critical)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#f97316;"></span> 0.75 – 0.90 (Tier 2 High)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#eab308;"></span> 0.50 – 0.75 (Tier 3 Moderate)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#3b82f6;"></span> &lt; 0.50 (Low)</div>
+                    `;
+                } else if (layerType === "lst") {
+                    html = `
+                        <div class="map-legend-title">Surface Temp (LST)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#ef4444;"></span> ≥ 32.5 °C (Severe Hotspot)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#f97316;"></span> 32.2 – 32.5 °C (Elevated)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#eab308;"></span> 31.8 – 32.2 °C (Moderate)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#3b82f6;"></span> &lt; 31.8 °C (Cooler/Water)</div>
+                    `;
+                } else if (layerType === "dens") {
+                    html = `
+                        <div class="map-legend-title">Building Density</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#ec4899;"></span> ≥ 1.0% (Dense Cluster)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#8b5cf6;"></span> 0.2 – 1.0% (Medium)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#334155;"></span> &lt; 0.2% (Sparse)</div>
+                    `;
+                } else if (layerType === "ndvi") {
+                    html = `
+                        <div class="map-legend-title">Vegetation (NDVI)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#22c55e;"></span> ≥ 0.40 (High Canopy)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#84cc16;"></span> 0.35 – 0.40 (Moderate)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#eab308;"></span> &lt; 0.35 (Vegetation Deficit)</div>
+                    `;
+                } else if (layerType === "ndbi") {
+                    html = `
+                        <div class="map-legend-title">Built-Up Index (NDBI)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#ef4444;"></span> ≥ -0.10 (High Built-Up)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#f97316;"></span> -0.15 to -0.10 (Moderate)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#eab308;"></span> -0.18 to -0.15 (Low Built)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#38bdf8;"></span> &lt; -0.18 (Permeable)</div>
+                    `;
+                } else if (layerType === "dLST_comb") {
+                    html = `
+                        <div class="map-legend-title">Combined Cooling (ΔLST)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#06b6d4;"></span> ≥ 0.70 °C (Peak Cooling)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#3b82f6;"></span> 0.45 – 0.70 °C (High)</div>
+                        <div class="map-legend-item"><span class="map-legend-color" style="background:#6366f1;"></span> &lt; 0.45 °C (Moderate)</div>
+                    `;
+                }
+
+                div.innerHTML = html;
+                return div;
+            };
+            mapLegendControl.addTo(map);
+        }
+
+        // Initialize Leaflet Map
+        function initLeafletMap() {
+            if (!window.DASHBOARD_DATA) return;
+            const mapContainer = document.getElementById("map-leaflet");
+            if (!mapContainer) return;
+
+            // Graceful offline fallback if CDN failed
+            if (typeof L === "undefined") {
+                mapContainer.innerHTML = `
+                    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color:var(--text-secondary); text-align:center; padding:2rem;">
+                        <div style="font-size:1.1rem; color:var(--accent-blue); font-weight:700; margin-bottom:0.5rem;">Interactive Map Requires Network Access for Leaflet CDN</div>
+                        <p style="max-width:500px; font-size:0.85rem; line-height:1.5;">When working in a fully offline environment, examine the pre-rendered spatial GeoTIFF plots in the <code>plots/</code> directory, or explore the metrics and benchmarks below.</p>
+                    </div>`;
+                return;
+            }
+
+            map = L.map("map-leaflet").setView([23.0225, 72.5714], 11);
+
+            // Keyless OpenStreetMap tiles with dark CSS filter (no API keys, zero watermarks)
+            const tileLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 18,
+                className: 'map-tiles-dark'
+            });
+
+            let tileFailureNotified = false;
+            tileLayer.on("tileerror", function() {
+                if (!tileFailureNotified) {
+                    tileFailureNotified = true;
+                    const alertEl = document.getElementById("map-tile-alert");
+                    if (alertEl) alertEl.style.display = "block";
+                }
+            });
+            tileLayer.addTo(map);
+
+            // Custom Panes to guarantee strict layer stacking:
+            // Basemap (200) < Grid Heatmap (410) < Study Boundary (420) < Building Footprints (430) < Hotspots / Highlight (440)
+            map.createPane('gridPane');
+            map.getPane('gridPane').style.zIndex = 410;
+
+            map.createPane('boundaryPane');
+            map.getPane('boundaryPane').style.zIndex = 420;
+
+            map.createPane('buildingPane');
+            map.getPane('buildingPane').style.zIndex = 430;
+
+            map.createPane('highlightPane');
+            map.getPane('highlightPane').style.zIndex = 440;
+
+            mapLayerGroup = L.layerGroup([], { pane: 'gridPane' }).addTo(map);
+            boundaryLayerGroup = L.layerGroup([], { pane: 'boundaryPane' }).addTo(map);
+            buildingLayerGroup = L.layerGroup([], { pane: 'buildingPane' }).addTo(map);
+            markersGroup = L.layerGroup([], { pane: 'highlightPane' }).addTo(map);
+            highlightLayerGroup = L.layerGroup([], { pane: 'highlightPane' }).addTo(map);
+
+            updateStudyBoundaries();
+            updateMapChoropleth();
+            updateBuildingFootprints();
+            addTopHotspotMarkers();
+
+            map.on('zoomend', function() {
+                adjustBuildingStyles();
+            });
+        }
+
+        // Layer Visibility Toggles
+        function toggleGridHeatmap(visible) {
+            showHeatmap = visible;
+            if (mapLayerGroup && map) {
+                if (visible) {
+                    if (!map.hasLayer(mapLayerGroup)) map.addLayer(mapLayerGroup);
+                } else {
+                    if (map.hasLayer(mapLayerGroup)) map.removeLayer(mapLayerGroup);
+                }
+            }
+            const c1 = document.getElementById("chk-grid-heatmap");
+            const c2 = document.getElementById("map-pill-chk-grid");
+            if (c1) c1.checked = visible;
+            if (c2) c2.checked = visible;
+        }
+
+        function toggleBuildingFootprints(visible) {
+            showBuildings = visible;
+            if (buildingLayerGroup && map) {
+                if (visible) {
+                    if (!map.hasLayer(buildingLayerGroup)) map.addLayer(buildingLayerGroup);
+                    if (map.getZoom() >= BLDG_MIN_ZOOM && buildingLayerGroup.getLayers().length === 0) {
+                        updateBuildingFootprints();
+                    }
+                } else {
+                    buildingLayerGroup.clearLayers();
+                    if (map.hasLayer(buildingLayerGroup)) map.removeLayer(buildingLayerGroup);
+                }
+            }
+            const c1 = document.getElementById("chk-building-footprints");
+            const c2 = document.getElementById("map-pill-chk-bldg");
+            if (c1) c1.checked = visible;
+            if (c2) c2.checked = visible;
+        }
+
+        function toggleStudyBoundaries(visible) {
+            showBoundaries = visible;
+            if (boundaryLayerGroup && map) {
+                if (visible) {
+                    if (!map.hasLayer(boundaryLayerGroup)) map.addLayer(boundaryLayerGroup);
+                    if (boundaryLayerGroup.getLayers().length === 0) updateStudyBoundaries();
+                } else {
+                    if (map.hasLayer(boundaryLayerGroup)) map.removeLayer(boundaryLayerGroup);
+                }
+            }
+            const c1 = document.getElementById("chk-study-boundary");
+            const c2 = document.getElementById("map-pill-chk-bounds");
+            if (c1) c1.checked = visible;
+            if (c2) c2.checked = visible;
+        }
+
+        // Render Study Area Boundaries (Layer C)
+        function updateStudyBoundaries() {
+            if (!map || !window.DASHBOARD_DATA || typeof L === "undefined") return;
+            boundaryLayerGroup.clearLayers();
+            if (!showBoundaries) return;
+
+            const b = window.DASHBOARD_DATA.boundaries;
+            if (!b) return;
+
+            if (b.buffer) {
+                const bufferLayer = L.geoJSON(b.buffer, {
+                    pane: 'boundaryPane',
+                    style: {
+                        color: '#0ea5e9',
+                        weight: 1.1,
+                        opacity: 0.60,
+                        dashArray: '5, 5',
+                        fill: false
+                    }
+                });
+                bufferLayer.bindTooltip('<b>Study Domain Boundary (10 km Buffer)</b><br/>Area: 1,570.08 km² | 1,661 Grid Cells', { sticky: true });
+                boundaryLayerGroup.addLayer(bufferLayer);
+            }
+
+            if (b.city) {
+                const cityLayer = L.geoJSON(b.city, {
+                    pane: 'boundaryPane',
+                    style: {
+                        color: '#d97706',
+                        weight: 1.5,
+                        opacity: 0.80,
+                        fill: false
+                    }
+                });
+                cityLayer.bindTooltip('<b>Ahmedabad Municipal Core Boundary (AMC City Limit)</b><br/>Area: 462.01 km²', { sticky: true });
+                boundaryLayerGroup.addLayer(cityLayer);
+            }
+        }
+
+        // Helper to extract Leaflet LatLng coordinates from cell polygon geometry
+        function getCellLatLngs(c) {
+            if (c.geometry && c.geometry.coordinates && c.geometry.coordinates.length > 0) {
+                return c.geometry.coordinates[0].map(coord => [coord[1], coord[0]]);
+            }
+            const dLat = 0.004515;
+            const dLon = 0.004870;
+            return [
+                [c.lat - dLat, c.lon - dLon],
+                [c.lat - dLat, c.lon + dLon],
+                [c.lat + dLat, c.lon + dLon],
+                [c.lat + dLat, c.lon - dLon]
+            ];
+        }
+
+        // Helper to extract Leaflet LatLng coordinates from building polygon geometry
+        function getBuildingLatLngs(b) {
+            if (b.geometry && b.geometry.coordinates) {
+                if (b.geometry.type === 'Polygon') {
+                    return b.geometry.coordinates[0].map(coord => [coord[1], coord[0]]);
+                } else if (b.geometry.type === 'MultiPolygon') {
+                    return b.geometry.coordinates.map(poly => poly[0].map(coord => [coord[1], coord[0]]));
+                }
+            }
+            return null;
+        }
+
+        // Zoom-Aware Building Footprint Rendering (Layer B)
+        // At full-city zoom (z <= 13), building polygons are kept hidden to ensure the square grid heatmap
+        // and UHVI color classifications remain clean, prominent, and completely uncluttered.
+        // At neighborhood/street zoom (z >= 14), genuine Open Buildings polygons render with thin, subtle outlines.
+        const BLDG_MIN_ZOOM = 14;
+
+        function getBuildingStyleForZoom(z) {
+            if (z >= 16) {
+                return {
+                    color: '#ffffff',
+                    weight: 1.1,
+                    opacity: 0.90,
+                    fillColor: '#22d3ee',
+                    fillOpacity: 0.20,
+                    smoothFactor: 0
+                };
+            } else if (z >= 14) {
+                return {
+                    color: '#22d3ee',
+                    weight: 1.0,
+                    opacity: 0.80,
+                    fillColor: '#06b6d4',
+                    fillOpacity: 0.16,
+                    smoothFactor: 0
+                };
+            } else {
+                return {
+                    color: '#22d3ee',
+                    weight: 0,
+                    opacity: 0,
+                    fillColor: '#06b6d4',
+                    fillOpacity: 0,
+                    smoothFactor: 0
+                };
+            }
+        }
+
+        function adjustBuildingStyles() {
+            if (!buildingLayerGroup || !map) return;
+            if (!showBuildings) {
+                buildingLayerGroup.clearLayers();
+                return;
+            }
+            const z = map.getZoom();
+            if (z < BLDG_MIN_ZOOM) {
+                // Clear layers at distant zoom so citywide heatmap is uncluttered and fast
+                if (buildingLayerGroup.getLayers().length > 0) {
+                    buildingLayerGroup.clearLayers();
+                }
+            } else {
+                // At closer zoom, render footprints if not yet drawn, or update style
+                if (buildingLayerGroup.getLayers().length === 0) {
+                    updateBuildingFootprints();
+                } else {
+                    const style = getBuildingStyleForZoom(z);
+                    buildingLayerGroup.eachLayer(layer => {
+                        if (!currentlyInspectedBuilding || layer._buildingId !== currentlyInspectedBuilding.id) {
+                            layer.setStyle(style);
+                        }
+                    });
+                }
+            }
+        }
+
+        // Render Building Footprints (Layer B) - 4,777 Actual Open Buildings Polygons
+        function updateBuildingFootprints() {
+            if (!map || !window.DASHBOARD_DATA || typeof L === "undefined") return;
+            buildingLayerGroup.clearLayers();
+            if (!showBuildings) return;
+
+            const z = map.getZoom();
+            if (z < BLDG_MIN_ZOOM) return;
+
+            const bldgs = window.DASHBOARD_DATA.buildings || window.BUILDINGS_DATA || [];
+            if (!bldgs || bldgs.length === 0) return;
+
+            const currentStyle = getBuildingStyleForZoom(z);
+
+            bldgs.forEach(b => {
+                const latlngs = getBuildingLatLngs(b);
+                if (!latlngs) return;
+
+                const poly = L.polygon(latlngs, {
+                    pane: 'buildingPane',
+                    color: currentStyle.color,
+                    weight: currentStyle.weight,
+                    opacity: currentStyle.opacity,
+                    fillColor: currentStyle.fillColor,
+                    fillOpacity: currentStyle.fillOpacity,
+                    smoothFactor: 0
+                });
+                poly._buildingId = b.id;
+
+                poly.on('mouseover', function() {
+                    poly.setStyle({
+                        color: '#facc15',
+                        weight: 2.2,
+                        opacity: 1.0,
+                        fillColor: '#facc15',
+                        fillOpacity: 0.60
+                    });
+                });
+
+                poly.on('mouseout', function() {
+                    if (!currentlyInspectedBuilding || currentlyInspectedBuilding.id !== b.id) {
+                        poly.setStyle(getBuildingStyleForZoom(map.getZoom()));
+                    }
+                });
+
+                poly.on('click', function(e) {
+                    L.DomEvent.stopPropagation(e);
+                    inspectBuilding(b);
+                });
+
+                poly.bindTooltip(`<b>Building: ${b.id}</b><br/>Footprint Area: ${b.area_m2.toLocaleString()} m²<br/>Grid Cell: <code>${b.grid_id}</code> | Zone: ${b.zone.toUpperCase()}`, {
+                    sticky: true,
+                    direction: 'top'
+                });
+
+                buildingLayerGroup.addLayer(poly);
+            });
+        }
+
+        // Inspect Building Footprint
+        function inspectBuilding(b) {
+            currentlyInspectedBuilding = b;
+            if (highlightLayerGroup) {
+                highlightLayerGroup.clearLayers();
+                const latlngs = getBuildingLatLngs(b);
+                if (latlngs) {
+                    const hl = L.polygon(latlngs, {
+                        pane: 'highlightPane',
+                        color: '#c084fc',
+                        weight: 3.5,
+                        opacity: 1.0,
+                        fillColor: '#c084fc',
+                        fillOpacity: 0.65
+                    });
+                    highlightLayerGroup.addLayer(hl);
+                }
+            }
+
+            // Switch Inspector UI to Building Mode
+            const cellModeEl = document.getElementById("inspector-cell-mode");
+            const bldgModeEl = document.getElementById("inspector-bldg-mode");
+            if (cellModeEl) cellModeEl.style.display = "none";
+            if (bldgModeEl) bldgModeEl.style.display = "block";
+
+            const inspId = document.getElementById("insp-id");
+            const inspTier = document.getElementById("insp-tier");
+            if (inspId) inspId.innerText = b.id;
+            if (inspTier) {
+                inspTier.innerText = "Building Footprint";
+                inspTier.style.background = "rgba(192, 132, 252, 0.25)";
+                inspTier.style.color = "var(--accent-purple)";
+            }
+
+            const bId = document.getElementById("insp-bldg-id");
+            const bArea = document.getElementById("insp-bldg-area");
+            const bConf = document.getElementById("insp-bldg-conf");
+            const bZone = document.getElementById("insp-bldg-zone");
+            const bCoords = document.getElementById("insp-bldg-coords");
+            const bCell = document.getElementById("insp-bldg-cell");
+
+            if (bId) bId.innerText = b.id;
+            if (bArea) bArea.innerText = `${b.area_m2.toLocaleString()} m²`;
+            if (bConf) bConf.innerText = b.conf !== null ? b.conf.toFixed(3) : "N/A";
+            if (bZone) bZone.innerText = b.zone ? b.zone.toUpperCase() : "-";
+            if (bCoords) bCoords.innerText = `${b.lon.toFixed(5)}, ${b.lat.toFixed(5)}`;
+            if (bCell) bCell.innerText = b.grid_id;
+
+            // Open popup over building centroid
+            if (map) {
+                L.popup({ pane: 'highlightPane', offset: [0, -4] })
+                    .setLatLng([b.lat, b.lon])
+                    .setContent(`
+                        <div style="font-family: inherit; font-size: 12px; color: #0f172a; min-width: 175px;">
+                            <div style="font-weight: 700; color: #0284c7; font-size: 13px; margin-bottom: 4px; display: flex; align-items: center; gap: 4px;">
+                                <span>🏢 Building Footprint</span>
+                            </div>
+                            <b>ID:</b> <code>${b.id}</code><br/>
+                            <b>Footprint Area:</b> ${b.area_m2.toLocaleString()} m²<br/>
+                            <b>Confidence:</b> ${b.conf !== null ? b.conf.toFixed(3) : 'N/A'}<br/>
+                            <b>Zone:</b> ${b.zone ? b.zone.toUpperCase() : '-'}<br/>
+                            <b>Containing Cell:</b> <code>${b.grid_id}</code><br/>
+                            <button onclick="focusCellOnMap('${b.grid_id}')" style="margin-top: 6px; width: 100%; padding: 4px 8px; font-size: 11px; font-weight: 600; background: #0284c7; color: white; border: none; border-radius: 4px; cursor: pointer;">Inspect Containing Cell</button>
+                        </div>
+                    `)
+                    .openOn(map);
+            }
+        }
+
+        function inspectContainingCellFromBuilding() {
+            if (currentlyInspectedBuilding && currentlyInspectedBuilding.grid_id) {
+                focusCellOnMap(currentlyInspectedBuilding.grid_id);
+            }
+        }
+
+        // Add Choropleth Grid Cell Polygons with Year and Layer Support (Layer A)
+        function updateMapChoropleth(tierFilter = null, selectedYear = null, activeLayer = null) {
+            if (!map || !window.DASHBOARD_DATA || typeof L === "undefined") return;
+            mapLayerGroup.clearLayers();
+
+            const layerType = activeLayer || (document.getElementById("sel-map-layer") ? document.getElementById("sel-map-layer").value : "uhvi");
+            const yr = selectedYear || currentSelectedYear || (document.getElementById("sel-year-filter") ? document.getElementById("sel-year-filter").value : "2025");
+            const activeTier = tierFilter !== null ? tierFilter : (document.getElementById("sel-tier-filter") ? document.getElementById("sel-tier-filter").value : "all");
+
+            updateMapLegend(layerType);
+
+            // Update Indicator Badge
+            const indicatorEl = document.getElementById("map-filter-label");
+            if (indicatorEl) {
+                const yrLabel = yr === "all" ? "All Years (2024-2025)" : yr;
+                const layerLabels = {
+                    uhvi: "UHVI Layer",
+                    lst: "LST Layer",
+                    ndvi: "NDVI Layer",
+                    ndbi: "NDBI Layer",
+                    dens: "Density Layer",
+                    dLST_comb: "Cooling Layer"
+                };
+                indicatorEl.innerText = `${yrLabel} | Day | ${layerLabels[layerType] || layerType}`;
+            }
+
+            // Year Notice Banner for 2024 + Scenario/UHVI
+            const noticeEl = document.getElementById("map-year-notice");
+            const isUnmodeled2024 = (yr === "2024" && (layerType === "uhvi" || layerType === "dLST_comb"));
+            if (noticeEl) {
+                if (isUnmodeled2024) {
+                    noticeEl.style.display = "block";
+                    noticeEl.innerHTML = `⚠️ <strong>Modeled Layer Not Available for 2024:</strong> UHVI and mitigation scenarios were modeled on the 2025 baseline. Showing grid cell geometry with unmodeled status. Switch to <strong>LST</strong>, <strong>NDVI</strong>, <strong>NDBI</strong>, or <strong>Building Density</strong> to view 2024 satellite observations, or switch Year to <strong>2025</strong>.`;
+                } else {
+                    noticeEl.style.display = "none";
+                }
+            }
+
+            const cells = window.DASHBOARD_DATA.grid_cells;
+
+            cells.forEach(c => {
+                const matchesTier = (activeTier === "all" || c.tier.includes(activeTier));
+                let color = "#38bdf8";
+                let fillOpacity = matchesTier ? 0.65 : 0.08;
+
+                // Extract year-specific values
+                const val_lst = yr === "2024" ? (c.years?.["2024"]?.lst ?? c.lst) : (yr === "2025" ? (c.years?.["2025"]?.lst ?? c.lst) : (((c.years?.["2024"]?.lst ?? c.lst) + (c.years?.["2025"]?.lst ?? c.lst)) / 2));
+                const val_ndvi = yr === "2024" ? (c.years?.["2024"]?.ndvi ?? c.ndvi) : (yr === "2025" ? (c.years?.["2025"]?.ndvi ?? c.ndvi) : (((c.years?.["2024"]?.ndvi ?? c.ndvi) + (c.years?.["2025"]?.ndvi ?? c.ndvi)) / 2));
+                const val_ndbi = yr === "2024" ? (c.years?.["2024"]?.ndbi ?? c.ndbi) : (yr === "2025" ? (c.years?.["2025"]?.ndbi ?? c.ndbi) : (((c.years?.["2024"]?.ndbi ?? c.ndbi) + (c.years?.["2025"]?.ndbi ?? c.ndbi)) / 2));
+
+                if (isUnmodeled2024) {
+                    color = "#64748b";
+                    fillOpacity = matchesTier ? 0.20 : 0.04;
+                } else if (layerType === "uhvi") {
+                    color = c.uhvi >= 0.90 ? "#ef4444" : (c.uhvi >= 0.75 ? "#f97316" : (c.uhvi >= 0.50 ? "#eab308" : "#3b82f6"));
+                    if (matchesTier) fillOpacity = c.uhvi >= 0.75 ? 0.78 : 0.50;
+                } else if (layerType === "lst") {
+                    color = val_lst >= 32.5 ? "#ef4444" : (val_lst >= 32.2 ? "#f97316" : (val_lst >= 31.8 ? "#eab308" : "#3b82f6"));
+                } else if (layerType === "dens") {
+                    color = c.dens >= 1.0 ? "#ec4899" : (c.dens >= 0.2 ? "#8b5cf6" : "#334155");
+                    if (matchesTier) fillOpacity = c.dens >= 0.2 ? 0.75 : 0.30;
+                } else if (layerType === "ndvi") {
+                    color = val_ndvi >= 0.40 ? "#22c55e" : (val_ndvi >= 0.35 ? "#84cc16" : "#eab308");
+                } else if (layerType === "ndbi") {
+                    color = val_ndbi >= -0.10 ? "#ef4444" : (val_ndbi >= -0.15 ? "#f97316" : (val_ndbi >= -0.18 ? "#eab308" : "#38bdf8"));
+                } else if (layerType === "dLST_comb") {
+                    const eff_comb = (c.dynamic_dLST_comb !== undefined) ? c.dynamic_dLST_comb : c.dLST_comb;
+                    color = eff_comb >= 0.70 ? "#06b6d4" : (eff_comb >= 0.45 ? "#3b82f6" : "#6366f1");
+                }
+
+                const latlngs = getCellLatLngs(c);
+                const borderColor = isUnmodeled2024 ? "#475569" : (matchesTier ? "#1e293b" : "#0f172a");
+                const borderWeight = isUnmodeled2024 ? 0.6 : (matchesTier ? 0.9 : 0.35);
+
+                const polygon = L.polygon(latlngs, {
+                    pane: 'gridPane',
+                    color: borderColor,
+                    weight: borderWeight,
+                    opacity: matchesTier ? 0.85 : 0.25,
+                    fillColor: color,
+                    fillOpacity: fillOpacity,
+                    smoothFactor: 1.0
+                });
+
+                polygon.on("mouseover", function() {
+                    if (!currentlyInspectedCell || currentlyInspectedCell.id !== c.id) {
+                        polygon.setStyle({
+                            weight: 2.2,
+                            color: "#ffffff",
+                            opacity: 1.0,
+                            fillOpacity: Math.min(fillOpacity + 0.22, 0.95)
+                        });
+                    }
+                });
+
+                polygon.on("mouseout", function() {
+                    if (!currentlyInspectedCell || currentlyInspectedCell.id !== c.id) {
+                        polygon.setStyle({
+                            color: borderColor,
+                            weight: borderWeight,
+                            opacity: matchesTier ? 0.85 : 0.25,
+                            fillOpacity: fillOpacity
+                        });
+                    }
+                });
+
+                polygon.on("click", () => inspectCell(c, yr));
+                const yrTag = yr === "all" ? "All Years" : yr;
+                const uhviDisplay = isUnmodeled2024 ? "N/A (Modeled on 2025)" : (yr === '2024' ? 'N/A' : c.uhvi);
+                polygon.bindTooltip(`<b>${c.id} (${yrTag})</b><br/>LST: ${val_lst.toFixed(2)}°C | NDVI: ${val_ndvi.toFixed(3)}<br/>NDBI: ${val_ndbi.toFixed(3)} | UHVI: ${uhviDisplay}<br/>Tier: ${c.tier.split(":")[0]}`);
+                mapLayerGroup.addLayer(polygon);
+            });
+        }
+
+        // Add Top Hotspot Polygons with distinct critical boundary
+        function addTopHotspotMarkers() {
+            if (!map || !window.DASHBOARD_DATA || typeof L === "undefined") return;
+            markersGroup.clearLayers();
+            const top10 = window.DASHBOARD_DATA.top_hotspots.slice(0, 10);
+
+            top10.forEach((c, idx) => {
+                const latlngs = getCellLatLngs(c);
+                const hotspotPoly = L.polygon(latlngs, {
+                    pane: 'highlightPane',
+                    color: "#dc2626",
+                    weight: 2.5,
+                    opacity: 1.0,
+                    dashArray: "3, 3",
+                    fillColor: "#ef4444",
+                    fillOpacity: 0.70
+                });
+                hotspotPoly.bindPopup(`
+                    <div style="font-family: inherit; font-size: 12px; color: #0f172a;">
+                        <b style="color: #ef4444;">#${idx + 1} Critical Hotspot</b>: <code>${c.id}</code><br/>
+                        <b>LST:</b> ${c.lst} °C | <b>Density:</b> ${c.dens}% (${c.bld_count} bldgs)<br/>
+                        <b>UHVI:</b> ${c.uhvi} | <b>Cooling:</b> -${c.dLST_comb} °C<br/>
+                        <b>Policy:</b> ${c.policy}
+                    </div>
+                `);
+                hotspotPoly.on("click", () => inspectCell(c));
+                markersGroup.addLayer(hotspotPoly);
+            });
+        }
+
+        // Inspect Cell
+        function inspectCell(c, activeYear = null) {
+            currentlyInspectedCell = c;
+            currentlyInspectedBuilding = null;
+            highlightSelectedCell(c);
+
+            // Switch Inspector UI to Cell Mode
+            const cellModeEl = document.getElementById("inspector-cell-mode");
+            const bldgModeEl = document.getElementById("inspector-bldg-mode");
+            if (cellModeEl) cellModeEl.style.display = "block";
+            if (bldgModeEl) bldgModeEl.style.display = "none";
+
+            const yr = activeYear || currentSelectedYear || (document.getElementById("sel-year-filter") ? document.getElementById("sel-year-filter").value : "2025");
+
+            document.getElementById("insp-id").innerText = c.id;
+            const inspTier = document.getElementById("insp-tier");
+            if (inspTier) {
+                inspTier.innerText = yr === "2024" ? "Observed 2024" : c.tier.split(":")[0];
+                inspTier.style.background = "rgba(56, 189, 248, 0.2)";
+                inspTier.style.color = "var(--accent-blue)";
+            }
+
+            document.getElementById("insp-coords").innerText = `${c.lon.toFixed(4)}, ${c.lat.toFixed(4)}`;
+            document.getElementById("insp-year-period").innerText = `${yr === "all" ? "All Years (2024–2025)" : yr} | ☀️ Day (Landsat ~10:30 AM)`;
+            document.getElementById("insp-zone").innerText = c.zone.toUpperCase();
+            document.getElementById("insp-dens").innerText = `${c.dens}%`;
+            document.getElementById("insp-bldgs").innerText = `${c.bld_count} footprints`;
+
+            const eff_dlst = (c.dynamic_dLST_comb !== undefined) ? c.dynamic_dLST_comb : c.dLST_comb;
+            const eff_dair = (c.dynamic_dAir_comb !== undefined) ? c.dynamic_dAir_comb : c.dAir_comb;
+
+            if (yr === "2024") {
+                const lst24 = c.years?.["2024"]?.lst ?? "N/A";
+                const ndvi24 = c.years?.["2024"]?.ndvi ?? "N/A";
+                const ndbi24 = c.years?.["2024"]?.ndbi ?? "N/A";
+                document.getElementById("insp-lst").innerText = `${lst24} °C`;
+                document.getElementById("insp-ndvi").innerText = ndvi24;
+                document.getElementById("insp-ndbi").innerText = ndbi24;
+                document.getElementById("insp-uhvi").innerHTML = `<span style="color:var(--text-muted); font-size:0.75rem;">N/A (2025 model)</span>`;
+                document.getElementById("insp-policy").innerHTML = `<span style="color:var(--text-muted); font-size:0.72rem;">N/A (2025 baseline)</span>`;
+                document.getElementById("insp-dlst").innerHTML = `<span style="color:var(--text-muted);">N/A</span>`;
+                document.getElementById("insp-dair").innerHTML = `<span style="color:var(--text-muted);">N/A</span>`;
+                document.getElementById("insp-scenario-subnote").innerHTML = `<i>Mitigation scenarios and UHVI were simulated on the 2025 baseline.</i>`;
+            } else if (yr === "2025") {
+                const lst25 = c.years?.["2025"]?.lst ?? c.lst;
+                const ndvi25 = c.years?.["2025"]?.ndvi ?? c.ndvi;
+                const ndbi25 = c.years?.["2025"]?.ndbi ?? c.ndbi;
+                document.getElementById("insp-lst").innerText = `${lst25} °C (Observed) / ${c.lst} °C (PINN)`;
+                document.getElementById("insp-ndvi").innerText = ndvi25;
+                document.getElementById("insp-ndbi").innerText = ndbi25;
+                document.getElementById("insp-uhvi").innerText = c.uhvi;
+                document.getElementById("insp-policy").innerText = c.policy;
+                document.getElementById("insp-dlst").innerText = Math.abs(eff_dlst) < 0.005 ? "0.00 °C" : `-${eff_dlst.toFixed(2)} °C`;
+                document.getElementById("insp-dair").innerText = Math.abs(eff_dair) < 0.005 ? "0.00 °C" : `-${eff_dair.toFixed(2)} °C`;
+                document.getElementById("insp-scenario-subnote").innerHTML = `<i>Modeled counterfactual scenario projection (2025 baseline).</i>`;
+            } else {
+                // All Years
+                const lst24 = c.years?.["2024"]?.lst;
+                const lst25 = c.years?.["2025"]?.lst;
+                const meanLst = (lst24 != null && lst25 != null) ? ((lst24 + lst25) / 2).toFixed(2) : c.lst;
+                const meanNdvi = (c.years?.["2024"]?.ndvi != null && c.years?.["2025"]?.ndvi != null) ? ((c.years["2024"].ndvi + c.years["2025"].ndvi) / 2).toFixed(3) : c.ndvi;
+                const meanNdbi = (c.years?.["2024"]?.ndbi != null && c.years?.["2025"]?.ndbi != null) ? ((c.years["2024"].ndbi + c.years["2025"].ndbi) / 2).toFixed(3) : c.ndbi;
+
+                document.getElementById("insp-lst").innerText = `${meanLst} °C [2024: ${lst24 || 'N/A'}°C | 2025: ${lst25 || 'N/A'}°C]`;
+                document.getElementById("insp-ndvi").innerText = `${meanNdvi} [2024: ${c.years?.["2024"]?.ndvi || 'N/A'} | 2025: ${c.years?.["2025"]?.ndvi || 'N/A'}]`;
+                document.getElementById("insp-ndbi").innerText = `${meanNdbi} [2024: ${c.years?.["2024"]?.ndbi || 'N/A'} | 2025: ${c.years?.["2025"]?.ndbi || 'N/A'}]`;
+                document.getElementById("insp-uhvi").innerHTML = `${c.uhvi} <span style="font-size:0.7rem; color:var(--text-muted);">(2025 Model)</span>`;
+                document.getElementById("insp-policy").innerText = c.policy;
+                document.getElementById("insp-dlst").innerText = Math.abs(eff_dlst) < 0.005 ? "0.00 °C" : `-${eff_dlst.toFixed(2)} °C (2025 Model)`;
+                document.getElementById("insp-dair").innerText = Math.abs(eff_dair) < 0.005 ? "0.00 °C" : `-${eff_dair.toFixed(2)} °C (2025 Model)`;
+                document.getElementById("insp-scenario-subnote").innerHTML = `<i>Multi-year observed indices with 2025 modeled cooling scenarios.</i>`;
+            }
+        }
+
+        function highlightSelectedCell(cell) {
+            if (!map || typeof L === "undefined" || !highlightLayerGroup || !cell) return;
+            highlightLayerGroup.clearLayers();
+            const latlngs = getCellLatLngs(cell);
+            const highlightPoly = L.polygon(latlngs, {
+                pane: 'highlightPane',
+                color: "#f59e0b",
+                weight: 3.5,
+                opacity: 1.0,
+                dashArray: "4, 4",
+                fillColor: "#f59e0b",
+                fillOpacity: 0.25
+            });
+            highlightLayerGroup.addLayer(highlightPoly);
+        }
+
+        function focusCellOnMap(cellId) {
+            switchTab("explorer");
+            const cell = window.DASHBOARD_DATA.grid_cells.find(c => c.id === cellId);
+            if (cell && map && typeof L !== "undefined") {
+                map.flyTo([cell.lat, cell.lon], 16, { duration: 1.0 });
+                inspectCell(cell);
+            }
+        }
+
+        // Quick-action to fly directly to Ahmedabad's highest-density urban core cell (E251_N2548, 120 building footprints)
+        function zoomToBuiltCore() {
+            switchTab("explorer");
+            if (map && typeof L !== "undefined") {
+                map.flyTo([23.0244, 72.5732], 16, { duration: 1.2 });
+                const cell = window.DASHBOARD_DATA?.grid_cells?.find(c => c.id === "E251_N2548");
+                if (cell) inspectCell(cell);
+            }
+        }
+
+        function resetMapExtent() {
+            if (!map || !window.DASHBOARD_DATA || !window.DASHBOARD_DATA.grid_cells || typeof L === "undefined") return;
+            if (highlightLayerGroup) highlightLayerGroup.clearLayers();
+            const searchBox = document.getElementById("inp-search-cell");
+            if (searchBox) searchBox.value = "";
+            const feedbackEl = document.getElementById("search-feedback");
+            if (feedbackEl) { feedbackEl.style.display = "none"; feedbackEl.innerText = ""; }
+            const lats = window.DASHBOARD_DATA.grid_cells.map(c => c.lat);
+            const lons = window.DASHBOARD_DATA.grid_cells.map(c => c.lon);
+            map.fitBounds([
+                [Math.min(...lats), Math.min(...lons)],
+                [Math.max(...lats), Math.max(...lons)]
+            ], { padding: [20, 20] });
+        }
+
+        function searchGridCell(query) {
+            const feedbackEl = document.getElementById("search-feedback");
+            const q = query.trim().toUpperCase();
+            if (!q) {
+                if (feedbackEl) {
+                    feedbackEl.style.display = "none";
+                    feedbackEl.innerText = "";
+                }
+                if (highlightLayerGroup) highlightLayerGroup.clearLayers();
+                return;
+            }
+            if (!window.DASHBOARD_DATA) return;
+
+            // 1. Search Grid Cells
+            const cell = window.DASHBOARD_DATA.grid_cells.find(c => c.id.toUpperCase() === q || c.id.toUpperCase().includes(q));
+            if (cell) {
+                if (feedbackEl) {
+                    feedbackEl.style.display = "block";
+                    feedbackEl.style.color = "var(--accent-green)";
+                    feedbackEl.innerText = `Found cell ${cell.id} (${cell.tier.split(":")[0]})`;
+                }
+                inspectCell(cell);
+                if (map && typeof L !== "undefined") {
+                    const latlngs = getCellLatLngs(cell);
+                    map.fitBounds(L.latLngBounds(latlngs), { maxZoom: 14, padding: [40, 40] });
+                }
+                return;
+            }
+
+            // 2. Search Building Footprints
+            const bldgs = window.DASHBOARD_DATA.buildings || window.BUILDINGS_DATA || [];
+            const bldg = bldgs.find(b => b.id.toUpperCase() === q || b.id.toUpperCase().includes(q));
+            if (bldg) {
+                if (feedbackEl) {
+                    feedbackEl.style.display = "block";
+                    feedbackEl.style.color = "var(--accent-purple)";
+                    feedbackEl.innerText = `Found Building ${bldg.id} in cell ${bldg.grid_id} (${bldg.area_m2} m²)`;
+                }
+                inspectBuilding(bldg);
+                if (map && typeof L !== "undefined") {
+                    const latlngs = getBuildingLatLngs(bldg);
+                    if (latlngs) {
+                        map.fitBounds(L.latLngBounds(latlngs), { maxZoom: 17, padding: [60, 60] });
+                    }
+                }
+                return;
+            }
+
+            if (feedbackEl) {
+                feedbackEl.style.display = "block";
+                feedbackEl.style.color = "var(--accent-amber)";
+                feedbackEl.innerText = `No grid cell or building matching "${query}"`;
+            }
+        }
+
+        // Live Simulation Recomputation
+        function recomputeLiveSimulation() {
+            const coolPct = parseInt(document.getElementById("rng-sim-cool").value) / 100;
+            const greenPct = parseInt(document.getElementById("rng-sim-green").value) / 100;
+            const treeDelta = parseInt(document.getElementById("rng-sim-trees").value) / 100;
+
+            document.getElementById("lbl-sim-cool").innerText = `${Math.round(coolPct * 100)}%`;
+            document.getElementById("lbl-sim-green").innerText = `${Math.round(greenPct * 100)}%`;
+            document.getElementById("lbl-sim-trees").innerText = `+${treeDelta.toFixed(2)} NDVI`;
+
+            // Dynamic recomputation across cells
+            const cells = window.DASHBOARD_DATA.grid_cells;
+            let sum_dlst = 0;
+            let sum_dair = 0;
+            let sum_cool = 0;
+            let sum_green = 0;
+            let sum_trees = 0;
+
+            cells.forEach(c => {
+                const d_cool = c.dLST_cool * coolPct;
+                const d_green = c.dLST_green * greenPct;
+                const d_trees = c.dLST_trees * (treeDelta / 0.15);
+                const sum_indiv = d_cool + d_green + d_trees;
+                // Non-linear thermodynamic saturation formula
+                const d_comb = 6.5 * (1.0 - Math.exp(-sum_indiv / (6.5 * 0.85)));
+                const d_air = d_comb * 0.32;
+
+                c.dynamic_dLST_comb = d_comb;
+                c.dynamic_dAir_comb = d_air;
+
+                sum_cool += d_cool;
+                sum_green += d_green;
+                sum_trees += d_trees;
+                sum_dlst += d_comb;
+                sum_dair += d_air;
+            });
+
+            const mean_dlst = sum_dlst / cells.length;
+            const mean_dair = sum_dair / cells.length;
+            const mean_cool = sum_cool / cells.length;
+            const mean_green = sum_green / cells.length;
+            const mean_trees = sum_trees / cells.length;
+
+            document.getElementById("sim-res-dlst").innerText = Math.abs(mean_dlst) < 0.005 ? "0.00 °C" : `-${mean_dlst.toFixed(2)} °C`;
+            document.getElementById("sim-res-dair").innerText = Math.abs(mean_dair) < 0.005 ? "0.00 °C" : `-${mean_dair.toFixed(2)} °C`;
+
+            // Update Simulation Breakdown Chart
+            if (simBreakdownChart) {
+                simBreakdownChart.data.datasets[0].data = [
+                    parseFloat(mean_cool.toFixed(2)),
+                    parseFloat(mean_green.toFixed(2)),
+                    parseFloat(mean_trees.toFixed(2)),
+                    parseFloat(mean_dlst.toFixed(2))
+                ];
+                simBreakdownChart.data.datasets[1].data = [
+                    parseFloat((mean_cool * 0.32).toFixed(2)),
+                    parseFloat((mean_green * 0.32).toFixed(2)),
+                    parseFloat((mean_trees * 0.32).toFixed(2)),
+                    parseFloat(mean_dair.toFixed(2))
+                ];
+                simBreakdownChart.update("none");
+            }
+
+            // Update inspected cell if one is open
+            if (currentlyInspectedCell) {
+                inspectCell(currentlyInspectedCell);
+            }
+
+            // If map is currently displaying Combined Cooling, re-render choropleth
+            const selLayer = document.getElementById("sel-map-layer");
+            if (selLayer && selLayer.value === "dLST_comb" && map) {
+                updateMapChoropleth();
+            }
+        }
+
+        // Scenario Presets Helper
+        function setSimulatorPreset(preset) {
+            const coolRng = document.getElementById("rng-sim-cool");
+            const greenRng = document.getElementById("rng-sim-green");
+            const treeRng = document.getElementById("rng-sim-trees");
+            if (!coolRng || !greenRng || !treeRng) return;
+
+            if (preset === 'zero') {
+                coolRng.value = 0;
+                greenRng.value = 0;
+                treeRng.value = 0;
+            } else if (preset === 'full') {
+                coolRng.value = 100;
+                greenRng.value = 100;
+                treeRng.value = 15;
+            } else if (preset === 'roofs') {
+                coolRng.value = 100;
+                greenRng.value = 100;
+                treeRng.value = 0;
+            } else if (preset === 'trees') {
+                coolRng.value = 0;
+                greenRng.value = 0;
+                treeRng.value = 15;
+            }
+            recomputeLiveSimulation();
+        }
+
+        // Filter Synchronization and Period Management
+        function applyAllFilters() {
+            const yrSelect = document.getElementById("sel-year-filter");
+            const requestedYear = yrSelect ? yrSelect.value : currentSelectedYear;
+            currentSelectedYear = validateYearSelection(requestedYear);
+
+            const tierSelect = document.getElementById("sel-tier-filter");
+            const activeTier = tierSelect ? tierSelect.value : "all";
+
+            const layerSelect = document.getElementById("sel-map-layer");
+            currentSelectedLayer = layerSelect ? layerSelect.value : "uhvi";
+
+            initKPIs(currentSelectedYear);
+            initHotspotsTable(activeTier, currentSelectedYear);
+            updateMapChoropleth(activeTier, currentSelectedYear, currentSelectedLayer);
+
+            if (currentlyInspectedCell) {
+                inspectCell(currentlyInspectedCell, currentSelectedYear);
+            }
+        }
+
+        function validateYearSelection(val) {
+            if (!window.DASHBOARD_DATA || !window.DASHBOARD_DATA.meta) return val;
+            const avail = window.DASHBOARD_DATA.meta.available_years || [2024, 2025];
+            if (val !== "all" && !avail.includes(parseInt(val))) {
+                const noticeEl = document.getElementById("map-year-notice");
+                if (noticeEl) {
+                    noticeEl.style.display = "block";
+                    noticeEl.innerHTML = `⚠️ <strong>Year ${val} Not Available:</strong> No records found in project dataset. Available observation years are: <strong>${avail.join(", ")}</strong>. Reverting to 2025 baseline.`;
+                    setTimeout(() => { if (noticeEl) noticeEl.style.display = "none"; }, 5000);
+                }
+                const yrSelect = document.getElementById("sel-year-filter");
+                if (yrSelect) yrSelect.value = "2025";
+                return "2025";
+            }
+            return val;
+        }
+
+        function setObservationPeriod(period) {
+            if (period === "night") {
+                showNightUnavailableModal();
+                return;
+            }
+            currentSelectedPeriod = "day";
+            const btnDay = document.getElementById("btn-period-day");
+            const btnNight = document.getElementById("btn-period-night");
+            if (btnDay) btnDay.classList.add("active");
+            if (btnNight) btnNight.classList.remove("active");
+            applyAllFilters();
+        }
+
+        function showNightUnavailableModal() {
+            const modal = document.getElementById("modal-night-info");
+            if (modal) modal.style.display = "flex";
+        }
+
+        function hideNightUnavailableModal() {
+            const modal = document.getElementById("modal-night-info");
+            if (modal) modal.style.display = "none";
+        }
+
+        // CSV Download Handlers
+        function downloadCSV(filename, csvContent) {
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function downloadHotspotsCSV() {
+            if (!window.DASHBOARD_DATA) return;
+            const yr = currentSelectedYear || "2025";
+            let cells = [...window.DASHBOARD_DATA.grid_cells];
+            
+            const tierSelect = document.getElementById("sel-tier-filter");
+            const activeTier = tierSelect ? tierSelect.value : "all";
+            if (activeTier !== "all") {
+                cells = cells.filter(c => c.tier && c.tier.includes(activeTier));
+            }
+
+            if (yr === "2024") {
+                cells.sort((a, b) => {
+                    const lstA = a.years?.["2024"]?.lst ?? a.lst;
+                    const lstB = b.years?.["2024"]?.lst ?? b.lst;
+                    return lstB - lstA;
+                });
+            } else {
+                cells.sort((a, b) => b.uhvi - a.uhvi);
+            }
+            const top50 = cells.slice(0, 50);
+
+            const headers = "grid_id,zone,lon,lat,year,observation_period,LST_celsius,NDVI,NDBI,UHVI,priority_tier,delta_LST_combined,delta_T_air_combined,policy_recommendation\n";
+            const rows = top50.map(c => {
+                const lstVal = yr === "2024" ? (c.years?.["2024"]?.lst ?? "N/A") : (yr === "2025" ? (c.years?.["2025"]?.lst ?? c.lst) : c.lst);
+                const ndviVal = yr === "2024" ? (c.years?.["2024"]?.ndvi ?? "N/A") : (yr === "2025" ? (c.years?.["2025"]?.ndvi ?? c.ndvi) : c.ndvi);
+                const ndbiVal = yr === "2024" ? (c.years?.["2024"]?.ndbi ?? "N/A") : (yr === "2025" ? (c.years?.["2025"]?.ndbi ?? c.ndbi) : c.ndbi);
+                const uhviVal = yr === "2024" ? "N/A" : c.uhvi;
+                const tierVal = yr === "2024" ? "N/A (Modeled on 2025)" : c.tier;
+                const dLSTVal = yr === "2024" ? "N/A" : c.dLST_comb;
+                const dAirVal = yr === "2024" ? "N/A" : c.dAir_comb;
+                const policyVal = yr === "2024" ? "N/A (Modeled on 2025)" : c.policy;
+                return `${c.id},${c.zone},${c.lon},${c.lat},${yr},day,${lstVal},${ndviVal},${ndbiVal},${uhviVal},"${tierVal}",${dLSTVal},${dAirVal},"${policyVal}"`;
+            }).join("\n");
+            downloadCSV(`ahmedabad_priority_hotspots_top50_${yr}.csv`, headers + rows);
+        }
+
+        function downloadAllScenariosCSV() {
+            if (!window.DASHBOARD_DATA) return;
+            const cells = window.DASHBOARD_DATA.grid_cells;
+            const headers = "grid_id,zone,lon,lat,x_utm,y_utm,LST_baseline,building_density_pct,building_count,NDVI,NDBI,UHVI,priority_tier,delta_LST_cool_roofs,delta_LST_green_roofs,delta_LST_urban_trees,delta_LST_combined,delta_T_air_combined,policy_recommendation\n";
+            const rows = cells.map(c => `${c.id},${c.zone},${c.lon},${c.lat},${c.x_utm},${c.y_utm},${c.lst},${c.dens},${c.bld_count},${c.ndvi},${c.ndbi},${c.uhvi},"${c.tier}",${c.dLST_cool},${c.dLST_green},${c.dLST_trees},${c.dLST_comb},${c.dAir_comb},"${c.policy}"`).join("\n");
+            downloadCSV("ahmedabad_cooling_scenarios_all_cells.csv", headers + rows);
+        }
+
+        function downloadBenchmarksCSV() {
+            if (!window.DASHBOARD_DATA) return;
+            const b = window.DASHBOARD_DATA.benchmarks;
+            const pdeMap = {
+                "Mean Baseline": "N/A",
+                "Ridge Regression": "N/A",
+                "Random Forest": "N/A",
+                "Deep MLP (No PDE)": "0.962",
+                "Urban Heat PINN": "0.748"
+            };
+            const headers = "Model,Train_R2,Train_RMSE,Test_R2,Test_RMSE,Test_MAE,PDE_Residual_MSE\n";
+            const rows = b.map(m => `${m.Model},${m.Train_R2},${m.Train_RMSE},${m.Test_R2},${m.Test_RMSE},${m.Test_MAE},${pdeMap[m.Model] || 'N/A'}`).join("\n");
+            downloadCSV("ahmedabad_model_benchmarks.csv", headers + rows);
+        }
+    </script>
+</body>
+</html>

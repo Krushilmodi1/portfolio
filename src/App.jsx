@@ -7,9 +7,11 @@ import ResearchSection from "./components/ResearchSection";
 import SkillsSection from "./components/SkillsSection";
 import EducationCerts from "./components/EducationCerts";
 import GitHubActivity from "./components/GitHubActivity";
+import ResumeSection from "./components/ResumeSection";
 import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
-import ProjectModal from "./components/ProjectModal";
+import ProjectCaseStudyPage from "./components/ProjectCaseStudyPage";
+import { PROJECTS } from "./data/portfolioData";
 
 const SECTION_IDS = [
   "home",
@@ -18,6 +20,7 @@ const SECTION_IDS = [
   "research",
   "skills",
   "education",
+  "resume",
   "contact",
 ];
 
@@ -31,6 +34,11 @@ function resolveTheme(pref) {
   return "dark";
 }
 
+function findProjectByPath(pathname) {
+  const clean = pathname.replace(/\/+$/, "");
+  return PROJECTS.find((p) => p.slug === clean) || null;
+}
+
 export default function App() {
   const [themePref, setThemePref] = useState(() => {
     try {
@@ -41,7 +49,29 @@ export default function App() {
   });
   const [resolvedTheme, setResolvedTheme] = useState(() => resolveTheme(themePref));
   const [activeSection, setActiveSection] = useState("home");
-  const [selectedProject, setSelectedProject] = useState(null);
+  const [routeProject, setRouteProject] = useState(() =>
+    typeof window !== "undefined"
+      ? findProjectByPath(window.location.pathname)
+      : null,
+  );
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRouteProject(findProjectByPath(window.location.pathname));
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  // Keep page title accurate for both portfolio home and deep project case-study routes
+  useEffect(() => {
+    if (routeProject) {
+      document.title = `${routeProject.shortTitle} | Krushil Modi`;
+    } else {
+      document.title =
+        "Krushil Modi — Data Analytics, AI & ML, Software Engineering";
+    }
+  }, [routeProject]);
 
   // Sync theme class & system listener
   useEffect(() => {
@@ -72,8 +102,10 @@ export default function App() {
     return () => mq.removeEventListener("change", listener);
   }, [themePref]);
 
-  // Lightweight section reveal + scroll-spy observer
+  // Lightweight section reveal + scroll-spy observer (re-attaches whenever returning to homepage)
   useEffect(() => {
+    if (routeProject) return undefined;
+
     const revealEls = document.querySelectorAll(".reveal");
     const revealObserver = new IntersectionObserver(
       (entries) => {
@@ -104,7 +136,7 @@ export default function App() {
       revealObserver.disconnect();
       window.removeEventListener("scroll", handleScroll);
     };
-  }, []);
+  }, [routeProject]);
 
   const cycleTheme = () => {
     setThemePref((prev) => {
@@ -114,6 +146,31 @@ export default function App() {
     });
   };
 
+  const openCaseStudy = (project) => {
+    if (!project?.slug) return;
+    window.history.pushState({}, "", project.slug);
+    setRouteProject(project);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const navigateHomeSection = (sectionId = "home") => {
+    if (routeProject) {
+      window.history.pushState({}, "", "/");
+      setRouteProject(null);
+      setTimeout(() => {
+        if (sectionId === "home") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 60);
+    } else if (sectionId === "home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <a href="#main-content" className="skip-link">
@@ -121,28 +178,34 @@ export default function App() {
       </a>
 
       <Navbar
-        activeSection={activeSection}
+        activeSection={routeProject ? "projects" : activeSection}
         themePref={themePref}
         onCycleTheme={cycleTheme}
+        onNavigateSection={navigateHomeSection}
       />
 
       <main id="main-content" className="flex-1">
-        <Hero resolvedTheme={resolvedTheme} />
-        <About />
-        <Projects onSelectProject={setSelectedProject} />
-        <ResearchSection />
-        <SkillsSection />
-        <EducationCerts />
-        <GitHubActivity />
-        <ContactSection />
+        {routeProject ? (
+          <ProjectCaseStudyPage
+            project={routeProject}
+            onBack={() => navigateHomeSection("projects")}
+          />
+        ) : (
+          <>
+            <Hero resolvedTheme={resolvedTheme} />
+            <About />
+            <Projects onOpenCaseStudy={openCaseStudy} />
+            <ResearchSection />
+            <SkillsSection />
+            <EducationCerts />
+            <GitHubActivity />
+            <ResumeSection />
+            <ContactSection />
+          </>
+        )}
       </main>
 
       <Footer />
-
-      <ProjectModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
     </div>
   );
 }

@@ -1,7 +1,12 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { CheckCircle2, FileText, Github, Linkedin, Mail, MapPin, Send } from "lucide-react";
-import { PROFILE, RESUME_DOWNLOAD_URL } from "../data/portfolioData";
+import { CheckCircle2, Download, FileText, Github, Linkedin, Mail, MapPin, Send } from "lucide-react";
+import {
+  PROFILE,
+  RESUME_DOWNLOAD_URL,
+  RESUME_FILENAME,
+  RESUME_VIEW_URL,
+} from "../data/portfolioData";
 
 export default function ContactSection() {
   const [formData, setFormData] = useState({
@@ -120,13 +125,21 @@ export default function ContactSection() {
                 <span>LinkedIn</span>
               </a>
               <a
-                href={RESUME_DOWNLOAD_URL}
+                href={RESUME_VIEW_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-glass text-xs py-2 px-4"
               >
                 <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Resume PDF</span>
+                <span>View Resume</span>
+              </a>
+              <a
+                href={RESUME_DOWNLOAD_URL}
+                download={RESUME_FILENAME}
+                className="btn-glass text-xs py-2 px-4"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Download PDF</span>
               </a>
             </div>
           </div>

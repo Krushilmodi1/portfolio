@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Menu, X, Sun, Moon, Monitor, FileText } from "lucide-react";
-import { RESUME_DOWNLOAD_URL } from "../data/portfolioData";
+import { RESUME_VIEW_URL } from "../data/portfolioData";
 
 const NAV_ITEMS = [
   { id: "home", label: "Home" },
@@ -12,7 +12,12 @@ const NAV_ITEMS = [
   { id: "contact", label: "Contact" },
 ];
 
-export default function Navbar({ activeSection, themePref, onCycleTheme }) {
+export default function Navbar({
+  activeSection,
+  themePref,
+  onCycleTheme,
+  onNavigateSection,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const ThemeIcon =
@@ -26,9 +31,10 @@ export default function Navbar({ activeSection, themePref, onCycleTheme }) {
 
   const handleNavClick = (id) => {
     setMobileOpen(false);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+    if (onNavigateSection) {
+      onNavigateSection(id);
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     }
   };
 
@@ -81,7 +87,7 @@ export default function Navbar({ activeSection, themePref, onCycleTheme }) {
 
         <div className="flex items-center gap-2">
           <a
-            href={RESUME_DOWNLOAD_URL}
+            href={RESUME_VIEW_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[var(--text-primary)] bg-[var(--accent-soft)] hover:opacity-90 border border-[var(--border-subtle)] transition"
@@ -140,13 +146,13 @@ export default function Navbar({ activeSection, themePref, onCycleTheme }) {
             );
           })}
           <a
-            href={RESUME_DOWNLOAD_URL}
+            href={RESUME_VIEW_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-1 px-3.5 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-2 text-[var(--accent-strong)] bg-[var(--accent-soft)]"
           >
             <FileText className="w-4 h-4" aria-hidden="true" />
-            Download Resume (PDF)
+            View Resume (PDF)
           </a>
         </div>
       )}

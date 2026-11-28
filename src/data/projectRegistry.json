@@ -1,0 +1,134 @@
+{
+  "resume": {
+    "filename": "Krushil_Modi_Resume.pdf",
+    "viewUrl": "/resume/Krushil_Modi_Resume.pdf",
+    "downloadUrl": "/resume/Krushil_Modi_Resume.pdf",
+    "email": "mailto:krushilmodi1234@gmail.com"
+  },
+  "projects": [
+    {
+      "id": "urban-heat",
+      "slug": "/projects/urban-heat",
+      "resumeTitle": "Mitigating Urban Heat & Enhancing Cooling Strategies through Deep Learning",
+      "title": "Mitigating Urban Heat & Enhancing Cooling Strategies through Deep Learning",
+      "shortTitle": "Ahmedabad Urban Heat Mitigation & Thermal PINN",
+      "category": "Geospatial Deep Learning · Thermal Modeling",
+      "ownership": "Personal Flagship Research Project",
+      "repositoryUrl": "https://github.com/Krushilmodi1/urban_heat_mitigation",
+      "liveUrl": "https://krushilmodi.netlify.app/demos/urban-heat/",
+      "livePath": "/demos/urban-heat/",
+      "caseStudyUrl": "https://krushilmodi.netlify.app/projects/urban-heat",
+      "resumeTargetUrl": "https://krushilmodi.netlify.app/demos/urban-heat/",
+      "deploymentStatus": "Live Interactive Demo",
+      "previewImage": "/media/projects/uhm-lst-density.webp",
+      "techStack": [
+        "Physics-Informed Neural Networks (PINNs)",
+        "PyTorch",
+        "Google Earth Engine",
+        "GeoPandas",
+        "Scikit-Learn",
+        "Leaflet",
+        "Chart.js"
+      ]
+    },
+    {
+      "id": "shortform-video",
+      "slug": "/projects/shortform-video",
+      "resumeTitle": "Impact of Short-Form Video Usage on Academic Performance",
+      "title": "Impact of Short-Form Video Usage on Academic Performance",
+      "shortTitle": "Short-Form Video & Academic Performance Study",
+      "category": "Statistical Research · Behavioral Machine Learning",
+      "ownership": "Academic Research Case Study",
+      "repositoryUrl": "https://github.com/Krushilmodi1/Impact-of-shortform_video",
+      "liveUrl": null,
+      "livePath": null,
+      "caseStudyUrl": "https://krushilmodi.netlify.app/projects/shortform-video",
+      "resumeTargetUrl": "https://krushilmodi.netlify.app/projects/shortform-video",
+      "deploymentStatus": "Interactive Case Study",
+      "previewImage": "/media/projects/sf-corr-heatmap.webp",
+      "techStack": [
+        "Python",
+        "Scikit-learn",
+        "Pandas",
+        "K-Means",
+        "LDA",
+        "ANOVA",
+        "Random Forest",
+        "EDA"
+      ]
+    },
+    {
+      "id": "upi-fraudguard",
+      "slug": "/projects/upi-fraudguard",
+      "resumeTitle": "UPI FraudGuard — AI-Powered Fraud Detection Platform",
+      "title": "UPI FraudGuard — AI-Powered Fraud Detection Platform",
+      "shortTitle": "UPI FraudGuard — Fraud Detection Platform",
+      "category": "Applied Machine Learning · Full-Stack Platform",
+      "ownership": "Personal Full-Stack Project",
+      "repositoryUrl": "https://github.com/Krushilmodi1/upi-fraud-detection",
+      "liveUrl": "https://upi-frauddetection.netlify.app/",
+      "livePath": "https://upi-frauddetection.netlify.app/",
+      "caseStudyUrl": "https://krushilmodi.netlify.app/projects/upi-fraudguard",
+      "resumeTargetUrl": "https://upi-frauddetection.netlify.app/",
+      "deploymentStatus": "Live Frontend (Backend Sleeps on Free Tier)",
+      "previewImage": "/media/projects/upi-ui.webp",
+      "techStack": [
+        "XGBoost",
+        "FastAPI",
+        "Node.js",
+        "Express",
+        "JWT",
+        "MongoDB Atlas",
+        "React",
+        "Tailwind CSS"
+      ]
+    },
+    {
+      "id": "real-estate-marketplace",
+      "slug": "/projects/real-estate-marketplace",
+      "resumeTitle": null,
+      "title": "Nestory — Real Estate Marketplace",
+      "shortTitle": "Nestory — Real Estate Marketplace",
+      "category": "Full-Stack Web Engineering",
+      "ownership": "Personal Software Project",
+      "repositoryUrl": "https://github.com/Krushilmodi1/real-estate-marketplace",
+      "liveUrl": null,
+      "livePath": null,
+      "caseStudyUrl": "https://krushilmodi.netlify.app/projects/real-estate-marketplace",
+      "resumeTargetUrl": null,
+      "deploymentStatus": "Case Study & Source Repository",
+      "previewImage": null,
+      "techStack": [
+        "TypeScript",
+        "React 18",
+        "Vite",
+        "Tailwind CSS",
+        "shadcn/ui",
+        "Supabase",
+        "Google Maps",
+        "Recharts"
+      ]
+    },
+    {
+      "id": "codealpha-tasks",
+      "slug": "/projects/codealpha-tasks",
+      "resumeTitle": null,
+      "title": "CodeAlpha Python Tasks",
+      "shortTitle": "CodeAlpha Python Tasks",
+      "category": "Applied Python Scripting",
+      "ownership": "Internship Task Repository",
+      "repositoryUrl": "https://github.com/Krushilmodi1/CodeAlpha_tasks",
+      "liveUrl": null,
+      "livePath": null,
+      "caseStudyUrl": "https://krushilmodi.netlify.app/projects/codealpha-tasks",
+      "resumeTargetUrl": null,
+      "deploymentStatus": "Source Repository",
+      "previewImage": null,
+      "techStack": [
+        "Python",
+        "CLI Scripting",
+        "Algorithms"
+      ]
+    }
+  ]
+}

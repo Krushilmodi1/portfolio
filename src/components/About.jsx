@@ -1,3 +1,6 @@
+import { Download, Eye } from "lucide-react";
+import { RESUME_DOWNLOAD_URL, RESUME_FILENAME, RESUME_VIEW_URL } from "../data/portfolioData";
+
 const VERIFIED_HIGHLIGHTS = [
   {
     metric: "1,661 cells",
@@ -7,7 +10,7 @@ const VERIFIED_HIGHLIGHTS = [
   {
     metric: "26,393",
     label: "Transactions Analyzed",
-    detail: "0.9591 ROC-AUC XGBoost model deployed in UPI FraudGuard",
+    detail: "0.9591 ROC-AUC XGBoost model built for UPI FraudGuard",
   },
   {
     metric: "207",
@@ -17,7 +20,7 @@ const VERIFIED_HIGHLIGHTS = [
   {
     metric: "8.86 / 10",
     label: "BCA Academic CGPA",
-    detail: "Indus University graduate; pursuing MSc Big Data Analysis",
+    detail: "Indus University graduate; pursuing MSc Big Data Analytics & AI",
   },
 ];
 
@@ -25,13 +28,35 @@ export default function About() {
   return (
     <section id="about" className="reveal max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
       <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-        <div className="lg:col-span-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-strong)] mb-3">
-            About
-          </p>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
-            Connecting statistical rigor with usable software.
-          </h2>
+        <div className="lg:col-span-5 space-y-5">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-strong)] mb-3">
+              About
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
+              Turning research-grade modeling into usable software.
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href={RESUME_VIEW_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-glass text-xs py-2 px-4"
+            >
+              <Eye className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+              <span>View Resume</span>
+            </a>
+            <a
+              href={RESUME_DOWNLOAD_URL}
+              download={RESUME_FILENAME}
+              className="btn-glass text-xs py-2 px-4"
+            >
+              <Download className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+              <span>Download PDF</span>
+            </a>
+          </div>
         </div>
 
         <div className="lg:col-span-7 space-y-5 text-base leading-relaxed text-[var(--text-secondary)]">
@@ -42,16 +67,15 @@ export default function About() {
             </strong>{" "}
             at Indus University, I began pursuing an{" "}
             <strong className="font-semibold text-[var(--text-primary)]">
-              MSc in Big Data Analysis
+              MSc in Big Data Analytics &amp; AI
             </strong>{" "}
-            at St. Xavier&apos;s College (Autonomous), Ahmedabad. My work bridges the
-            gap between statistical investigation and deployable software engineering.
+            at St. Xavier&apos;s College (Autonomous), Ahmedabad.
           </p>
           <p>
-            Across climate modeling, transaction fraud risk, and behavioral survey
-            analysis, I focus on disciplined model evaluation—from testing spatial block
-            holdouts to prevent autocorrelation leakage in PyTorch neural networks, to
-            shipping XGBoost scoring behind FastAPI and React interfaces.
+            My project work spans physics-informed deep learning on urban thermal
+            satellite imagery, multivariate behavioral research, and full-stack risk
+            classification — moving cleanly between data engineering pipelines, model
+            evaluation, and web interfaces built with FastAPI, Express, and React.
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pt-4">
