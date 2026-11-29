@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { Sparkles } from "lucide-react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
@@ -13,15 +12,14 @@ import ResumeSection from "./components/ResumeSection";
 import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
 import ProjectCaseStudyPage from "./components/ProjectCaseStudyPage";
+import MiloWidget from "./components/MiloWidget";
 import { PROJECTS } from "./data/portfolioData";
 
 const GlobalSearchModal = lazy(() => import("./components/GlobalSearchModal"));
-const AssistantWidget = lazy(() => import("./components/AssistantWidget"));
 
 const SECTION_IDS = [
   "home",
   "about",
-  "pipeline",
   "projects",
   "research",
   "skills",
@@ -29,6 +27,28 @@ const SECTION_IDS = [
   "resume",
   "contact",
 ];
+
+const RESUME_VIEW_URL = "/resume/Krushil_Modi_Resume.pdf";
+
+// Milo action → human-readable button label
+const ACTION_LABELS = {
+  navigate_home: "Go Home",
+  navigate_projects: "View Projects",
+  navigate_research: "View Research",
+  navigate_skills: "See Skills",
+  navigate_education: "Education & Certs",
+  navigate_certifications: "Certifications",
+  navigate_contact: "Contact Krushil",
+  navigate_pipeline: "Data Pipeline",
+  open_resume_view: "View Resume",
+  open_case_urban_heat: "Urban Heat Study",
+  open_case_shortform: "Short-Form Study",
+  open_case_fraudguard: "UPI FraudGuard",
+  open_demo_urban_heat: "Open Dashboard",
+  open_demo_shortform: "Open Dashboard",
+  open_demo_fraudguard: "Open Dashboard",
+  open_demo_pipeline: "Open Dashboard",
+};
 
 function resolveTheme(pref) {
   if (pref === "dark" || pref === "light") return pref;
@@ -72,10 +92,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState("home");
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchOpen, setSearchOpen] = useState(false);
-  const [assistantOpen, setAssistantOpen] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return new URLSearchParams(window.location.search).get("open") === "assistant";
-  });
+  const [miloOpen, setMiloOpen] = useState(false);
 
   const [routeProject, setRouteProject] = useState(() =>
     typeof window !== "undefined"
@@ -98,17 +115,21 @@ export default function App() {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
       }
+      // Escape closes Milo
+      if (e.key === "Escape" && miloOpen) {
+        setMiloOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [miloOpen]);
 
   useEffect(() => {
     if (routeProject) {
       document.title = `${routeProject.shortTitle} | Krushil Modi`;
     } else {
       document.title =
-        "Krushil Modi — Aspiring Data Engineer | M.Sc. Big Data Analytics & AI";
+        "Krushil Modi — Data Analytics · Data Science · AI & ML";
     }
   }, [routeProject]);
 
@@ -210,6 +231,64 @@ export default function App() {
     [routeProject],
   );
 
+  // Milo action dispatcher — called when user taps an action button in a Milo response
+  const handleMiloAction = useCallback(
+    (actionId) => {
+      setMiloOpen(false);
+      switch (actionId) {
+        case "navigate_home":
+          navigateHomeSection("home");
+          break;
+        case "navigate_projects":
+          navigateHomeSection("projects");
+          break;
+        case "navigate_research":
+          navigateHomeSection("research");
+          break;
+        case "navigate_skills":
+          navigateHomeSection("skills");
+          break;
+        case "navigate_education":
+        case "navigate_certifications":
+          navigateHomeSection("education");
+          break;
+        case "navigate_contact":
+          navigateHomeSection("contact");
+          break;
+        case "navigate_pipeline":
+          navigateHomeSection("projects");
+          break;
+        case "open_resume_view":
+          window.open(RESUME_VIEW_URL, "_blank", "noopener");
+          break;
+        case "open_case_urban_heat":
+          openCaseStudyBySlug("/projects/urban-heat");
+          break;
+        case "open_case_shortform":
+          openCaseStudyBySlug("/projects/shortform-video");
+          break;
+        case "open_case_fraudguard":
+          openCaseStudyBySlug("/projects/upi-fraudguard");
+          break;
+        case "open_demo_urban_heat":
+          window.open("/demos/urban-heat/", "_blank", "noopener");
+          break;
+        case "open_demo_shortform":
+          window.open("/demos/shortform-video/", "_blank", "noopener");
+          break;
+        case "open_demo_fraudguard":
+          window.open("/demos/upi-fraudguard/", "_blank", "noopener");
+          break;
+        case "open_demo_pipeline":
+          window.open("/demos/data-pipeline/", "_blank", "noopener");
+          break;
+        default:
+          break;
+      }
+    },
+    [navigateHomeSection, openCaseStudyBySlug],
+  );
+
   const resetAppearance = () => {
     setThemePref("system");
     setAccent("glacier");
@@ -233,7 +312,7 @@ export default function App() {
         onResetAppearance={resetAppearance}
         onNavigateSection={navigateHomeSection}
         onOpenSearch={() => setSearchOpen(true)}
-        onOpenAssistant={() => setAssistantOpen(true)}
+        onOpenAssistant={() => setMiloOpen(true)}
       />
 
       <main id="main-content" className="flex-1">
@@ -246,15 +325,15 @@ export default function App() {
           <>
             <Hero
               resolvedTheme={resolvedTheme}
-              onOpenAssistant={() => setAssistantOpen(true)}
+              onOpenAssistant={() => setMiloOpen(true)}
             />
-            <About onOpenAssistant={() => setAssistantOpen(true)} />
-            <PipelineShowcase />
+            <About onOpenAssistant={() => setMiloOpen(true)} />
             <Projects
               activeCategory={activeCategory}
               onSelectCategory={setActiveCategory}
               onOpenCaseStudy={openCaseStudy}
             />
+            <PipelineShowcase />
             <ResearchSection />
             <SkillsSection />
             <EducationCerts />
@@ -278,28 +357,14 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Lazy-load complete AI Assistant module only when opened (keeps initial bundle fast) */}
-      {assistantOpen ? (
-        <Suspense fallback={null}>
-          <AssistantWidget
-            isOpen={assistantOpen}
-            onToggleOpen={setAssistantOpen}
-            onNavigateSection={navigateHomeSection}
-            onOpenCaseStudyBySlug={openCaseStudyBySlug}
-            onFilterCategory={setActiveCategory}
-          />
-        </Suspense>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setAssistantOpen(true)}
-          aria-label="Open Ask My Portfolio assistant"
-          className="hidden lg:inline-flex fixed bottom-5 right-5 z-40 glass-nav-capsule rounded-full px-4 py-2.5 items-center gap-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
-        >
-          <Sparkles className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
-          <span>Ask My Portfolio</span>
-        </button>
-      )}
+      {/* Milo — Fluid Glass Puppy Companion */}
+      <MiloWidget
+        open={miloOpen}
+        onOpen={() => setMiloOpen(true)}
+        onClose={() => setMiloOpen(false)}
+        onTriggerAction={handleMiloAction}
+        actionLabels={ACTION_LABELS}
+      />
     </div>
   );
 }

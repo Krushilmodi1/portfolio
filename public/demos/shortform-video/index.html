@@ -22,38 +22,41 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg-base: #f5f7fa;
-      --bg-elevated: #ffffff;
-      --bg-soft: #e9eff4;
-      --border: #cad7e1;
-      --text: #142532;
-      --text-sec: #536778;
-      --accent: #386d94;
-      --accent-soft: rgba(56, 109, 148, 0.12);
+      --bg-base: #f3f7fc;
+      --bg-elevated: rgba(255, 255, 255, 0.78);
+      --bg-soft: rgba(231, 239, 248, 0.85);
+      --border: rgba(20, 48, 76, 0.14);
+      --specular: rgba(255, 255, 255, 0.92);
+      --text: #0f2133;
+      --text-sec: #3b536b;
+      --accent: #1d5d8c;
+      --accent-soft: rgba(29, 93, 140, 0.10);
       --green: #059669;
       --amber: #d97706;
       --red: #dc2626;
-      --shadow: 0 12px 30px -18px rgba(20, 37, 50, 0.16);
+      --shadow: 0 20px 42px -22px rgba(15, 38, 66, 0.18);
     }
     html.dark {
-      --bg-base: #080c12;
-      --bg-elevated: #101821;
-      --bg-soft: #192633;
-      --border: #344553;
-      --text: #f0f5f9;
-      --text-sec: #a8b7c5;
-      --accent: #8db9d5;
-      --accent-soft: rgba(141, 185, 213, 0.14);
+      --bg-base: #080d16;
+      --bg-elevated: rgba(15, 25, 40, 0.72);
+      --bg-soft: rgba(22, 36, 56, 0.82);
+      --border: rgba(176, 214, 244, 0.16);
+      --specular: rgba(226, 242, 255, 0.14);
+      --text: #f1f6fb;
+      --text-sec: #b8cae0;
+      --accent: #7fc3ef;
+      --accent-soft: rgba(127, 195, 239, 0.14);
       --green: #34d399;
       --amber: #fbbf24;
       --red: #f87171;
-      --shadow: 0 18px 38px -18px rgba(0, 0, 0, 0.65);
+      --shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.72);
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
-      background: var(--bg-base); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, var(--accent-soft), transparent 45%), var(--bg-base);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.55; overflow-x: clip;
     }
     a { color: var(--accent); text-decoration: none; }
@@ -77,7 +80,7 @@
     nav.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
     .tab-btn {
       flex: 0 0 auto; border: 1px solid var(--border); background: transparent;
-      color: var(--text-sec); padding: 7px 12px; border-radius: 10px;
+      color: var(--text-sec); padding: 7px 13px; border-radius: 9999px;
       font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
     .tab-btn[aria-selected="true"] { background: var(--accent); color: #080c12; border-color: var(--accent); }
@@ -85,7 +88,14 @@
     main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 18px; }
     .panel-view { display: none; gap: 18px; }
     .panel-view.active { display: grid; }
-    .card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); min-width: 0; }
+    .card {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(14px) saturate(145%);
+      -webkit-backdrop-filter: blur(14px) saturate(145%);
+      border: 1px solid var(--border);
+      border-radius: 22px; padding: 20px;
+      box-shadow: var(--shadow), inset 0 1px 0 var(--specular); min-width: 0;
+    }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .kpi { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
@@ -317,6 +327,7 @@
           <div id="cmTableContainer" class="table-scroll"></div>
           <h4 style="margin:14px 0 6px; font-size:13px;">Classification Subscale Importances</h4>
           <div class="chart-wrap" style="height:175px;"><canvas id="fiChart"></canvas></div>
+          <div class="what-shows"><strong>What this chart shows:</strong> Self-reported academic impact, attention difficulty, and daily usage scores contribute most to classifying student GPA tiers.</div>
         </div>
       </div>
     </section>

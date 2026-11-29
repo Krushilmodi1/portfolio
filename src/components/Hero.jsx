@@ -1,6 +1,7 @@
-import { ArrowDownRight, Eye, Github, Linkedin, Sparkles } from "lucide-react";
-import profile512 from "../assets/profile-512.webp";
+import { ArrowDownRight, Download, FileText, Mail } from "lucide-react";
+import { FiGithub, FiLinkedin } from "react-icons/fi";
 import profile256 from "../assets/profile-256.webp";
+import profile512 from "../assets/profile-512.webp";
 import {
   PROFILE,
   RESUME_DOWNLOAD_URL,
@@ -8,73 +9,62 @@ import {
   RESUME_VIEW_URL,
 } from "../data/portfolioData";
 
-export default function Hero({ resolvedTheme, onOpenAssistant }) {
-  const bgDesktop =
-    resolvedTheme === "dark"
-      ? "/backgrounds/obsidian-1600.webp"
-      : "/backgrounds/pearl-1600.webp";
-  const bgMobile =
-    resolvedTheme === "dark"
-      ? "/backgrounds/obsidian-960.webp"
-      : "/backgrounds/pearl-960.webp";
-
+export default function Hero() {
   return (
     <section
       id="home"
-      className="relative min-h-[88vh] flex items-center pt-24 pb-16 sm:pt-28 sm:pb-20 overflow-hidden"
+      className="relative hero-mountain min-h-[calc(100svh-1rem)] lg:min-h-[88vh] flex items-center overflow-hidden pt-20 pb-14 lg:pt-24 lg:pb-16"
     >
-      <picture aria-hidden="true" className="absolute inset-0 pointer-events-none select-none">
-        <source media="(max-width: 767px)" srcSet={bgMobile} type="image/webp" />
-        <img
-          src={bgDesktop}
-          alt=""
-          fetchPriority="high"
-          decoding="async"
-          className="w-full h-full object-cover object-center"
-        />
-      </picture>
-
+      {/* Atmospheric transition veil preserving mountain clarity & text contrast */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: "var(--hero-scrim)" }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-32 pointer-events-none"
-        style={{ background: "var(--hero-bottom-fade)" }}
+        className="pointer-events-none absolute inset-0"
+        style={{ background: "var(--hero-gradient)" }}
       />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 w-full">
-        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Editorial introduction (7 cols) */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass-surface text-xs font-medium text-[var(--text-secondary)]">
-              <span aria-hidden="true" className="w-2 h-2 rounded-full bg-emerald-500" />
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="flex flex-col-reverse lg:grid lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+          {/* Left Column — Balanced Professional Narrative */}
+          <div className="lg:col-span-7 space-y-4 sm:space-y-5 text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] sm:text-xs font-medium glass-surface text-[var(--text-primary)] mx-auto lg:mx-0">
+              <span
+                className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0"
+                aria-hidden="true"
+              />
               <span>{PROFILE.availability}</span>
             </div>
 
-            <div className="space-y-3">
-              <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-[var(--accent-strong)]">
-                {PROFILE.headline}
+            <div className="space-y-2">
+              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-strong)]">
+                {PROFILE.identityLine}
               </p>
 
-              <h1 className="text-4xl sm:text-6xl lg:text-[4.25rem] font-bold tracking-tight leading-[1.06] text-[var(--text-primary)]">
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-bold tracking-tight leading-[1.06] text-[var(--text-primary)]">
                 {PROFILE.name}
               </h1>
 
-              <p className="text-base sm:text-xl font-medium text-[var(--text-secondary)]">
-                {PROFILE.subHeadline}
+              <p className="text-base sm:text-lg lg:text-xl font-semibold text-[var(--accent-strong)] max-w-2xl mx-auto lg:mx-0 leading-snug pt-0.5">
+                {PROFILE.personalStatement}
               </p>
             </div>
 
-            <p className="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)] max-w-2xl">
+            <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] max-w-2xl mx-auto lg:mx-0">
               {PROFILE.heroIntro}
             </p>
 
-            {/* Primary Actions (Explore My Work + View Resume) */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <a href="#projects" className="btn-primary">
+            {/* Supporting Academic Detail (placed neatly in intro block, never beneath portrait) */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
+              <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold bg-[var(--accent-soft)] border border-[var(--border-subtle)] text-[var(--accent-strong)]">
+                {PROFILE.academicBadge}
+              </span>
+              <span className="text-xs font-medium text-[var(--text-muted)]">
+                {PROFILE.location}
+              </span>
+            </div>
+
+            {/* Primary & Supporting Actions */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 pt-1">
+              <a href="#projects" className="btn-primary text-xs sm:text-sm py-2.5 px-5">
                 <span>Explore My Work</span>
                 <ArrowDownRight className="w-4 h-4" aria-hidden="true" />
               </a>
@@ -83,74 +73,80 @@ export default function Hero({ resolvedTheme, onOpenAssistant }) {
                 href={RESUME_VIEW_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-glass"
+                className="btn-glass text-xs sm:text-sm py-2.5 px-5"
               >
-                <Eye className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+                <FileText className="w-4 h-4 text-[var(--accent-strong)]" aria-hidden="true" />
                 <span>View Resume</span>
               </a>
-
-              <button
-                type="button"
-                onClick={() => onOpenAssistant && onOpenAssistant()}
-                className="btn-glass text-xs px-3.5"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
-                <span>Ask My Portfolio</span>
-              </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs sm:text-sm font-medium text-[var(--text-secondary)]">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-0.5">
               <a
                 href={RESUME_DOWNLOAD_URL}
                 download={RESUME_FILENAME}
-                className="hover:text-[var(--text-primary)] underline-offset-4 hover:underline transition"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium glass-surface text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
               >
-                Download PDF
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Download Resume</span>
               </a>
-              <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
+
               <a
                 href={PROFILE.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition"
+                aria-label="Open Krushil Modi GitHub profile"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium glass-surface text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
               >
-                <Github className="w-4 h-4" aria-hidden="true" />
+                <FiGithub className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>GitHub</span>
               </a>
-              <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
+
               <a
                 href={PROFILE.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition"
+                aria-label="Open Krushil Modi LinkedIn profile"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium glass-surface text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
               >
-                <Linkedin className="w-4 h-4" aria-hidden="true" />
+                <FiLinkedin className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>LinkedIn</span>
+              </a>
+
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium glass-surface text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
+              >
+                <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Contact Me</span>
               </a>
             </div>
           </div>
 
-          {/* Authentic portrait without any memorial-style academic date badges */}
-          <div className="lg:col-span-5 flex justify-start lg:justify-end">
-            <figure className="glass-surface rounded-3xl p-3 sm:p-4 max-w-[290px] sm:max-w-[330px] w-full m-0">
-              <div className="aspect-square rounded-2xl overflow-hidden bg-[var(--bg-secondary)]">
-                <img
-                  src={profile512}
-                  srcSet={`${profile256} 256w, ${profile512} 512w`}
-                  sizes="(max-width: 640px) 256px, 330px"
-                  alt="Portrait of Krushil Modi"
-                  width="512"
-                  height="512"
-                  decoding="async"
-                  fetchPriority="high"
-                  className="w-full h-full object-cover object-top"
-                />
+          {/* Right Column / Compact Mobile Top — Pure Circular Fluid Glass Portrait */}
+          <div className="lg:col-span-5 flex flex-col items-center lg:items-end justify-center shrink-0">
+            <div className="flex flex-col items-center gap-3">
+              <div className="portrait-halo ambient-float w-28 h-28 sm:w-36 sm:h-36 lg:w-[292px] lg:h-[292px]">
+                <div className="portrait-inner-ring w-full h-full">
+                  <img
+                    src={profile512}
+                    srcSet={`${profile256} 256w, ${profile512} 512w`}
+                    sizes="(max-width: 639px) 112px, (max-width: 1023px) 144px, 292px"
+                    alt="Circular portrait of Krushil Modi"
+                    width="512"
+                    height="512"
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                    className="w-full h-full object-cover object-[52%_20%] select-none"
+                  />
+                  <div className="portrait-sheen" aria-hidden="true" />
+                </div>
               </div>
-              <figcaption className="pt-3 px-1 flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
-                <span className="font-semibold text-[var(--text-primary)]">{PROFILE.name}</span>
-                <span>Ahmedabad, Gujarat</span>
-              </figcaption>
-            </figure>
+
+              <p className="inline-flex items-center rounded-full px-3.5 py-1 text-[11px] font-medium glass-surface text-[var(--text-secondary)] tracking-wide">
+                {PROFILE.portraitTagline}
+              </p>
+            </div>
           </div>
         </div>
       </div>

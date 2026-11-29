@@ -11,7 +11,7 @@ const FALLBACK_REPOS = [
   },
   {
     name: "upi-fraud-detection",
-    desc: "XGBoost real-time UPI fraud risk classification pipeline (0.9591 AUC) & React scoring app.",
+    desc: "Machine learning fraud risk classification study (0.9591 XGBoost ROC-AUC) & React web interface.",
     lang: "Jupyter · JavaScript · Python",
     url: "https://github.com/Krushilmodi1/upi-fraud-detection",
   },

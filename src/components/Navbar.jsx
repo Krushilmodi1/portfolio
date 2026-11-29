@@ -1,20 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   FileText,
+  Home,
+  Layers,
   Menu,
   Monitor,
   Moon,
   Search,
   SlidersHorizontal,
-  Sparkles,
   Sun,
   X,
 } from "lucide-react";
 import { RESUME_VIEW_URL } from "../data/portfolioData";
+import MiloMascot from "./MiloMascot";
 
 const NAV_ITEMS = [
   { id: "home", label: "Home" },
-  { id: "pipeline", label: "Data Pipeline" },
   { id: "projects", label: "Projects" },
   { id: "research", label: "Research" },
   { id: "skills", label: "Skills" },
@@ -22,355 +23,409 @@ const NAV_ITEMS = [
   { id: "contact", label: "Contact" },
 ];
 
-const ACCENT_OPTIONS = [
-  { id: "glacier", label: "Glacier", dot: "#5b92b8" },
-  { id: "emerald", label: "Mint", dot: "#14b8a6" },
-  { id: "cobalt", label: "Cobalt", dot: "#376de8" },
+const ACCENT_PRESETS = [
+  { id: "glacier", label: "Alpine Blue", swatch: "#1d5d8c" },
+  { id: "alpine-teal", label: "Ocean Teal", swatch: "#0f766e" },
+  { id: "graphite-blue", label: "Deep Slate", swatch: "#274c77" },
 ];
 
 export default function Navbar({
-  activeSection,
   themePref,
   onSetThemePref,
   accent,
   onSetAccent,
   reducedFx,
   onToggleReducedFx,
-  onResetAppearance,
-  onNavigateSection,
+  isCaseStudy,
+  onGoHome,
   onOpenSearch,
-  onOpenAssistant,
+  onOpenMilo,
 }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [appearanceOpen, setAppearanceOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, opacity: 0 });
+  const [activeId, setActiveId] = useState("home");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [pillStyle, setPillStyle] = useState({ width: 0, left: 0, opacity: 0 });
+
+  const settingsRef = useRef(null);
   const navTrackRef = useRef(null);
-  const itemRefs = useRef({});
-  const popoverRef = useRef(null);
+  const navBtnRefs = useRef({});
 
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 28);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (isCaseStudy) {
+      setActiveId("projects");
+      return undefined;
+    }
+    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(Boolean);
+    if (!sections.length) return undefined;
 
-  // Close appearance popover on click-outside or Escape
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-20% 0px -55% 0px", threshold: [0.05, 0.25, 0.5] },
+    );
+
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, [isCaseStudy]);
+
+  const updateIndicator = () => {
+    const track = navTrackRef.current;
+    const btn = navBtnRefs.current[activeId];
+    if (!track || !btn) return;
+    setPillStyle({
+      width: btn.offsetWidth,
+      left: btn.offsetLeft,
+      opacity: 1,
+    });
+  };
+
+  useLayoutEffect(() => {
+    updateIndicator();
+    window.addEventListener("resize", updateIndicator);
+    return () => window.removeEventListener("resize", updateIndicator);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId, isCaseStudy]);
+
   useEffect(() => {
-    if (!appearanceOpen) return undefined;
+    if (!settingsOpen) return undefined;
     const onDown = (e) => {
-      if (popoverRef.current && !popoverRef.current.contains(e.target)) {
-        setAppearanceOpen(false);
+      if (settingsRef.current && !settingsRef.current.contains(e.target)) {
+        setSettingsOpen(false);
       }
     };
     const onKey = (e) => {
-      if (e.key === "Escape") setAppearanceOpen(false);
+      if (e.key === "Escape") setSettingsOpen(false);
     };
-    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("mousedown", onDown);
     window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("mousedown", onDown);
       window.removeEventListener("keydown", onKey);
     };
-  }, [appearanceOpen]);
+  }, [settingsOpen]);
 
-  // Sliding active pill indicator across desktop navigation links
-  useEffect(() => {
-    const updatePill = () => {
-      const container = navTrackRef.current;
-      const el = itemRefs.current[activeSection];
-      if (!container || !el) {
-        setPillStyle((p) => ({ ...p, opacity: 0 }));
-        return;
-      }
-      const cRect = container.getBoundingClientRect();
-      const eRect = el.getBoundingClientRect();
-      setPillStyle({
-        left: eRect.left - cRect.left,
-        width: eRect.width,
-        opacity: 1,
-      });
-    };
-    updatePill();
-    window.addEventListener("resize", updatePill);
-    return () => window.removeEventListener("resize", updatePill);
-  }, [activeSection]);
-
-  const handleNavClick = (id) => {
-    setMobileOpen(false);
-    setAppearanceOpen(false);
-    if (onNavigateSection) {
-      onNavigateSection(id);
-    } else {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const scrollToSection = (id) => {
+    setMenuOpen(false);
+    setActiveId(id);
+    if (isCaseStudy) {
+      onGoHome(id);
+      return;
+    }
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
-  const ThemeIcon = themePref === "dark" ? Moon : themePref === "light" ? Sun : Monitor;
-
   return (
     <>
-      <header
-        className={`fixed left-0 right-0 z-40 px-3 sm:px-6 pointer-events-none transition-all duration-200 ${
-          isScrolled ? "top-2" : "top-3.5"
-        }`}
-      >
-        <nav
-          aria-label="Primary navigation"
-          className={`glass-nav-capsule ${isScrolled ? "is-scrolled h-12" : "h-14"} pointer-events-auto max-w-6xl mx-auto rounded-full px-3 sm:px-4 flex items-center justify-between gap-2`}
-        >
-          <a
-            href="#home"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick("home");
-            }}
-            className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight text-[var(--text-primary)] whitespace-nowrap pl-1"
+      <header className="fixed top-2.5 sm:top-3 inset-x-0 z-40 px-3 sm:px-6 pointer-events-none">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2.5 pointer-events-auto glass-nav-capsule rounded-full px-3 sm:px-4 h-12 sm:h-14">
+          {/* Brand */}
+          <button
+            type="button"
+            onClick={() => scrollToSection("home")}
+            className="flex items-center gap-2 text-left rounded-full px-2 py-1 hover:bg-[var(--accent-soft)] transition shrink-0"
           >
-            <span
-              aria-hidden="true"
-              className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent-strong)]"
-            >
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[var(--accent-strong)] text-white dark:text-[#06101a] text-xs font-bold flex items-center justify-center shadow-sm">
               KM
             </span>
-            <span>Krushil Modi</span>
-          </a>
+            <span className="font-semibold text-xs sm:text-sm tracking-tight text-[var(--text-primary)] whitespace-nowrap">
+              Krushil Modi
+            </span>
+          </button>
 
-          {/* Desktop sliding-capsule navigation */}
-          <div
+          {/* Desktop Navigation — Fluid Sliding Capsule Indicator */}
+          <nav
             ref={navTrackRef}
-            className="hidden lg:flex relative items-center gap-0.5 p-1 rounded-full"
+            aria-label="Primary navigation"
+            className="hidden lg:flex relative items-center gap-0.5 px-1 py-1 rounded-full bg-[var(--bg-glass-subtle)] border border-[var(--border-subtle)]"
           >
             <span
               aria-hidden="true"
-              className="absolute top-1 bottom-1 rounded-full bg-[var(--accent-soft)] border border-[var(--border-subtle)] transition-all duration-300 ease-out pointer-events-none"
+              className="absolute top-1 bottom-1 rounded-full border pointer-events-none transition-[transform,width,opacity] duration-300"
               style={{
-                left: `${pillStyle.left}px`,
                 width: `${pillStyle.width}px`,
+                transform: `translate3d(${pillStyle.left}px, 0, 0)`,
                 opacity: pillStyle.opacity,
+                backgroundColor: "var(--nav-pill)",
+                borderColor: "var(--nav-pill-border)",
+                transitionTimingFunction: "cubic-bezier(0.22, 1.15, 0.36, 1)",
               }}
             />
+
             {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.id;
+              const active = activeId === item.id;
               return (
-                <a
+                <button
                   key={item.id}
-                  ref={(node) => {
-                    if (node) itemRefs.current[item.id] = node;
+                  ref={(el) => {
+                    navBtnRefs.current[item.id] = el;
                   }}
-                  href={`#${item.id}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavClick(item.id);
-                  }}
-                  className={`relative z-10 px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
-                    isActive
-                      ? "text-[var(--accent-strong)] font-semibold"
+                  type="button"
+                  onClick={() => scrollToSection(item.id)}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative z-10 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
+                    active
+                      ? "text-[var(--accent-strong)]"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
-                  aria-current={isActive ? "page" : undefined}
                 >
                   {item.label}
-                </a>
+                </button>
               );
             })}
-          </div>
+          </nav>
 
-          <div className="flex items-center gap-1.5 relative" ref={popoverRef}>
+          {/* Right Controls (no duplicate desktop hamburger) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0" ref={settingsRef}>
             <button
               type="button"
               onClick={onOpenSearch}
-              aria-label="Open portfolio search (Ctrl+K)"
-              title="Search portfolio (Ctrl+K)"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--accent)] transition"
+              aria-label="Search portfolio (Ctrl+K)"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bubble-btn whitespace-nowrap"
             >
-              <Search className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden xl:inline text-[11px] opacity-75">Ctrl K</span>
+              <Search className="w-3.5 h-3.5 text-[var(--accent-strong)]" aria-hidden="true" />
+              <span className="text-[var(--text-secondary)]">Search</span>
+              <kbd className="hidden xl:inline text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-strong)]">
+                Ctrl K
+              </kbd>
             </button>
 
             <a
               href={RESUME_VIEW_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[var(--accent-strong)] bg-[var(--accent-soft)] border border-[var(--border-subtle)] hover:border-[var(--accent)] transition"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bubble-btn whitespace-nowrap text-[var(--text-primary)]"
             >
-              <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+              <FileText className="w-3.5 h-3.5 text-[var(--accent-strong)]" aria-hidden="true" />
               <span>Resume</span>
             </a>
 
-            <button
-              type="button"
-              onClick={() => setAppearanceOpen((prev) => !prev)}
-              aria-expanded={appearanceOpen}
-              aria-label="Appearance personalization settings"
-              className="bubble-btn h-8 px-2.5 gap-1.5 text-xs font-medium"
-            >
-              <ThemeIcon className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
-              <SlidersHorizontal className="w-3 h-3 opacity-70" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-nav-drawer"
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              className="lg:hidden bubble-btn w-8 h-8"
-            >
-              {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
-
-            {/* Compact Appearance Popover */}
-            {appearanceOpen && (
-              <div
-                role="dialog"
-                aria-label="Appearance customization"
-                className="glass-popover absolute right-0 top-11 w-64 rounded-2xl p-4 space-y-3.5 text-xs z-50"
+            {/* Appearance Popover */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setSettingsOpen((prev) => !prev)}
+                aria-label="Appearance settings"
+                aria-expanded={settingsOpen}
+                className="bubble-btn w-8 h-8 sm:w-9 sm:h-9"
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[var(--text-primary)]">Appearance</span>
-                  <button
-                    type="button"
-                    onClick={onResetAppearance}
-                    className="text-[11px] font-semibold text-[var(--accent-strong)] hover:underline"
-                  >
-                    Reset
-                  </button>
-                </div>
+                <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+              </button>
 
-                <div className="grid grid-cols-3 gap-1.5">
-                  {[
-                    { id: "system", label: "System", icon: <Monitor className="w-3.5 h-3.5" aria-hidden="true" /> },
-                    { id: "light", label: "Light", icon: <Sun className="w-3.5 h-3.5" aria-hidden="true" /> },
-                    { id: "dark", label: "Dark", icon: <Moon className="w-3.5 h-3.5" aria-hidden="true" /> },
-                  ].map((item) => (
+              {settingsOpen && (
+                <div
+                  role="dialog"
+                  aria-label="Theme and display preferences"
+                  className="glass-popover absolute right-0 mt-3 w-72 rounded-3xl p-4 shadow-2xl space-y-4 z-50"
+                >
+                  <div>
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+                      Appearance
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)]">
+                      {[
+                        { id: "system", label: "System", Icon: Monitor },
+                        { id: "light", label: "Light", Icon: Sun },
+                        { id: "dark", label: "Dark", Icon: Moon },
+                      ].map((mode) => {
+                        const selected = themePref === mode.id;
+                        const Icon = mode.Icon;
+                        return (
+                          <button
+                            key={mode.id}
+                            type="button"
+                            onClick={() => onSetThemePref(mode.id)}
+                            className={`flex items-center justify-center gap-1 py-1.5 rounded-xl text-xs font-semibold transition ${
+                              selected
+                                ? "bg-[var(--bg-elevated)] text-[var(--accent-strong)] shadow-sm"
+                                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                            }`}
+                          >
+                            <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{mode.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+                      Accent Tint
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {ACCENT_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => onSetAccent(preset.id)}
+                          aria-label={preset.label}
+                          className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-medium border transition ${
+                            accent === preset.id
+                              ? "border-[var(--accent-strong)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
+                              : "border-[var(--border-subtle)] text-[var(--text-secondary)]"
+                          }`}
+                        >
+                          <span
+                            className="w-2.5 h-2.5 rounded-full"
+                            style={{ backgroundColor: preset.swatch }}
+                          />
+                          <span>{preset.label.split(" ")[1]}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)]">
+                    <div>
+                      <div className="text-xs font-semibold text-[var(--text-primary)]">
+                        Reduced Transparency
+                      </div>
+                      <div className="text-[11px] text-[var(--text-muted)]">
+                        Solid surface contrast
+                      </div>
+                    </div>
                     <button
-                      key={item.id}
                       type="button"
-                      onClick={() => onSetThemePref(item.id)}
-                      className={`flex flex-col items-center gap-1 py-2 rounded-xl border text-[11px] font-semibold transition ${
-                        themePref === item.id
-                          ? "bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent-strong)]"
-                          : "border-[var(--border-subtle)] text-[var(--text-secondary)]"
+                      role="switch"
+                      aria-checked={reducedFx}
+                      onClick={onToggleReducedFx}
+                      className={`w-10 h-6 rounded-full p-0.5 transition-colors ${
+                        reducedFx ? "bg-[var(--accent-strong)]" : "bg-[var(--border-strong)]"
                       }`}
                     >
-                      {item.icon}
-                      <span>{item.label}</span>
-                    </button>
-                  ))}
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="text-[11px] font-medium text-[var(--text-muted)]">Accent Tint</div>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {ACCENT_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => onSetAccent(opt.id)}
-                        className={`flex items-center justify-center gap-1.5 py-1.5 rounded-xl border text-[11px] font-semibold transition ${
-                          accent === opt.id
-                            ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
-                            : "border-[var(--border-subtle)] text-[var(--text-secondary)]"
+                      <span
+                        className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                          reducedFx ? "translate-x-4" : "translate-x-0"
                         }`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="w-2.5 h-2.5 rounded-full"
-                          style={{ background: opt.dot }}
-                        />
-                        <span>{opt.label}</span>
-                      </button>
-                    ))}
+                      />
+                    </button>
                   </div>
                 </div>
+              )}
+            </div>
 
-                <label className="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)] cursor-pointer">
-                  <span className="text-[var(--text-secondary)]">Reduced blur effects</span>
-                  <input
-                    type="checkbox"
-                    checked={reducedFx}
-                    onChange={(e) => onToggleReducedFx(e.target.checked)}
-                    className="accent-[var(--accent-strong)]"
-                  />
-                </label>
-              </div>
-            )}
+            {/* Mobile/Tablet Menu Button ONLY (< lg) */}
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={menuOpen}
+              className="lg:hidden bubble-btn w-8 h-8 sm:w-9 sm:h-9"
+            >
+              {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
           </div>
-        </nav>
+        </div>
 
-        {/* Compact Mobile Expandable Nav Popover (never covers entire screen) */}
-        {mobileOpen && (
-          <div
-            id="mobile-nav-drawer"
-            className="glass-popover pointer-events-auto lg:hidden max-w-md ml-auto mt-2 rounded-2xl p-3 grid grid-cols-2 gap-1.5"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <a
+        {/* Mobile Drawer */}
+        {menuOpen && (
+          <div className="lg:hidden mt-2.5 max-w-md ml-auto glass-popover rounded-3xl p-3 space-y-1 pointer-events-auto shadow-2xl">
+            <div className="grid grid-cols-2 gap-1.5">
+              {NAV_ITEMS.map((item) => (
+                <button
                   key={item.id}
-                  href={`#${item.id}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavClick(item.id);
-                  }}
-                  className={`px-3 py-2 rounded-xl text-xs font-medium transition ${
-                    isActive
-                      ? "bg-[var(--accent-soft)] text-[var(--accent-strong)] font-semibold"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  type="button"
+                  onClick={() => scrollToSection(item.id)}
+                  className={`text-left px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition ${
+                    activeId === item.id
+                      ? "bg-[var(--nav-pill)] text-[var(--accent-strong)]"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {item.label}
-                </a>
-              );
-            })}
-            <a
-              href={RESUME_VIEW_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="col-span-2 mt-1 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2 text-[var(--accent-strong)] bg-[var(--accent-soft)] border border-[var(--border-subtle)]"
-            >
-              <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>View Resume PDF ↗</span>
-            </a>
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-[var(--border-subtle)]">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenSearch();
+                }}
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-semibold bg-[var(--bg-secondary)] text-[var(--text-primary)]"
+              >
+                <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Search</span>
+              </button>
+
+              <a
+                href={RESUME_VIEW_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-semibold bg-[var(--accent-strong)] text-white dark:text-[#06101a]"
+              >
+                <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Resume</span>
+              </a>
+            </div>
           </div>
         )}
       </header>
 
-      {/* One-handed Mobile Bottom Floating Capsule Dock */}
-      <div
-        className="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 px-2 pb-[env(safe-area-inset-bottom)] pointer-events-none"
-        aria-label="Mobile quick dock"
+      {/* One-Handed Mobile Floating Bottom Dock */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="lg:hidden fixed bottom-3 inset-x-0 z-30 flex justify-center px-4 pointer-events-none"
       >
-        <div className="glass-nav-capsule pointer-events-auto flex items-center gap-1 rounded-full p-1.5">
+        <div className="pointer-events-auto glass-nav-capsule rounded-full px-2 py-1.5 flex items-center gap-1 shadow-xl">
           <button
             type="button"
-            onClick={() => handleNavClick("projects")}
-            className="px-3 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft)]"
+            onClick={() => scrollToSection("home")}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+              activeId === "home"
+                ? "bg-[var(--nav-pill)] text-[var(--accent-strong)]"
+                : "text-[var(--text-secondary)]"
+            }`}
           >
-            Work
+            <Home className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Home</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => scrollToSection("projects")}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+              activeId === "projects"
+                ? "bg-[var(--nav-pill)] text-[var(--accent-strong)]"
+                : "text-[var(--text-secondary)]"
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Projects</span>
+          </button>
+
           <button
             type="button"
             onClick={onOpenSearch}
-            aria-label="Search portfolio"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[var(--text-secondary)] whitespace-nowrap"
           >
             <Search className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Search</span>
           </button>
+
           <button
             type="button"
-            onClick={onOpenAssistant}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent-strong)]"
+            onClick={onOpenMilo}
+            aria-label="Ask Milo companion"
+            className="inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent-strong)] text-white dark:text-[#06101a] whitespace-nowrap shadow-sm"
           >
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Ask AI</span>
+            <MiloMascot mood="happy" size={22} />
+            <span>Milo</span>
           </button>
         </div>
-      </div>
+      </nav>
     </>
   );
 }

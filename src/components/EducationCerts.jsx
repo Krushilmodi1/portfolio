@@ -15,9 +15,9 @@ export default function EducationCerts() {
   }, [activeCertPreview]);
 
   const categories = [
+    "Data Analytics, Science & Engineering",
     "Machine Learning & AI",
-    "Data Analytics & Engineering",
-    "Software Architecture & Systems",
+    "Business, Modeling & Systems",
     "Additional Coursework (Listed on Resume)",
   ];
 
@@ -26,13 +26,13 @@ export default function EducationCerts() {
       id="education"
       className="reveal max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20 space-y-14"
     >
-      {/* Compact Academic Journey */}
+      {/* Academic Background */}
       <div>
-        <div className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-strong)] mb-2">
+        <div className="mb-8 space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-strong)]">
             Academic Background
           </p>
-          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
             Education
           </h2>
         </div>
@@ -41,7 +41,7 @@ export default function EducationCerts() {
           {EDUCATION.map((edu) => (
             <article
               key={edu.degree}
-              className="editorial-panel rounded-2xl p-6 flex flex-col justify-between gap-4"
+              className="editorial-panel rounded-3xl p-6 flex flex-col justify-between gap-4"
             >
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -49,7 +49,7 @@ export default function EducationCerts() {
                     <GraduationCap className="w-4 h-4" aria-hidden="true" />
                     <span>{edu.period}</span>
                   </span>
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-strong)]">
+                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)]">
                     {edu.status}
                   </span>
                 </div>
@@ -63,7 +63,7 @@ export default function EducationCerts() {
               </div>
 
               <p className="text-xs leading-relaxed text-[var(--text-muted)] pt-3 border-t border-[var(--border-subtle)]">
-                <strong className="text-[var(--text-secondary)]">Relevant Coursework: </strong>
+                <strong className="text-[var(--text-secondary)]">Core Coursework: </strong>
                 {edu.coursework}
               </p>
             </article>
@@ -71,19 +71,19 @@ export default function EducationCerts() {
         </div>
       </div>
 
-      {/* Verified Credentials Grouped by Domain */}
+      {/* Verified Certificates */}
       <div id="certifications" className="space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-strong)] mb-2">
-              Credentials &amp; Coursework
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-strong)]">
+              Certificates &amp; Learning
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-              Verified Certificates &amp; Training
+              Verified Certificates
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-md">
-            Course-completion certificates with verified issuer links or scanned certificate images are distinguished cleanly from additional resume coursework.
+            Inspect certificate previews directly or open verified issuer links in a new tab.
           </p>
         </div>
 
@@ -115,7 +115,9 @@ export default function EducationCerts() {
                         <h4 className="text-sm font-semibold text-[var(--text-primary)] leading-snug">
                           {cert.title}
                         </h4>
-                        <p className="text-xs text-[var(--text-muted)]">{cert.detail}</p>
+                        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                          {cert.detail}
+                        </p>
                       </div>
 
                       {(cert.previewImage || cert.verifyUrl) && (
@@ -124,7 +126,7 @@ export default function EducationCerts() {
                             <button
                               type="button"
                               onClick={() => setActiveCertPreview(cert)}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-strong)] hover:opacity-90 transition"
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)] hover:opacity-90 transition"
                             >
                               <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>View Certificate</span>
@@ -135,9 +137,9 @@ export default function EducationCerts() {
                               href={cert.verifyUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--accent)] transition"
+                              className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--accent)] transition"
                             >
-                              <span>Verify Credential</span>
+                              <span>Verify Link</span>
                               <ExternalLink className="w-3 h-3" aria-hidden="true" />
                             </a>
                           )}
@@ -163,7 +165,7 @@ export default function EducationCerts() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-w-3xl w-full rounded-2xl overflow-hidden bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-2xl"
+            className="glass-popover max-w-3xl w-full rounded-3xl overflow-hidden shadow-2xl"
           >
             <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-[var(--border-subtle)]">
               <div className="min-w-0">
@@ -178,7 +180,7 @@ export default function EducationCerts() {
                 type="button"
                 onClick={() => setActiveCertPreview(null)}
                 aria-label="Close certificate preview"
-                className="p-2 rounded-lg border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--accent)]"
+                className="bubble-btn w-8 h-8"
               >
                 <X className="w-4 h-4" />
               </button>

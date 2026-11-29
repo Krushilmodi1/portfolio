@@ -9,7 +9,11 @@ import {
   RESUME_VIEW_URL,
 } from "../data/portfolioData";
 
-export default function GlobalSearchModal({ onClose, onNavigateSection, onOpenCaseStudy }) {
+export default function GlobalSearchModal({
+  onClose,
+  onNavigateSection,
+  onOpenCaseStudy,
+}) {
   const [query, setQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef(null);
@@ -19,18 +23,17 @@ export default function GlobalSearchModal({ onClose, onNavigateSection, onOpenCa
   }, []);
 
   const searchIndex = useMemo(() => {
-    const items = [
+    return [
       {
         title: "Approved Resume (Krushil_Modi_Resume.pdf)",
         type: "Resume",
-        detail: "1-page clickable PDF resume — opens in new tab",
+        detail: "1-page verified PDF resume — opens in new tab",
         action: () => window.open(RESUME_VIEW_URL, "_blank", "noopener,noreferrer"),
-        external: true,
       },
       {
-        title: "Interactive Spatial ETL & SQLite Quality Warehouse",
-        type: "Data Engineering",
-        detail: "Python + SQLite3 + unittest pipeline processing 1,661 cells",
+        title: "Data Processing & Analysis Pipeline",
+        type: "Workflow",
+        detail: "6-stage interactive data cleaning, checking, storage & insights flow",
         action: () => onNavigateSection("pipeline"),
       },
       ...PROJECTS.map((p) => ({
@@ -44,24 +47,13 @@ export default function GlobalSearchModal({ onClose, onNavigateSection, onOpenCa
             onOpenCaseStudy(p);
           }
         },
-        external: p.id === "data-pipeline",
       })),
       ...EVIDENCE_SKILLS.flatMap((g) =>
         g.items.map((sk) => ({
           title: sk.name,
-          type: "Skill Evidence",
+          type: "Skill",
           detail: `${g.domain} — ${sk.proof}`,
-          action: () => {
-            if (sk.external) {
-              window.open(sk.link, "_blank", "noopener,noreferrer");
-            } else if (sk.link.startsWith("#")) {
-              onNavigateSection(sk.link.slice(1));
-            } else {
-              const target = PROJECTS.find((p) => p.slug === sk.link);
-              if (target) onOpenCaseStudy(target);
-            }
-          },
-          external: sk.external,
+          action: () => onNavigateSection("skills"),
         })),
       ),
       ...EDUCATION.map((e) => ({
@@ -81,7 +73,6 @@ export default function GlobalSearchModal({ onClose, onNavigateSection, onOpenCa
             onNavigateSection("certifications");
           }
         },
-        external: Boolean(c.verifyUrl),
       })),
       {
         title: `Contact Krushil Modi (${PROFILE.email})`,
@@ -90,7 +81,6 @@ export default function GlobalSearchModal({ onClose, onNavigateSection, onOpenCa
         action: () => onNavigateSection("contact"),
       },
     ];
-    return items;
   }, [onNavigateSection, onOpenCaseStudy]);
 
   const results = useMemo(() => {
@@ -129,7 +119,7 @@ export default function GlobalSearchModal({ onClose, onNavigateSection, onOpenCa
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Global portfolio search"
+      aria-label="Portfolio search"
       onClick={onClose}
       className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm p-4 sm:pt-20 flex items-start justify-center"
     >
@@ -144,7 +134,7 @@ export default function GlobalSearchModal({ onClose, onNavigateSection, onOpenCa
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search projects, Python, SQL, Urban Heat, Resume, Certificates..."
+            placeholder="Search projects, research, skills, certificates, resume..."
             aria-label="Search portfolio content"
             className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
@@ -161,7 +151,7 @@ export default function GlobalSearchModal({ onClose, onNavigateSection, onOpenCa
         <div className="max-h-[60vh] overflow-y-auto p-2 space-y-1">
           {results.length === 0 ? (
             <div className="p-6 text-center text-xs text-[var(--text-muted)]">
-              No matching public portfolio entries for &ldquo;{query}&rdquo;.
+              No matching portfolio entries for &ldquo;{query}&rdquo;.
             </div>
           ) : (
             results.map((item, idx) => (
@@ -180,7 +170,7 @@ export default function GlobalSearchModal({ onClose, onNavigateSection, onOpenCa
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] text-[var(--accent-strong)]">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--bg-elevated)] text-[var(--accent-strong)]">
                       {item.type}
                     </span>
                     <span className="text-sm font-semibold text-[var(--text-primary)] truncate">

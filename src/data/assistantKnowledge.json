@@ -1,87 +1,106 @@
 {
-  "identity": {
-    "name": "Krushil Modi",
-    "roleHeadline": "Aspiring Data Engineer | M.Sc. Student",
-    "careerDirection": "Data Engineering, supported by Data Analytics, AI/ML, Business Intelligence, Database Systems, and Full-Stack Software Engineering.",
-    "currentEducation": "MSc in Big Data Analytics & AI at St. Xavier's College (Autonomous), Ahmedabad (2025–2027, pursuing).",
-    "previousEducation": "Bachelor of Computer Applications (BCA) from Indus University, Ahmedabad (2022–2025, CGPA: 8.86 / 10).",
-    "location": "Ahmedabad, Gujarat, India",
-    "availability": "Open to Data Engineering, AI/ML, Data Analytics, and Software Development roles.",
-    "portfolioUrl": "https://krushilmodi.netlify.app/",
-    "resumeUrl": "https://krushilmodi.netlify.app/resume/Krushil_Modi_Resume.pdf",
-    "githubUrl": "https://github.com/Krushilmodi1",
-    "linkedinUrl": "https://www.linkedin.com/in/krushil-modi-803037268",
-    "leetcodeUrl": "https://leetcode.com/u/krushilModi/",
-    "email": "krushilmodi1234@gmail.com"
+  "companion": {
+    "name": "Milo",
+    "displayIdentity": "Milo — Your Portfolio Companion",
+    "role": "A playful, helpful puppy-inspired AI guide helping visitors explore Krushil Modi's work, ask Data/AI questions, or check live city weather and time."
   },
-  "projects": [
+  "owner": {
+    "name": "Krushil Modi",
+    "headline": "Data Analytics · Data Science · AI & Machine Learning",
+    "personalStatement": "Turning curiosity into knowledge, and knowledge into meaningful solutions.",
+    "availability": "Open to opportunities in Data, Analytics & Artificial Intelligence — including Data Analyst, Data Scientist, AI Analyst, AI Engineer, Machine Learning Engineer, Data Engineer, BI Analyst, Analytics Engineer, Business Analyst (Data & Analytics), Research Analyst, and Junior AI/ML Specialist roles (with software development as a supporting technical ability).",
+    "location": "Ahmedabad, Gujarat, India",
+    "email": "krushilmodi1234@gmail.com",
+    "github": "https://github.com/Krushilmodi1",
+    "linkedin": "https://www.linkedin.com/in/krushil-modi-803037268",
+    "leetcode": "https://leetcode.com/u/krushilModi/",
+    "resumeUrl": "/resume/Krushil_Modi_Resume.pdf",
+    "portfolioUrl": "https://krushilmodi.netlify.app/"
+  },
+  "education": [
     {
-      "id": "data-pipeline",
-      "title": "Urban Spatial Grid ETL & SQLite Quality Warehouse",
-      "categories": ["Data Engineering", "Data Analytics"],
-      "simpleSummary": "A reproducible Python and SQLite pipeline that ingests 1,661 spatial urban grid records, enforces schema and range contracts, normalizes data across 3 foreign-key SQL tables, runs automated unittest verification (5/5 quality checks pass), and exports aggregated SQL views to an interactive dashboard.",
-      "technicalSummary": "Uses Python pathlib, json, sqlite3 (PRAGMA foreign_keys = ON), and unittest. Builds dim_grid_cells, fact_thermal_observations, and fact_cooling_scenarios tables with CHECK constraints, spatial indexes, and analytical SQL views (vw_priority_tier_summary, vw_city_vs_buffer).",
-      "skills": ["Python", "SQL", "SQLite3", "ETL", "Data Quality", "Schema Validation", "unittest"],
-      "liveUrl": "https://krushilmodi.netlify.app/demos/data-pipeline/",
-      "caseStudyPath": "/projects/urban-heat"
+      "degree": "M.Sc. in Big Data Analytics",
+      "institution": "St. Xavier's College (Autonomous), Ahmedabad",
+      "period": "2025–2027",
+      "status": "Currently pursuing",
+      "note": "Official syllabus title verified as M.Sc. Big Data Analytics (Department of Data Science)."
     },
+    {
+      "degree": "Bachelor of Computer Applications (BCA)",
+      "institution": "Indus University, Ahmedabad",
+      "period": "2022–2025",
+      "status": "Graduated with 8.86 / 10 CGPA"
+    }
+  ],
+  "projects": [
     {
       "id": "urban-heat",
       "title": "Mitigating Urban Heat & Enhancing Cooling Strategies through Deep Learning",
-      "categories": ["AI & ML", "Data Engineering", "Data Analytics", "Research"],
-      "simpleSummary": "Evaluates urban heat patterns across 1,661 Ahmedabad 1 km grid cells using a Physics-Informed Neural Network (PINN) and statistical baselines, tested across 8 km spatial blocks so nearby areas don't leak into test results, paired with an interactive cooling scenario explorer.",
-      "technicalSummary": "Benchmarks Ridge Regression (0.396°C RMSE, R² = 0.056), Deep MLP (0.399°C), Random Forest (0.401°C), and PyTorch PINN (λ_pde = 0.1, 0.405°C RMSE, R² = 0.014). While PINN cut the 2D thermal PDE residual MSE by 22.2% (0.962 to 0.748), simpler Ridge Regression achieved slightly better temperature prediction accuracy under prototype data conditions. Uses calibrated prototype environmental measurements rather than in-situ telemetry.",
-      "skills": ["Python", "PyTorch", "PINNs", "GeoPandas", "Scikit-Learn", "Leaflet", "Chart.js"],
+      "focus": "Spatial Analytics, PyTorch PINNs, Machine Learning & Interactive GIS Map",
+      "summary": "Analyzes 1,661 250 m locations in Ahmedabad using satellite surface temperature, vegetation, and building density to map urban heat vulnerability and test cool/green roof + urban tree scenarios.",
+      "findings": "Modeled combined interventions achieve up to -0.74 °C surface cooling; on 8 km spatial holdouts Ridge Regression (0.396 °C RMSE) slightly outperformed PINN (0.405 °C) and Random Forest (0.401 °C), while PINN physics regularization reduced PDE residual (0.748 vs. 0.962 MLP) and Moran's I stayed near zero (-0.006).",
+      "limitations": "Research prototype using modeled environmental data rather than live weather sensors.",
       "liveUrl": "https://krushilmodi.netlify.app/demos/urban-heat/",
-      "repoUrl": "https://github.com/Krushilmodi1/urban_heat_mitigation",
-      "caseStudyPath": "/projects/urban-heat"
+      "caseStudyUrl": "/projects/urban-heat",
+      "repoUrl": "https://github.com/Krushilmodi1/urban_heat_mitigation"
     },
     {
       "id": "shortform-video",
       "title": "Impact of Short-Form Video Usage on Academic Performance",
-      "categories": ["Data Analytics", "AI & ML", "Research"],
-      "simpleSummary": "Analyzes survey habits of 207 university students across 5 behavioral dimensions, showing strong negative correlations between heavy distraction/academic disruption and GPA, segmenting 3 student cohorts with K-Means, and providing a 7-section interactive Research Explorer.",
-      "technicalSummary": "Drops PII columns (Timestamp, Name), reverse-codes 3 items, validates subscales with Cronbach alpha (0.734–0.902 for core dimensions; Sleep/Reg. = -0.003), runs Levene + One-Way ANOVA (F = 500.23 across clusters; F = 11.75 across daily viewing durations), K-Means (k=3: Low 41, Moderate 102, High 64) + LDA projection, and audits target leakage (Random Forest holdout R² = 0.7942 with cluster label vs. 0.7192 leakage-free; Classification Random Forest accuracy 69.05%). Observational cross-sectional design cannot prove causation.",
-      "skills": ["Python", "Pandas", "SciPy", "Scikit-Learn", "K-Means", "LDA", "ANOVA", "Random Forest", "Chart.js"],
+      "focus": "Statistical Research, Behavioral Analytics & Leakage-Audited Machine Learning",
+      "summary": "Studies 207 college survey responses across 5 behavioral dimensions using correlations, One-Way ANOVA, K-Means clustering, LDA, and holdout regression.",
+      "findings": "Academic disruption (r = -0.72), cognitive fatigue (-0.68), and attention fragmentation (-0.67) link inversely with GPA. ANOVA confirms F = 11.75 (p < 0.001) across viewing durations. Auditing cluster leakage shifts Random Forest R² from 0.7942 down to a clean leakage-free 0.7192 on 42 holdout students.",
+      "limitations": "Cross-sectional survey data shows correlation, not direct causation. Individual student records remain private.",
       "liveUrl": "https://krushilmodi.netlify.app/demos/shortform-video/",
-      "repoUrl": "https://github.com/Krushilmodi1/Impact-of-shortform_video",
-      "caseStudyPath": "/projects/shortform-video"
+      "caseStudyUrl": "/projects/shortform-video",
+      "repoUrl": "https://github.com/Krushilmodi1/Impact-of-shortform_video"
     },
     {
       "id": "upi-fraudguard",
       "title": "UPI FraudGuard — AI-Powered Fraud Detection Platform",
-      "categories": ["AI & ML", "Software Development", "Data Engineering"],
-      "simpleSummary": "An educational full-stack ML risk platform benchmarked on 26,393 synthetic UPI transactions (XGBoost 97.04% accuracy, 0.9591 ROC-AUC, 91.02% F1), with a live Netlify frontend (login-gated for full-stack inference due to sleeping Render API) plus a public unauthenticated Synthetic Risk Explorer.",
-      "technicalSummary": "Engineers 18 transaction behavioral signals led by amount_zscore (44.75% importance) and authentication_attempt_count (18.90%), paired with unsupervised Isolation Forest anomaly overlap (0.8173 AUC), FastAPI inference service, Node/Express JWT backend, MongoDB Atlas storage, and React/Tailwind frontend. Educational demonstration only — not a banking security service.",
-      "skills": ["XGBoost", "Random Forest", "Isolation Forest", "FastAPI", "React", "Node.js", "Express", "MongoDB Atlas"],
+      "focus": "Classification ML, Anomaly Detection & Feature Engineering",
+      "summary": "Evaluates 26,393 synthetic payment records (21,114 train / 5,279 test; 17.22% fraud ratio) with 18 engineered features comparing Random Forest, XGBoost, and Isolation Forest.",
+      "findings": "Random Forest achieved 97.12% accuracy (F1 91.29%, ROC-AUC 0.9570); XGBoost achieved 97.04% accuracy (ROC-AUC 0.9591, F1 91.02%); Isolation Forest reached ROC-AUC 0.8173 (590 TP, 63 FP), led by spend z-score (44.75%).",
+      "limitations": "Student project for fraud detection research. Not a banking service. Hosted Render inference API is currently offline (502/timeout), so the public Risk Explorer displays verified benchmarks + educational synthetic testing without credentials.",
       "liveUrl": "https://upi-frauddetection.netlify.app/",
-      "companionUrl": "https://krushilmodi.netlify.app/demos/upi-fraudguard/",
-      "repoUrl": "https://github.com/Krushilmodi1/upi-fraud-detection",
-      "caseStudyPath": "/projects/upi-fraudguard"
+      "explorerUrl": "https://krushilmodi.netlify.app/demos/upi-fraudguard/",
+      "caseStudyUrl": "/projects/upi-fraudguard",
+      "repoUrl": "https://github.com/Krushilmodi1/upi-fraud-detection"
+    },
+    {
+      "id": "data-pipeline",
+      "title": "Data Processing & Analysis Pipeline",
+      "focus": "Data Engineering, ETL Validation & Relational SQLite Warehouse",
+      "summary": "Reproducible Python + SQLite ETL pipeline validating 1,661 spatial records, loading 3 normalized foreign-key tables and 2 SQL summary views, verified by 5 automated unittest checks.",
+      "findings": "Zero duplicate keys, zero null IDs, strict latitude/longitude/NDVI bounds checks, and clean SQL priority tier aggregations (167 Critical cells averaging 32.192 °C vs. 830 Monitoring cells at 32.025 °C).",
+      "limitations": "Offline batch ETL script creating verified static summaries rather than live database querying in the browser.",
+      "liveUrl": "https://krushilmodi.netlify.app/demos/data-pipeline/",
+      "repoUrl": "https://github.com/Krushilmodi1/portfolio/tree/main/pipelines"
     },
     {
       "id": "real-estate-marketplace",
       "title": "Nestory — Real Estate Marketplace",
-      "categories": ["Software Development", "Data Engineering"],
-      "simpleSummary": "A typed React 18 and TypeScript property discovery frontend integrating Radix/shadcn UI primitives, Supabase data services with mock fallback, Google Maps browsing, and Recharts visualizations.",
-      "technicalSummary": "Supersedes the empty mern-estate repository. Uses React Router, TanStack Query, shadcn/ui, Supabase client integration, and Recharts. Presented as a source repository & case study because external Supabase and Google Maps runtime keys are required.",
-      "skills": ["TypeScript", "React", "Tailwind CSS", "Supabase", "Google Maps", "Recharts"],
-      "repoUrl": "https://github.com/Krushilmodi1/real-estate-marketplace",
-      "caseStudyPath": "/projects/real-estate-marketplace"
+      "focus": "Supporting Web Development Build",
+      "summary": "Personal TypeScript + React web project demonstrating supporting application engineering alongside core Data and AI work.",
+      "repoUrl": "https://github.com/Krushilmodi1/real-estate-marketplace"
     }
   ],
-  "certificates": [
-    "Microsoft & LinkedIn: Career Essentials in Data Analysis (Sep 16, 2025 — verified LinkedIn Learning certificate)",
-    "Kaggle: Intro to Machine Learning (Feb 10, 2026 — verified public certificate)",
-    "Kaggle: Data Cleaning (Feb 9, 2026 — verified public certificate)",
-    "Kaggle: Feature Engineering (Feb 9, 2026 — verified public certificate)",
-    "Credly: Data Fundamentals Digital Badge (Jun 30, 2026 — verified public badge)",
-    "Udemy: UML – Complete Guide with Real-Life Examples (Dec 2, 2024 — verified certificate UC-31321bd5-c7ba-4e8b-9ac7-d94a4c3d2401)",
-    "Udemy: Executive Certificate in Business Management (Dec 2, 2024 — verified certificate UC-f787606c-c5aa-4cb3-8b82-b598557c5fc6)",
-    "Resume-listed coursework (public links pending): Coursera Python for Everybody, Udemy C and C++ Programming, Skill Nation AI Tools & Applications, 2-Day Power BI Course"
+  "skills": [
+    "Data Analytics & BI (EDA, Data Cleaning, Power BI, Tableau, Chart.js, Leaflet)",
+    "AI & Machine Learning (Scikit-learn, XGBoost, PyTorch, Physics-Informed Neural Networks, K-Means, Random Forest)",
+    "Data Science & Statistics (Hypothesis Testing, ANOVA, Correlation Analysis, Feature Engineering, Leakage Auditing)",
+    "Data Engineering & Databases (Python ETL, SQL, SQLite, PostgreSQL/Supabase, MongoDB, GeoPandas, Google Earth Engine)",
+    "Programming & Dev Tools (Python, Pandas, NumPy, Git/GitHub, unittest, supporting React/TypeScript)"
   ],
-  "boundaries": [
-    "Finance Hub (expense-management) belongs to Krushil's friend and is NOT his personal project.",
-    "Never invent years of employment, client testimonials, or undisclosed personal information."
-  ]
+  "certificates": [
+    "Intro to Machine Learning — Kaggle (Feb 10, 2026)",
+    "Data Cleaning — Kaggle (Feb 9, 2026)",
+    "Feature Engineering — Kaggle (Feb 9, 2026)",
+    "Career Essentials in Data Analysis — Microsoft & LinkedIn Learning (Sep 16, 2025)",
+    "Data Fundamentals — IBM SkillsBuild via Credly (Jun 30, 2026)",
+    "UML Complete Guide — Udemy (Dec 2, 2024)",
+    "Executive Certificate in Business Management — Udemy (Dec 2, 2024)",
+    "Additional coursework on resume: Python for Everybody (Coursera), C/C++ (Udemy), AI Tools & Power BI Workshop"
+  ],
+  "ownershipBoundary": "Finance Hub (expense-management / Krushilmodi1/Finance-hub) belongs to a friend and must never be claimed as Krushil Modi's work."
 }

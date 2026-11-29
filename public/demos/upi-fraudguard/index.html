@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UPI FraudGuard — Interactive Risk &amp; Model Explorer | Krushil Modi</title>
-  <meta name="description" content="Public synthetic transaction simulator, XGBoost &amp; Isolation Forest evaluation benchmarks, and feature importance explorer for UPI FraudGuard." />
+  <title>UPI FraudGuard — Risk &amp; Model Benchmark Explorer | Krushil Modi</title>
+  <meta name="description" content="Educational ML risk explorer and benchmark dashboard for UPI FraudGuard across 26,393 transaction records. Student project for fraud detection research. Not a banking service." />
   <script>
     (function () {
       try {
-        var pref = localStorage.getItem("theme-preference") || "dark";
+        var pref = localStorage.getItem("krushil_theme_pref") || "system";
         var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
         var dark = pref === "dark" || (pref === "system" && sysDark);
         document.documentElement.classList.toggle("dark", dark);
@@ -22,85 +22,98 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg-base: #f5f7fa;
-      --bg-elevated: #ffffff;
-      --bg-soft: #e9eff4;
-      --border: #cad7e1;
-      --text: #142532;
-      --text-sec: #536778;
-      --accent: #386d94;
-      --accent-soft: rgba(56, 109, 148, 0.12);
+      --bg-base: #f3f7fc;
+      --bg-card: rgba(255, 255, 255, 0.78);
+      --bg-soft: rgba(231, 239, 248, 0.85);
+      --border: rgba(20, 48, 76, 0.14);
+      --specular: rgba(255, 255, 255, 0.92);
+      --text: #0f2133;
+      --text-sec: #3b536b;
+      --accent: #1d5d8c;
+      --accent-soft: rgba(29, 93, 140, 0.10);
       --green: #059669;
       --amber: #d97706;
       --red: #dc2626;
-      --shadow: 0 12px 30px -18px rgba(20, 37, 50, 0.16);
+      --shadow: 0 20px 42px -22px rgba(15, 38, 66, 0.18);
     }
     html.dark {
-      --bg-base: #080c12;
-      --bg-elevated: #101821;
-      --bg-soft: #192633;
-      --border: #344553;
-      --text: #f0f5f9;
-      --text-sec: #a8b7c5;
-      --accent: #8db9d5;
-      --accent-soft: rgba(141, 185, 213, 0.14);
+      --bg-base: #080d16;
+      --bg-card: rgba(15, 25, 40, 0.72);
+      --bg-soft: rgba(22, 36, 56, 0.82);
+      --border: rgba(176, 214, 244, 0.16);
+      --specular: rgba(226, 242, 255, 0.14);
+      --text: #f1f6fb;
+      --text-sec: #b8cae0;
+      --accent: #7fc3ef;
+      --accent-soft: rgba(127, 195, 239, 0.14);
       --green: #34d399;
       --amber: #fbbf24;
       --red: #f87171;
-      --shadow: 0 18px 38px -18px rgba(0, 0, 0, 0.65);
+      --shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.72);
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
-      background: var(--bg-base); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, var(--accent-soft), transparent 45%), var(--bg-base);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.55; overflow-x: clip;
     }
     a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
     header {
       position: sticky; top: 0; z-index: 50;
-      background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
-      backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-bottom: 1px solid var(--border);
     }
     .header-inner { max-width: 1200px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); display: block; }
     h1 { margin: 2px 0 0; font-size: clamp(1rem, 2.2vw, 1.35rem); }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill-link, .theme-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
-      border-radius: 10px; border: 1px solid var(--border); background: var(--bg-soft);
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px;
+      border-radius: 9999px; border: 1px solid var(--border); background: var(--bg-soft);
       color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      box-shadow: inset 0 1px 0 var(--specular);
     }
-    .pill-link.primary { background: var(--accent); border-color: var(--accent); color: #080c12; }
+    .pill-link.primary { background: var(--accent); border-color: transparent; color: #06101a; }
     html:not(.dark) .pill-link.primary { color: #ffffff; }
-    main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 18px; }
-    .card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); min-width: 0; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .kpi { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 52px; display: grid; gap: 18px; }
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px) saturate(145%);
+      -webkit-backdrop-filter: blur(14px) saturate(145%);
+      border: 1px solid var(--border);
+      border-radius: 22px; padding: 20px;
+      box-shadow: var(--shadow), inset 0 1px 0 var(--specular); min-width: 0;
+    }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .kpi { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
     .kpi-val { font-size: 1.4rem; font-weight: 700; }
-    .kpi-lbl { font-size: 12px; font-weight: 600; color: var(--accent); margin-top: 3px; }
+    .kpi-lbl { font-size: 12px; font-weight: 700; color: var(--accent); margin-top: 3px; }
     .kpi-sub { font-size: 11.5px; color: var(--text-sec); margin-top: 4px; }
     .muted { color: var(--text-sec); font-size: 0.9rem; }
-    .callout { border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+    .callout { border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; font-size: 13px; }
+    .what-shows { font-size: 12.5px; color: var(--text-sec); background: var(--bg-soft); border-radius: 12px; padding: 10px 12px; margin-top: 10px; border-left: 3px solid var(--accent); }
     .chip-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .chip-btn { border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-sec); border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .chip-btn.active { background: var(--accent); color: #080c12; border-color: var(--accent); }
+    .chip-btn { border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-sec); border-radius: 9999px; padding: 6px 13px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .chip-btn.active { background: var(--accent); color: #06101a; border-color: transparent; }
     html:not(.dark) .chip-btn.active { color: #ffffff; }
     .field { display: grid; gap: 5px; margin-bottom: 12px; }
     .field label { font-size: 12.5px; font-weight: 600; color: var(--text-sec); display: flex; justify-content: space-between; }
     input[type="number"], select {
-      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+      width: 100%; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--bg-soft); color: var(--text); font-size: 13.5px;
     }
     input[type="range"] { width: 100%; accent-color: var(--accent); }
-    .tier-badge {
-      display: inline-block; padding: 5px 12px; border-radius: 10px; font-size: 13px; font-weight: 700;
-    }
+    .tier-badge { display: inline-block; padding: 5px 12px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; }
     .chart-wrap { position: relative; width: 100%; height: 280px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--accent); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+    th { color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
     .table-scroll { overflow-x: auto; }
   </style>
 </head>
@@ -108,13 +121,13 @@
   <header>
     <div class="header-inner">
       <div>
-        <span class="eyebrow">Public Companion Explorer · Synthetic Educational Mode (No Credentials Required)</span>
+        <span class="eyebrow">Student Project for Fraud Detection Research · Not a Banking Service</span>
         <h1>UPI FraudGuard — Risk &amp; Model Benchmark Explorer</h1>
       </div>
       <div class="actions">
-        <a class="pill-link" href="/projects/upi-fraudguard">&larr; Case Study</a>
-        <a class="pill-link primary" href="https://upi-frauddetection.netlify.app/" target="_blank" rel="noopener noreferrer">Full-Stack App &nearr;</a>
-        <a class="pill-link" href="https://github.com/Krushilmodi1/upi-fraud-detection" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        <a class="pill-link" href="/">&larr; Portfolio Home</a>
+        <a class="pill-link primary" href="https://upi-frauddetection.netlify.app/" target="_blank" rel="noopener noreferrer">Hosted Frontend UI &nearr;</a>
+        <a class="pill-link" href="https://github.com/Krushilmodi1/upi-fraud-detection" target="_blank" rel="noopener noreferrer">GitHub Repo &nearr;</a>
         <button type="button" class="theme-btn" id="themeToggle">Theme</button>
       </div>
     </div>
@@ -123,61 +136,73 @@
   <main>
     <section class="card">
       <div class="callout" style="margin-bottom:14px;">
-        <strong>Educational machine learning demonstration. Not a banking service.</strong> The production React + Express application at <a href="https://upi-frauddetection.netlify.app/" target="_blank" rel="noopener noreferrer">upi-frauddetection.netlify.app</a> gates live inference behind JWT login and a free-tier Render API that sleeps when idle. This public explorer lets you test heuristic anomaly weights derived from the 26,393-row notebook evaluation without sensitive financial credentials — predictions are educational estimates, never guaranteed fraud determinations.
+        <strong>Student project for fraud detection research. Not a banking service.</strong>
+        The standalone React app at <a href="https://upi-frauddetection.netlify.app/" target="_blank" rel="noopener noreferrer">upi-frauddetection.netlify.app</a> gates actions behind account login, and its free-tier Render API (<code>upi-fraud-detection-qdxe.onrender.com</code>) is currently offline (HTTP 502 / timeout). This explorer displays verified notebook evaluation metrics (26,393 synthetic records) alongside a transparent educational risk simulator &mdash; never enter real UPI PINs, passwords, or banking details.
       </div>
       <div class="grid-4">
-        <div class="kpi"><div class="kpi-val">26,393</div><div class="kpi-lbl">Dataset Rows</div><div class="kpi-sub">21,114 train / 5,279 test (17.22% fraud rate)</div></div>
-        <div class="kpi"><div class="kpi-val">97.04%</div><div class="kpi-lbl">XGBoost Accuracy</div><div class="kpi-sub">ROC-AUC 0.9591 &middot; F1 91.02%</div></div>
-        <div class="kpi"><div class="kpi-val">97.12%</div><div class="kpi-lbl">Random Forest Acc.</div><div class="kpi-sub">ROC-AUC 0.9570 &middot; F1 91.29%</div></div>
-        <div class="kpi"><div class="kpi-val">18</div><div class="kpi-lbl">Engineered Signals</div><div class="kpi-sub">led by amount_zscore (44.75%) &amp; auth attempts</div></div>
+        <div class="kpi"><div class="kpi-val">26,393</div><div class="kpi-lbl">Transactions Evaluated</div><div class="kpi-sub">21,114 train / 5,279 test (17.22% fraud)</div></div>
+        <div class="kpi"><div class="kpi-val">97.12%</div><div class="kpi-lbl">Random Forest Accuracy</div><div class="kpi-sub">F1 91.29% &middot; ROC-AUC 0.9570</div></div>
+        <div class="kpi"><div class="kpi-val">97.04%</div><div class="kpi-lbl">XGBoost Accuracy</div><div class="kpi-sub">ROC-AUC 0.9591 (highest discrimination)</div></div>
+        <div class="kpi"><div class="kpi-val">18</div><div class="kpi-lbl">Engineered Signals</div><div class="kpi-sub">Led by amount spike z-score (44.75%)</div></div>
       </div>
     </section>
 
     <section class="card">
-      <h2>Synthetic Transaction Risk Simulator</h2>
-      <p class="muted">Select a preset or vary synthetic transaction signals (modeled after <code>ml/models/features.json</code> weights) to inspect risk scoring behavior and recommended safeguards.</p>
+      <h2 style="margin:0 0 6px;">Educational Risk Pattern Simulator (Synthetic Demo Inputs)</h2>
+      <p class="muted" style="margin:0 0 12px;">
+        Test synthetic scenarios weighted by top model signals (spending spike ratio, retry count, session speed) to understand how fraud classifiers flag risk patterns. Uses deterministic educational weights locally because the external Render ML server is inactive.
+      </p>
       <div class="chip-bar" id="presetBar"></div>
       <div class="grid-2" style="align-items:start;">
         <div>
-          <div class="field"><label>Synthetic Amount (&#8377;)<span id="lAmt">640</span></label><input type="number" id="inAmount" min="1" max="100000" value="640" /></div>
-          <div class="field"><label>User Baseline Mean Spend (&#8377;)<span id="lMean">750</span></label><input type="number" id="inMean" min="100" max="50000" value="750" /></div>
-          <div class="field"><label>Authentication Attempt Count: <span id="lAuth">1</span></label><input type="range" id="inAuth" min="1" max="6" step="1" value="1" /></div>
+          <div class="field"><label>Synthetic Transfer Amount (&#8377;)<span id="lAmt">640</span></label><input type="number" id="inAmount" min="1" max="100000" value="640" /></div>
+          <div class="field"><label>Usual Spend Baseline (&#8377;)<span id="lMean">750</span></label><input type="number" id="inMean" min="100" max="50000" value="750" /></div>
+          <div class="field"><label>Verification Attempts: <span id="lAuth">1</span></label><input type="range" id="inAuth" min="1" max="6" step="1" value="1" /></div>
           <div class="field"><label>Session Duration (seconds): <span id="lSess">38</span></label><input type="range" id="inSess" min="3" max="120" step="1" value="38" /></div>
-          <div class="field"><label>Transaction &amp; PIN Context</label>
+          <div class="field"><label>Synthetic Payment Context</label>
             <select id="inPin">
-              <option value="normal">Standard Merchant Flow (Normal PIN entry)</option>
-              <option value="assisted">Remote Collect / Assisted Entry</option>
-              <option value="flagged">Unusual Screen-Share / Repeated Retry Pattern</option>
+              <option value="normal">Routine Merchant Scan</option>
+              <option value="assisted">Unfamiliar Collect Request</option>
+              <option value="flagged">Repeated Verification Retry / Screen-Share Risk</option>
             </select>
           </div>
           <div style="display:flex; gap:16px; font-size:13px;">
-            <label><input type="checkbox" id="inNight" /> Late-Night Window (is_night)</label>
-            <label><input type="checkbox" id="inWeekend" /> Weekend (is_weekend)</label>
+            <label><input type="checkbox" id="inNight" /> Late-Night Hour</label>
+            <label><input type="checkbox" id="inWeekend" /> Weekend</label>
           </div>
         </div>
 
         <div class="kpi" style="padding:18px;">
-          <div class="kpi-lbl">Synthetic Heuristic Risk Index</div>
-          <div style="display:flex; align-items:center; gap:12px; margin-top:8px;">
+          <div class="kpi-lbl">Educational Pattern Score (Synthetic Only)</div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:8px;">
             <div class="kpi-val" id="outScore" style="font-size:2rem;">12%</div>
-            <span class="tier-badge" id="outTier">LOW RISK (SAFE PATTERN)</span>
+            <span class="tier-badge" id="outTier">LOW RISK PATTERN</span>
           </div>
-          <p class="kpi-sub" id="outRatio" style="margin-top:10px;">Amount-to-user-mean ratio: 0.85x · Auth retries: 1</p>
-          <div class="callout" id="outAdvice" style="margin-top:12px;">
-            Pattern consistent with baseline history. Standard two-factor UPI PIN verification applies.
-          </div>
+          <p class="kpi-sub" id="outRatio" style="margin-top:10px;"></p>
+          <div class="callout" id="outAdvice" style="margin-top:12px;"></div>
           <p class="muted" style="font-size:11.5px; margin:12px 0 0;">
-            <strong>Educational Note:</strong> Student ML research prototype — not an official banking/NPCI fraud filter. If real cyber fraud occurs in India, report immediately on helpline <strong>1930</strong> or <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a>.
+            Real payment fraud in India should be reported immediately via helpline <strong>1930</strong> or <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a>.
           </p>
         </div>
       </div>
     </section>
 
+    <section class="card">
+      <h2 style="margin:0 0 8px; font-size:1.1rem;">Plain-English Metric Guide</h2>
+      <div class="grid-4">
+        <div class="kpi"><div class="kpi-lbl">Accuracy</div><div class="kpi-sub">Shows how often the model makes the correct prediction overall.</div></div>
+        <div class="kpi"><div class="kpi-lbl">Precision</div><div class="kpi-sub">Shows how often flagged alerts turn out to be genuinely suspicious transactions.</div></div>
+        <div class="kpi"><div class="kpi-lbl">Recall</div><div class="kpi-sub">Shows what share of actual suspicious transactions the model successfully caught.</div></div>
+        <div class="kpi"><div class="kpi-lbl">F1 &amp; ROC-AUC</div><div class="kpi-sub">F1 balances precision &amp; recall; ROC-AUC shows how cleanly suspicious and safe transfers separate.</div></div>
+      </div>
+    </section>
+
     <section class="grid-2">
       <div class="card">
-        <h3>Supervised Model Comparison (n_test = 5,279)</h3>
+        <h3 style="margin:0 0 8px;">Model Performance Comparison (n_test = 5,279)</h3>
         <div class="chart-wrap"><canvas id="modelChart"></canvas></div>
-        <div class="table-scroll" style="margin-top:10px;">
+        <div class="what-shows"><strong>What this chart shows:</strong> Tree ensembles (Random Forest &amp; XGBoost) achieve ~97% test accuracy and 0.957–0.959 ROC-AUC on held-out synthetic transactions.</div>
+        <div class="table-scroll" style="margin-top:12px;">
           <table>
             <thead><tr><th>Model</th><th>Acc.</th><th>Prec.</th><th>Recall</th><th>F1</th><th>AUC</th></tr></thead>
             <tbody id="modelTableBody"></tbody>
@@ -185,11 +210,12 @@
         </div>
       </div>
       <div class="card">
-        <h3>Top-10 XGBoost Feature Importances (%)</h3>
+        <h3 style="margin:0 0 8px;">Top-10 Feature Importances (XGBoost, %)</h3>
         <div class="chart-wrap"><canvas id="fiChart"></canvas></div>
+        <div class="what-shows"><strong>What this chart shows:</strong> Sudden spend spikes relative to a user&apos;s normal baseline (<code>amount_zscore</code>) and failed verification retries contribute the strongest fraud signals.</div>
         <div class="kpi" style="margin-top:12px;">
-          <div class="kpi-lbl">Unsupervised Isolation Forest (n_test = 5,279, 909 actual frauds)</div>
-          <div class="kpi-sub">Anomalies flagged: 653 &middot; True Positives: 590 &middot; False Positives: 63 &middot; ROC-AUC: <strong>0.8173</strong></div>
+          <div class="kpi-lbl">Unsupervised Anomaly Benchmark: Isolation Forest</div>
+          <div class="kpi-sub">Without labeled fraud tags during training, Isolation Forest flagged 653 transactions (590 true anomalies, 63 false alarms; ROC-AUC <strong>0.8173</strong>).</div>
         </div>
       </div>
     </section>
@@ -204,11 +230,10 @@
       function tc() {
         const dark = document.documentElement.classList.contains("dark");
         return {
-          dark,
-          text: dark ? "#f0f5f9" : "#142532",
-          sec: dark ? "#a8b7c5" : "#536778",
-          grid: dark ? "rgba(141, 185, 213, 0.14)" : "rgba(20, 37, 50, 0.10)",
-          accent: dark ? "#8db9d5" : "#386d94",
+          text: dark ? "#f1f6fb" : "#0f2133",
+          sec: dark ? "#b8cae0" : "#3b536b",
+          grid: dark ? "rgba(127, 195, 239, 0.14)" : "rgba(15, 38, 66, 0.10)",
+          accent: dark ? "#7fc3ef" : "#1d5d8c",
           green: dark ? "#34d399" : "#059669",
           amber: dark ? "#fbbf24" : "#d97706",
           red: dark ? "#f87171" : "#dc2626",
@@ -219,7 +244,7 @@
         const nextDark = !document.documentElement.classList.contains("dark");
         document.documentElement.classList.toggle("dark", nextDark);
         document.documentElement.dataset.theme = nextDark ? "dark" : "light";
-        try { localStorage.setItem("theme-preference", nextDark ? "dark" : "light"); } catch (e) {}
+        try { localStorage.setItem("krushil_theme_pref", nextDark ? "dark" : "light"); } catch (e) {}
         renderCharts();
       });
 
@@ -275,37 +300,37 @@
 
         const ratio = amt / mean;
         let z = -2.4;
-        z += Math.min(2.6, Math.max(0, (ratio - 1.2) * 0.35)); // matches amount_zscore / amount_vs_user_mean lead importance
-        z += Math.max(0, auth - 1) * 0.92;                    // matches authentication_attempt_count (18.9%)
-        z += pin === "flagged" ? 1.35 : pin === "assisted" ? 0.65 : 0; // pin_entry_method + tx type
-        z += sess < 14 ? 0.65 : sess > 85 ? 0.25 : 0;         // rushed session duration
+        z += Math.min(2.6, Math.max(0, (ratio - 1.2) * 0.35));
+        z += Math.max(0, auth - 1) * 0.92;
+        z += pin === "flagged" ? 1.35 : pin === "assisted" ? 0.65 : 0;
+        z += sess < 14 ? 0.65 : sess > 85 ? 0.25 : 0;
         z += night ? 0.45 : 0;
         z += weekend ? 0.22 : 0;
-        if (amt >= 15000) z += 0.55;                          // is_high_value signal
+        if (amt >= 15000) z += 0.55;
 
         const prob = 1 / (1 + Math.exp(-z));
         const pct = Math.min(99, Math.max(2, Math.round(prob * 100)));
         document.getElementById("outScore").textContent = pct + "%";
-        document.getElementById("outRatio").textContent = `Amount-to-user-mean ratio: ${ratio.toFixed(2)}x · Auth retries: ${auth} · Session: ${sess}s`;
+        document.getElementById("outRatio").textContent = `Spend-to-usual ratio: ${ratio.toFixed(2)}x · Verification retries: ${auth} · Session: ${sess}s`;
 
         const c = tc();
         const badge = document.getElementById("outTier");
         const adv = document.getElementById("outAdvice");
         if (pct >= 70) {
-          badge.textContent = "HIGH RISK (SYNTHETIC FLAG)";
-          badge.style.background = "rgba(248, 113, 113, 0.18)";
+          badge.textContent = "HIGH RISK PATTERN";
+          badge.style.background = "rgba(220, 38, 38, 0.16)";
           badge.style.color = c.red;
-          adv.textContent = "High synthetic anomaly score driven by spend spike / repeated auth attempts. Pause & verify payee handle; report unsolicited requests via national helpline 1930.";
+          adv.textContent = "High anomaly pattern driven by unusually high amount or repeated attempts. Educational example: always verify payee details before authorizing any real payment.";
         } else if (pct >= 35) {
-          badge.textContent = "ELEVATED / REVIEW";
-          badge.style.background = "rgba(251, 191, 36, 0.18)";
+          badge.textContent = "MODERATE / REVIEW";
+          badge.style.background = "rgba(217, 119, 6, 0.16)";
           badge.style.color = c.amber;
-          adv.textContent = "Moderate deviation from historical spend mean or session context. Confirm recipient VPA independently before authorizing.";
+          adv.textContent = "Noticeable deviation from usual spending baseline. Review request context carefully before proceeding.";
         } else {
-          badge.textContent = "LOW RISK (ROUTINE)";
-          badge.style.background = "rgba(52, 211, 153, 0.18)";
+          badge.textContent = "LOW RISK PATTERN";
+          badge.style.background = "rgba(5, 150, 105, 0.16)";
           badge.style.color = c.green;
-          adv.textContent = "Pattern aligns with baseline user spend and single-attempt verification.";
+          adv.textContent = "Pattern matches normal spend range and single-attempt verification.";
         }
       }
 

@@ -30,7 +30,7 @@ export default function ContactSection() {
 
     const trimmedName = formData.name.trim();
     const trimmedEmail = formData.email.trim();
-    const trimmedSubject = formData.subject.trim() || "Portfolio Contact Inquiry";
+    const trimmedSubject = formData.subject.trim() || "Portfolio Inquiry";
     const trimmedMsg = formData.message.trim();
 
     if (!trimmedName || !trimmedEmail || !trimmedMsg) {
@@ -72,19 +72,19 @@ export default function ContactSection() {
       id="contact"
       className="reveal max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24"
     >
-      <div className="glass-surface rounded-3xl p-6 sm:p-10 lg:p-12">
+      <div className="glass-surface rounded-[28px] p-6 sm:p-10 lg:p-12">
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Contact Meta Left (5 cols) */}
+          {/* Contact Details Left */}
           <div className="lg:col-span-5 space-y-6">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-strong)] mb-2">
                 Contact
               </p>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
-                Let&apos;s work together.
+                Let&apos;s connect.
               </h2>
               <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] mt-3">
-                Open to Data Engineering, Data Analytics, Artificial Intelligence / Machine Learning, and Software Engineering roles or research collaborations.
+                Open to internships, entry-level roles, and research collaborations across Data Analytics, Data Science, Artificial Intelligence, Machine Learning, Data Engineering, and Business Intelligence.
               </p>
             </div>
 
@@ -105,7 +105,7 @@ export default function ContactSection() {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2.5 pt-1">
+            <div className="flex flex-wrap gap-2 pt-1">
               <a
                 href={PROFILE.github}
                 target="_blank"
@@ -144,7 +144,7 @@ export default function ContactSection() {
             </div>
           </div>
 
-          {/* Contact Form Right (7 cols) */}
+          {/* Contact Form Right */}
           <div className="lg:col-span-7">
             <div className="editorial-panel rounded-3xl p-6 sm:p-7">
               {sent ? (
@@ -169,7 +169,6 @@ export default function ContactSection() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-                  {/* Honeypot anti-bot field */}
                   <input
                     type="text"
                     name="botcheck"
@@ -233,7 +232,7 @@ export default function ContactSection() {
                       name="subject"
                       value={formData.subject}
                       onChange={handleChange}
-                      placeholder="Internship / Collaboration / Research inquiry"
+                      placeholder="Role / Internship / Research inquiry"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] outline-none transition"
                     />
                   </div>
@@ -252,7 +251,7 @@ export default function ContactSection() {
                       value={formData.message}
                       onChange={handleChange}
                       required
-                      placeholder="Tell me about the opportunity, project, or research idea..."
+                      placeholder="Tell me about the role, project, or opportunity..."
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] outline-none transition resize-y"
                     />
                   </div>
