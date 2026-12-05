@@ -119,11 +119,7 @@ export default function App() {
   }, [miloOpen]);
 
   useEffect(() => {
-    if (routeInfo) {
-      document.title = `${routeInfo.title} | Krushil Modi`;
-    } else {
-      document.title = "Krushil Modi | Data Engineering, Analytics, Data Science & AI";
-    }
+    document.title = "Krushil Modi";
   }, [routeInfo]);
 
   // Sync theme, accent tint, and reduced transparency

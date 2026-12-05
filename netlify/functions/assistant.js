@@ -116,7 +116,9 @@ function extractCityQuery(rawQuestion, history = []) {
     if (rawQuestion.includes(stem)) return canonical;
   }
   const cleaned = rawQuestion.replace(/[?!.,।]+/g, " ").trim();
-  const prepMatch = cleaned.match(/\b(?:in|at|for|of|from|mein|me|ka|nu|નું|માં)\s+([A-Za-z][A-Za-z\s-]{1,35})$/i);
+  const prepMatch = cleaned.match(
+    /\b(?:in|at|for|of|from|about|mein|me|ka|nu|નું|માં)\s+([A-Za-z][A-Za-z\s-]{1,35})$/i,
+  );
   if (prepMatch?.[1]) {
     const candidate = prepMatch[1]
       .split(/\s+/)
@@ -357,14 +359,25 @@ export async function handler(event) {
     const safeHistory = sanitizeChatHistory(body.history);
 
     let liveWeather = body.liveWeather || null;
-    if (
-      !liveWeather &&
-      /(weather|temperature|forecast|time|clock|mausam|tapman|samay|havaman|હવામાન|તાપમાન|સમય|मौसम|तापमान|समय)/i.test(rawQuestion)
-    ) {
-      const city = extractCityQuery(rawQuestion, body.history);
-      if (city) {
-        liveWeather = await serverFetchWeather(city, controller.signal).catch(() => null);
-      }
+    const recentWeatherContext = Array.isArray(body.history) && body.history
+      .slice(-4)
+      .some((m) =>
+        /(open-meteo|temperature|°C|humidity|clear sky|local time|હવામાન|તાપમાન|मौसम|तापमान)/i.test(
+          String(m?.text || ""),
+        ),
+      );
+    const serverCityCandidate = !liveWeather ? extractCityQuery(rawQuestion, body.history) : null;
+    const shouldLookupWeather =
+      /(weather|temperature|forecast|time|clock|mausam|tapman|samay|havaman|હવામાન|તાપમાન|સમય|मौसम|तापमान|समय)/i.test(
+        rawQuestion,
+      ) ||
+      (recentWeatherContext &&
+        Boolean(serverCityCandidate) &&
+        !/\b(project|skill|resume|certif|python|sql|ml|fraud|urban heat|gpa|college|joke|code|roast|study)\b/i.test(
+          lowerQ,
+        ));
+    if (!liveWeather && shouldLookupWeather && serverCityCandidate) {
+      liveWeather = await serverFetchWeather(serverCityCandidate, controller.signal).catch(() => null);
     }
 
     const aiSetup = getGenAIClient();

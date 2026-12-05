@@ -67,7 +67,9 @@ function extractCityFromQuestion(question, history = []) {
     if (question.includes(stem)) return canonical;
   }
   const cleaned = question.replace(/[?!.,।]+/g, " ").trim();
-  const prepMatch = cleaned.match(/\b(?:in|at|for|of|from|mein|me|ka|nu|નું|માં)\s+([A-Za-z][A-Za-z\s-]{1,40})$/i);
+  const prepMatch = cleaned.match(
+    /\b(?:in|at|for|of|from|about|mein|me|ka|nu|નું|માં)\s+([A-Za-z][A-Za-z\s-]{1,40})$/i,
+  );
   if (prepMatch?.[1]) {
     const candidate = prepMatch[1]
       .split(/\s+/)
@@ -342,26 +344,39 @@ export async function askMilo({ question, history = [], signal }) {
   const trimmed = question.trim();
   const qLower = trimmed.toLowerCase();
 
-  // Check if live weather / time inquiry applies directly (runs cleanly everywhere, no secret needed)
+  // Check if live weather / time inquiry applies (including natural contextual follow-ups like "What about Mumbai?")
   const isWeatherQuery = /(weather|temperature|forecast|rain|sunny|climate outside|mausam|tapman|havaman|હવામાન|તાપમાન|मौसम|तापमान)/i.test(qLower);
   const isTimeQuery = /(what(?:'s| is)?\s+(?:the\s+)?(?:current\s+)?time|local time|clock|\bsamay\b|\bwaqt\b|સમય|समय)/i.test(qLower);
+  const recentWeatherContext = Array.isArray(history) && history
+    .slice(-4)
+    .some(
+      (m) =>
+        m?.role === "assistant" &&
+        /(open-meteo|temperature|°C|humidity|clear sky|partly cloudy|overcast|wind|local time|હવામાન|તાપમાન|સમય|मौसम|तापमान)/i.test(
+          m.text || "",
+        ),
+    );
+  const cityCandidate = extractCityFromQuestion(trimmed, history);
+  const isContextualWeatherFollowUp =
+    recentWeatherContext &&
+    Boolean(cityCandidate) &&
+    !/\b(project|skill|resume|certif|python|sql|ml|fraud|urban heat|gpa|college|joke|code|roast|study)\b/i.test(qLower) &&
+    (/\b(what about|how about|and in|and for|now check|what of|check|there|tomorrow|kya haal|su chhe|કેવું છે)\b/i.test(qLower) ||
+      trimmed.split(/\s+/).length <= 4);
 
   let liveWeatherData = null;
   let explicitLocationAsk = false;
   let missingCity = false;
-  if (isWeatherQuery || isTimeQuery) {
+  if (isWeatherQuery || isTimeQuery || isContextualWeatherFollowUp) {
     if (/\b(here|my location|where i am)\b/.test(qLower)) {
       explicitLocationAsk = true;
+    } else if (!cityCandidate) {
+      missingCity = true;
     } else {
-      const city = extractCityFromQuestion(trimmed, history);
-      if (!city) {
-        missingCity = true;
-      } else {
-        try {
-          liveWeatherData = await fetchLiveWeatherAndTime(city, signal);
-        } catch (err) {
-          if (err?.name === "AbortError") throw err;
-        }
+      try {
+        liveWeatherData = await fetchLiveWeatherAndTime(cityCandidate, signal);
+      } catch (err) {
+        if (err?.name === "AbortError") throw err;
       }
     }
   }

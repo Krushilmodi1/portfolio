@@ -3,9 +3,10 @@
 ## 1. Professional Identity & Accuracy
 - **Name**: Krushil Modi (`krushilmodi1234@gmail.com`).
 - **Education**: M.Sc. in Big Data Analytics at St. Xavier's College (Autonomous), Ahmedabad (`2025–2027`); BCA from Indus University, Ahmedabad (`2022–2025`, `8.86 / 10 CGPA`).
-- **Career Focus**: Balanced across **Data Engineering, Data Analytics, Data Science, Artificial Intelligence, and Machine Learning**. Do not frame him solely as a Data Engineer or generic Software Developer.
+- **Browser Tab & Logo**: HTML `<title>` and `document.title` MUST remain exact `"Krushil Modi"` across all routes (never append job titles, separators, or slogans). Preserve the personal `KM` favicon (`/favicon.svg`).
+- **Career Focus**: Primary career direction **Data Engineering**, balanced alongside Data Analytics, Data Science, AI Engineering, AI Analysis, and Machine Learning. Never position him as a generic Software Developer.
 - **Facts & Metrics**: Only cite verified metrics directly observed in notebooks, datasets, or test runs (e.g., `1,661` valid cells across `1,570.08 km²` at `1 km × 1 km` resolution for Urban Heat Mitigation; `n = 207` student respondents for Short-Form Video study).
-- **Resume Integrity**: Never alter wording inside `public/resume/Krushil_Modi_Resume.pdf` unless explicitly requested; use `scripts/update_resume_links.py` only to update clickable PDF link annotations.
+- **Resume & Text Integrity**: Preserve approved portfolio text and `public/resume/Krushil_Modi_Resume.pdf` wording/appearance unless explicitly instructed otherwise; use `scripts/update_resume_links.py` only to maintain clickable PDF link annotations.
 
 ## 2. Design & Brand Preservation
 - **Portfolio Theme**: Maintain the Fluid Glass / Alpine aesthetic (`Obsidian` dark / `Pearl` light), circular glass-halo portrait, and smooth navigation.
