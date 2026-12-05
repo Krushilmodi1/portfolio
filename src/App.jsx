@@ -2,18 +2,20 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
-import Projects from "./components/Projects";
-import ResearchSection from "./components/ResearchSection";
-import SkillsSection from "./components/SkillsSection";
-import EducationCerts from "./components/EducationCerts";
-import GitHubActivity from "./components/GitHubActivity";
-import ResumeSection from "./components/ResumeSection";
-import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
-import ProjectCaseStudyPage from "./components/ProjectCaseStudyPage";
 import MiloMascot from "./components/MiloMascot";
+import DeferredSection from "./components/DeferredSection";
+import { unlockAllSections } from "./utils/sectionEvents";
 import { PROJECTS, RESUME_VIEW_URL } from "./data/portfolioData";
 
+const Projects = lazy(() => import("./components/Projects"));
+const ResearchSection = lazy(() => import("./components/ResearchSection"));
+const SkillsSection = lazy(() => import("./components/SkillsSection"));
+const EducationCerts = lazy(() => import("./components/EducationCerts"));
+const GitHubActivity = lazy(() => import("./components/GitHubActivity"));
+const ResumeSection = lazy(() => import("./components/ResumeSection"));
+const ContactSection = lazy(() => import("./components/ContactSection"));
+const ProjectCaseStudyPage = lazy(() => import("./components/ProjectCaseStudyPage"));
 const GlobalSearchModal = lazy(() => import("./components/GlobalSearchModal"));
 const MiloWidget = lazy(() => import("./components/MiloWidget"));
 
@@ -150,10 +152,10 @@ export default function App() {
     return () => mq.removeEventListener("change", listener);
   }, [themePref, accent, reducedFx]);
 
-  // Reveal sections smoothly on scroll
+  // Reveal sections smoothly on scroll (including lazily mounted sections)
   useEffect(() => {
     if (routeProject) return undefined;
-    const revealEls = document.querySelectorAll(".reveal");
+    const observed = new WeakSet();
     const revealObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -165,8 +167,27 @@ export default function App() {
       },
       { threshold: 0.05, rootMargin: "0px 0px -20px 0px" },
     );
-    revealEls.forEach((el) => revealObserver.observe(el));
-    return () => revealObserver.disconnect();
+
+    const scanReveals = () => {
+      document.querySelectorAll(".reveal").forEach((el) => {
+        if (!observed.has(el)) {
+          observed.add(el);
+          revealObserver.observe(el);
+        }
+      });
+    };
+
+    scanReveals();
+    const rootMain = document.getElementById("main-content");
+    const domObserver = rootMain
+      ? new MutationObserver(scanReveals)
+      : null;
+    domObserver?.observe(rootMain, { childList: true, subtree: true });
+
+    return () => {
+      revealObserver.disconnect();
+      domObserver?.disconnect();
+    };
   }, [routeProject]);
 
   const openCaseStudy = useCallback((project) => {
@@ -187,20 +208,33 @@ export default function App() {
 
   const navigateHomeSection = useCallback(
     (sectionId = "home") => {
+      const scrollWhenReady = (targetId, tries = 0) => {
+        const el = document.getElementById(targetId);
+        if (el && (!el.dataset.deferred || tries >= 20)) {
+          el.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+        if (tries < 25) {
+          setTimeout(() => scrollWhenReady(targetId, tries + 1), 60);
+        }
+      };
+
       if (routeProject) {
         window.history.pushState({}, "", "/");
         setRouteProject(null);
-        setTimeout(() => {
-          if (sectionId === "home") {
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          } else {
-            document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
-          }
-        }, 80);
+        if (sectionId === "home") {
+          setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 80);
+        } else {
+          setTimeout(() => {
+            unlockAllSections();
+            scrollWhenReady(sectionId);
+          }, 80);
+        }
       } else if (sectionId === "home") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+        unlockAllSections();
+        scrollWhenReady(sectionId);
       }
     },
     [routeProject],
@@ -289,25 +323,41 @@ export default function App() {
 
       <main id="main-content" className="flex-1">
         {routeProject ? (
-          <ProjectCaseStudyPage
-            project={routeProject}
-            onBack={() => navigateHomeSection("projects")}
-          />
+          <Suspense fallback={<div className="min-h-screen" />}>
+            <ProjectCaseStudyPage
+              project={routeProject}
+              onBack={() => navigateHomeSection("projects")}
+            />
+          </Suspense>
         ) : (
           <>
             <Hero onOpenMilo={openMilo} />
             <About />
-            <Projects
-              selectedCategory={selectedCategory}
-              onSelectCategory={setSelectedCategory}
-              onSelectProject={openCaseStudy}
-            />
-            <ResearchSection />
-            <SkillsSection onSelectProject={openCaseStudy} />
-            <EducationCerts />
-            <GitHubActivity />
-            <ResumeSection />
-            <ContactSection />
+            <DeferredSection id="projects" minHeight="720px">
+              <Projects
+                selectedCategory={selectedCategory}
+                onSelectCategory={setSelectedCategory}
+                onSelectProject={openCaseStudy}
+              />
+            </DeferredSection>
+            <DeferredSection id="research" minHeight="560px">
+              <ResearchSection />
+            </DeferredSection>
+            <DeferredSection id="skills" minHeight="480px">
+              <SkillsSection onSelectProject={openCaseStudy} />
+            </DeferredSection>
+            <DeferredSection id="education" minHeight="540px">
+              <EducationCerts />
+            </DeferredSection>
+            <DeferredSection id="github" minHeight="320px">
+              <GitHubActivity />
+            </DeferredSection>
+            <DeferredSection id="resume" minHeight="360px">
+              <ResumeSection />
+            </DeferredSection>
+            <DeferredSection id="contact" minHeight="480px">
+              <ContactSection />
+            </DeferredSection>
           </>
         )}
       </main>

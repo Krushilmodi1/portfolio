@@ -193,10 +193,13 @@ export async function handler(event) {
     }
 
     const safeHistory = Array.isArray(body.history)
-      ? body.history.slice(-8).map((h) => ({
-          role: h.role === "model" ? "model" : "user",
-          parts: [{ text: String(h.text || "").slice(0, 600) }],
-        }))
+      ? body.history
+          .slice(-8)
+          .filter((h) => String(h?.text || "").trim().length > 0)
+          .map((h) => ({
+            role: h.role === "model" ? "model" : "user",
+            parts: [{ text: String(h.text).slice(0, 600) }],
+          }))
       : [];
 
     const systemInstruction = [
@@ -218,23 +221,30 @@ export async function handler(event) {
       `VISITOR_MESSAGE:\n${rawQuestion}`,
     ].join("\n\n");
 
-    const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [...safeHistory, { role: "user", parts: [{ text: contextBlock }] }],
-          generationConfig: {
-            temperature: 0.45,
-            maxOutputTokens: 600,
-            responseMimeType: "application/json",
-          },
-        }),
-      },
-    );
+    const modelCandidates = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
+    let resp = null;
+    let activeModel = modelCandidates[0];
+
+    for (const modelName of modelCandidates) {
+      activeModel = modelName;
+      resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [...safeHistory, { role: "user", parts: [{ text: contextBlock }] }],
+            generationConfig: {
+              maxOutputTokens: 600,
+              responseMimeType: "application/json",
+            },
+          }),
+        },
+      );
+      if (resp.ok || resp.status === 429) break;
+    }
     clearTimeout(timer);
 
     if (!resp.ok) {
@@ -271,7 +281,7 @@ export async function handler(event) {
         mood: safeMood,
         answer: String(parsed.answer || "No verified answer returned.").slice(0, 2200),
         actions: safeActions,
-        provider: "gemini-2.5-flash",
+        provider: activeModel,
       }),
     };
   } catch {

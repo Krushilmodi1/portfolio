@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { RESUME_VIEW_URL } from "../data/portfolioData";
+import { unlockAllSections } from "../utils/sectionEvents";
 import MiloMascot from "./MiloMascot";
 
 const NAV_ITEMS = [
@@ -55,40 +56,56 @@ export default function Navbar({
       setActiveId("projects");
       return undefined;
     }
-    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(Boolean);
-    if (!sections.length) return undefined;
+    const attachObserver = () => {
+      const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(Boolean);
+      if (!sections.length) return undefined;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      { rootMargin: "-20% 0px -55% 0px", threshold: [0.05, 0.25, 0.5] },
-    );
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (visible[0]?.target?.id) {
+            setActiveId(visible[0].target.id);
+          }
+        },
+        { rootMargin: "-20% 0px -55% 0px", threshold: [0.05, 0.25, 0.5] },
+      );
 
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
+      sections.forEach((s) => observer.observe(s));
+      return observer;
+    };
+
+    let currentObserver = attachObserver();
+    const reattach = () => {
+      currentObserver?.disconnect();
+      currentObserver = attachObserver();
+    };
+    window.addEventListener("portfolio:section-mounted", reattach);
+    return () => {
+      currentObserver?.disconnect();
+      window.removeEventListener("portfolio:section-mounted", reattach);
+    };
   }, [isCaseStudy]);
 
   const updateIndicator = () => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) return;
     const track = navTrackRef.current;
     const btn = navBtnRefs.current[activeId];
     if (!track || !btn) return;
-    setPillStyle({
-      width: btn.offsetWidth,
-      left: btn.offsetLeft,
-      opacity: 1,
-    });
+    const width = btn.offsetWidth;
+    const left = btn.offsetLeft;
+    setPillStyle({ width, left, opacity: 1 });
   };
 
   useLayoutEffect(() => {
-    updateIndicator();
-    window.addEventListener("resize", updateIndicator);
-    return () => window.removeEventListener("resize", updateIndicator);
+    const raf = requestAnimationFrame(updateIndicator);
+    const onResize = () => requestAnimationFrame(updateIndicator);
+    window.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId, isCaseStudy]);
 
@@ -117,10 +134,16 @@ export default function Navbar({
       onGoHome(id);
       return;
     }
-    const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    unlockAllSections();
+    const attempt = (tries = 0) => {
+      const target = document.getElementById(id);
+      if (target && (!target.dataset.deferred || tries >= 20)) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      setTimeout(() => attempt(tries + 1), 60);
+    };
+    attempt();
   };
 
   return (

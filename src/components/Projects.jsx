@@ -137,6 +137,14 @@ export default function Projects({
                 <div className="rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-slate-50 dark:bg-slate-200/95">
                   <img
                     src={project.heroImage}
+                    srcSet={
+                      project.heroImage === "/media/projects/uhm-lst-density.webp"
+                        ? "/media/projects/uhm-lst-density-760.webp 760w, /media/projects/uhm-lst-density.webp 1400w"
+                        : project.heroImage === "/media/projects/sf-corr-heatmap.webp"
+                          ? "/media/projects/sf-corr-heatmap-560.webp 560w, /media/projects/sf-corr-heatmap.webp 777w"
+                          : undefined
+                    }
+                    sizes="(max-width: 767px) 90vw, 500px"
                     alt={project.heroAlt || project.title}
                     loading="lazy"
                     decoding="async"

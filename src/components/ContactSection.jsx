@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import toast from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -401,6 +401,20 @@ export default function ContactSection() {
           </div>
         </div>
       </div>
+      <Toaster
+        position="top-right"
+        containerStyle={{ top: 76 }}
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: "var(--bg-elevated)",
+            color: "var(--text-primary)",
+            border: "1px solid var(--border-subtle)",
+            borderRadius: "14px",
+            fontSize: "0.875rem",
+          },
+        }}
+      />
     </section>
   );
 }

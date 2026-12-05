@@ -1,16 +1,49 @@
-import { ArrowDownRight, FileText, Mail } from "lucide-react";
-import { FiGithub, FiLinkedin } from "react-icons/fi";
+import { useEffect, useState } from "react";
+import { ArrowDownRight, FileText, Github, Linkedin, Mail } from "lucide-react";
+import profile192 from "../assets/profile-192.webp";
 import profile256 from "../assets/profile-256.webp";
 import profile512 from "../assets/profile-512.webp";
 import { PROFILE, RESUME_VIEW_URL } from "../data/portfolioData";
 import MiloMascot from "./MiloMascot";
 
 export default function Hero({ onOpenMilo }) {
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== "undefined"
+      ? document.documentElement.classList.contains("dark")
+      : true,
+  );
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setIsDark(root.classList.contains("dark"));
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => obs.disconnect();
+  }, []);
+
   return (
     <section
       id="home"
       className="relative hero-mountain min-h-[calc(100svh-1rem)] lg:min-h-[86vh] flex items-center overflow-hidden pt-20 pb-12 lg:pt-24 lg:pb-16"
     >
+      <img
+        src={isDark ? "/backgrounds/obsidian-960.webp" : "/backgrounds/pearl-960.webp"}
+        srcSet={
+          isDark
+            ? "/backgrounds/obsidian-960.webp 960w, /backgrounds/obsidian-1600.webp 1600w"
+            : "/backgrounds/pearl-960.webp 960w, /backgrounds/pearl-1600.webp 1600w"
+        }
+        sizes="100vw"
+        alt=""
+        aria-hidden="true"
+        width="1600"
+        height="900"
+        loading="eager"
+        decoding="async"
+        fetchPriority="high"
+        className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[50%_42%]"
+      />
       {/* Atmospheric transition veil preserving mountain clarity & text contrast */}
       <div
         aria-hidden="true"
@@ -75,7 +108,7 @@ export default function Hero({ onOpenMilo }) {
                 aria-label="GitHub profile of Krushil Modi"
                 className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium glass-surface text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
               >
-                <FiGithub className="w-3.5 h-3.5" aria-hidden="true" />
+                <Github className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>GitHub</span>
               </a>
 
@@ -86,7 +119,7 @@ export default function Hero({ onOpenMilo }) {
                 aria-label="LinkedIn profile of Krushil Modi"
                 className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium glass-surface text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
               >
-                <FiLinkedin className="w-3.5 h-3.5" aria-hidden="true" />
+                <Linkedin className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>LinkedIn</span>
               </a>
 
@@ -114,8 +147,8 @@ export default function Hero({ onOpenMilo }) {
             <div className="portrait-halo ambient-float w-28 h-28 sm:w-36 sm:h-36 lg:w-[292px] lg:h-[292px]">
               <div className="portrait-inner-ring w-full h-full">
                 <img
-                  src={profile512}
-                  srcSet={`${profile256} 256w, ${profile512} 512w`}
+                  src={profile256}
+                  srcSet={`${profile192} 192w, ${profile256} 256w, ${profile512} 512w`}
                   sizes="(max-width: 639px) 112px, (max-width: 1023px) 144px, 292px"
                   alt="Circular portrait of Krushil Modi"
                   width="512"

@@ -153,6 +153,14 @@ export default function ResearchSection() {
                   >
                     <img
                       src={v.src}
+                      srcSet={
+                        v.src === "/media/projects/uhm-lst-density.webp"
+                          ? "/media/projects/uhm-lst-density-760.webp 760w, /media/projects/uhm-lst-density.webp 1400w"
+                          : v.src === "/media/projects/sf-corr-heatmap.webp"
+                            ? "/media/projects/sf-corr-heatmap-560.webp 560w, /media/projects/sf-corr-heatmap.webp 777w"
+                            : undefined
+                      }
+                      sizes="(max-width: 767px) 90vw, 320px"
                       alt={v.title}
                       loading="lazy"
                       decoding="async"

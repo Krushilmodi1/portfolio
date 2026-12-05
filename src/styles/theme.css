@@ -196,6 +196,7 @@ h1, h2, h3, h4 {
   -webkit-backdrop-filter: blur(12px) saturate(135%);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card), inset 0 1px 0 var(--glass-specular);
+  contain: layout style;
   transition: border-color 180ms ease, box-shadow 200ms ease, transform 180ms ease;
 }
 
@@ -213,21 +214,9 @@ h1, h2, h3, h4 {
   background: var(--bg-elevated) !important;
 }
 
-/* Atmospheric Mountain Hero */
+/* Atmospheric Mountain Hero (<img> in Hero.jsx supplies responsive dark/light WebP for instant LCP) */
 .hero-mountain {
   background-color: var(--bg-base);
-  background-size: cover;
-  background-position: center 42%;
-  background-image: image-set(
-    url('/backgrounds/pearl-960.webp') 1x,
-    url('/backgrounds/pearl-1600.webp') 2x
-  );
-}
-.dark .hero-mountain {
-  background-image: image-set(
-    url('/backgrounds/obsidian-960.webp') 1x,
-    url('/backgrounds/obsidian-1600.webp') 2x
-  );
 }
 
 /* Circular Glass Portrait Halo */
@@ -379,6 +368,23 @@ h1, h2, h3, h4 {
   transform-box: fill-box;
   transform-origin: center;
   animation: miloBlink 5.2s ease-in-out infinite;
+}
+
+@media (max-width: 767px) {
+  .glass-surface,
+  .glass-nav-capsule,
+  .btn-glass {
+    backdrop-filter: blur(8px) saturate(135%);
+    -webkit-backdrop-filter: blur(8px) saturate(135%);
+  }
+  .editorial-panel {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--bg-glass-strong);
+  }
+  .ambient-float {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
