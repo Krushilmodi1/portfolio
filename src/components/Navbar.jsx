@@ -188,7 +188,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={onOpenSearch}
-              aria-label="Search portfolio (Ctrl+K)"
+              aria-label="Search (Ctrl+K)"
               className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bubble-btn whitespace-nowrap"
             >
               <Search className="w-3.5 h-3.5 text-[var(--accent-strong)]" aria-hidden="true" />
