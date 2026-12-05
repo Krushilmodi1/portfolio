@@ -103,7 +103,7 @@ export default function ContactSection() {
     try {
       const payload = new FormData();
       payload.append("access_key", "73e6f4ee-4874-4f03-9d4a-a78c0a5f0b2b");
-      payload.append("from_name", `${cleanName}${cleanCompany ? ` (${cleanCompany})` : ""}`);
+      payload.append("from_name", "Krushil Modi Portfolio");
       payload.append("replyto", cleanEmail);
       payload.append("name", cleanName);
       payload.append("email", cleanEmail);
