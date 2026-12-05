@@ -6,13 +6,11 @@ export const RESUME_DOWNLOAD_URL = registry.resume.downloadUrl;
 
 export const PROFILE = {
   name: "Krushil Modi",
-  availability: "Open to opportunities in Data, Analytics & Artificial Intelligence",
-  identityLine: "Data Analytics · Data Science · AI & Machine Learning",
+  availability: "Open to Data & AI Opportunities",
+  identityLine: "Data Engineering · Data Analytics · Data Science · AI & Machine Learning",
   personalStatement: "Turning curiosity into knowledge, and knowledge into meaningful solutions.",
   heroIntro:
-    "I'm pursuing an M.Sc. in Big Data Analytics at St. Xavier's College, Ahmedabad. I enjoy exploring data, discovering useful insights and building intelligent solutions to real-world problems.",
-  academicBadge: "BCA Graduate · 8.86 CGPA",
-  portraitTagline: "Always curious. Always learning.",
+    "I'm a postgraduate student pursuing an M.Sc. in Big Data Analytics at St. Xavier's College (Autonomous), Ahmedabad. I enjoy exploring data, solving problems, and building useful data, analytics, and machine learning projects.",
   location: "Ahmedabad, Gujarat, India",
   email: registry.profile.email,
   github: registry.profile.githubUrl,
@@ -170,7 +168,7 @@ export const PROJECTS = [
     whatBuilt:
       "A data preparation pipeline, machine learning and physics-guided neural network benchmark, and an interactive Leaflet map dashboard with neighborhood building overlays.",
     howWorks:
-      "Combines surface temperature, vegetation, and built-density signals across 1,661 250 m grid cells, tests spatial generalization over 8 km city blocks, and lets visitors simulate cooling scenarios.",
+      "Combines surface temperature, vegetation, and built-density signals across 1,661 1 km grid cells (1,570.08 km²), tests spatial generalization over 8 km city blocks, and lets visitors simulate cooling scenarios.",
     whatFound:
       "Dense hotspots reach roughly 32.2 °C average modeled surface temperature, combined green/cool interventions show up to -0.74 °C local cooling, and linear Ridge Regression slightly outperformed deep neural networks on small-sample spatial holdouts.",
     whatLearned:
@@ -346,9 +344,9 @@ export const PROJECTS = [
     id: "data-pipeline",
     slug: "data-pipeline",
     featured: true,
-    category: "Data Engineering · Analytics Workflow",
+    category: "Data Engineering Demonstration",
     categories: ["Data Engineering", "Data Analytics", "Research & Visualization"],
-    ownership: "Original Pipeline & Warehouse Build",
+    ownership: "Original Pipeline Demonstration",
     deploymentStatus: "Interactive Pipeline Dashboard",
     title: "Data Processing & Analysis Pipeline",
     summary:
@@ -615,7 +613,7 @@ export const RESEARCH_STUDIES = [
     objective:
       "Identify urban heat hotspots across Ahmedabad and test whether adding physics guidance improves neural network generalization over classical models.",
     dataset:
-      "Research prototype combining modeled temperature, vegetation (NDVI), built index (NDBI), and building footprint density across 1,661 250 m cells.",
+      "Research prototype combining modeled temperature, vegetation (NDVI), built index (NDBI), and building footprint density across 1,661 1 km grid cells (1,570.08 km², Ahmedabad + 10 km buffer).",
     methodology: [
       "Constructed a composite Urban Heat Vulnerability Index (UHVI) across 4 priority tiers.",
       "Used 8 km spatial holdouts instead of random rows so nearby grid cells do not leak test answers.",

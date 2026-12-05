@@ -6,7 +6,7 @@
   },
   "owner": {
     "name": "Krushil Modi",
-    "headline": "Data Analytics · Data Science · AI & Machine Learning",
+    "headline": "Data Engineering · Data Analytics · Data Science · AI & Machine Learning",
     "personalStatement": "Turning curiosity into knowledge, and knowledge into meaningful solutions.",
     "availability": "Open to opportunities in Data, Analytics & Artificial Intelligence — including Data Analyst, Data Scientist, AI Analyst, AI Engineer, Machine Learning Engineer, Data Engineer, BI Analyst, Analytics Engineer, Business Analyst (Data & Analytics), Research Analyst, and Junior AI/ML Specialist roles (with software development as a supporting technical ability).",
     "location": "Ahmedabad, Gujarat, India",
@@ -37,7 +37,7 @@
       "id": "urban-heat",
       "title": "Mitigating Urban Heat & Enhancing Cooling Strategies through Deep Learning",
       "focus": "Spatial Analytics, PyTorch PINNs, Machine Learning & Interactive GIS Map",
-      "summary": "Analyzes 1,661 250 m locations in Ahmedabad using satellite surface temperature, vegetation, and building density to map urban heat vulnerability and test cool/green roof + urban tree scenarios.",
+      "summary": "Analyzes 1,661 1 km grid locations in Ahmedabad (1,570.08 km²) using satellite surface temperature, vegetation, and building density to map urban heat vulnerability and test cool/green roof + urban tree scenarios.",
       "findings": "Modeled combined interventions achieve up to -0.74 °C surface cooling; on 8 km spatial holdouts Ridge Regression (0.396 °C RMSE) slightly outperformed PINN (0.405 °C) and Random Forest (0.401 °C), while PINN physics regularization reduced PDE residual (0.748 vs. 0.962 MLP) and Moran's I stayed near zero (-0.006).",
       "limitations": "Research prototype using modeled environmental data rather than live weather sensors.",
       "liveUrl": "https://krushilmodi.netlify.app/demos/urban-heat/",

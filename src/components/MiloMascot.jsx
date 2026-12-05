@@ -112,12 +112,12 @@ export default function MiloMascot({ mood = "happy", size = 38, className = "" }
           <path d="M36.2 31.5 Q39.5 28.5 42.8 31.5" stroke="#18344E" strokeWidth="2.2" strokeLinecap="round" />
         </>
       ) : (
-        <>
+        <g className="milo-eye-blink">
           <circle cx="24.5" cy={mood === "thinking" ? 29.8 : 31} r="2.7" fill="#18344E" />
           <circle cx="25.4" cy={mood === "thinking" ? 28.9 : 30.1} r="0.95" fill="#FFFFFF" />
           <circle cx="39.5" cy={mood === "thinking" ? 29.8 : 31} r="2.7" fill="#18344E" />
           <circle cx="40.4" cy={mood === "thinking" ? 28.9 : 30.1} r="0.95" fill="#FFFFFF" />
-        </>
+        </g>
       )}
 
       {/* Brows for nuanced moods */}

@@ -1,19 +1,15 @@
-import { ArrowDownRight, Download, FileText, Mail } from "lucide-react";
+import { ArrowDownRight, FileText, Mail } from "lucide-react";
 import { FiGithub, FiLinkedin } from "react-icons/fi";
 import profile256 from "../assets/profile-256.webp";
 import profile512 from "../assets/profile-512.webp";
-import {
-  PROFILE,
-  RESUME_DOWNLOAD_URL,
-  RESUME_FILENAME,
-  RESUME_VIEW_URL,
-} from "../data/portfolioData";
+import { PROFILE, RESUME_VIEW_URL } from "../data/portfolioData";
+import MiloMascot from "./MiloMascot";
 
-export default function Hero() {
+export default function Hero({ onOpenMilo }) {
   return (
     <section
       id="home"
-      className="relative hero-mountain min-h-[calc(100svh-1rem)] lg:min-h-[88vh] flex items-center overflow-hidden pt-20 pb-14 lg:pt-24 lg:pb-16"
+      className="relative hero-mountain min-h-[calc(100svh-1rem)] lg:min-h-[86vh] flex items-center overflow-hidden pt-20 pb-12 lg:pt-24 lg:pb-16"
     >
       {/* Atmospheric transition veil preserving mountain clarity & text contrast */}
       <div
@@ -35,7 +31,7 @@ export default function Hero() {
             </div>
 
             <div className="space-y-2">
-              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-strong)]">
+              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-strong)]">
                 {PROFILE.identityLine}
               </p>
 
@@ -52,17 +48,7 @@ export default function Hero() {
               {PROFILE.heroIntro}
             </p>
 
-            {/* Supporting Academic Detail (placed neatly in intro block, never beneath portrait) */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
-              <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold bg-[var(--accent-soft)] border border-[var(--border-subtle)] text-[var(--accent-strong)]">
-                {PROFILE.academicBadge}
-              </span>
-              <span className="text-xs font-medium text-[var(--text-muted)]">
-                {PROFILE.location}
-              </span>
-            </div>
-
-            {/* Primary & Supporting Actions */}
+            {/* Primary Actions */}
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 pt-1">
               <a href="#projects" className="btn-primary text-xs sm:text-sm py-2.5 px-5">
                 <span>Explore My Work</span>
@@ -80,16 +66,8 @@ export default function Hero() {
               </a>
             </div>
 
+            {/* Secondary Actions: GitHub, LinkedIn, Contact, Meet Milo */}
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-0.5">
-              <a
-                href={RESUME_DOWNLOAD_URL}
-                download={RESUME_FILENAME}
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium glass-surface text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
-              >
-                <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Download Resume</span>
-              </a>
-
               <a
                 href={PROFILE.github}
                 target="_blank"
@@ -117,35 +95,38 @@ export default function Hero() {
                 className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium glass-surface text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
               >
                 <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Contact Me</span>
+                <span>Contact</span>
               </a>
+
+              <button
+                type="button"
+                onClick={onOpenMilo}
+                className="inline-flex items-center gap-1.5 rounded-full pl-2 pr-3 py-1 text-xs font-semibold glass-surface text-[var(--accent-strong)] hover:border-[var(--accent)] transition"
+              >
+                <MiloMascot mood="happy" size={20} />
+                <span>Meet Milo</span>
+              </button>
             </div>
           </div>
 
           {/* Right Column / Compact Mobile Top — Pure Circular Fluid Glass Portrait */}
           <div className="lg:col-span-5 flex flex-col items-center lg:items-end justify-center shrink-0">
-            <div className="flex flex-col items-center gap-3">
-              <div className="portrait-halo ambient-float w-28 h-28 sm:w-36 sm:h-36 lg:w-[292px] lg:h-[292px]">
-                <div className="portrait-inner-ring w-full h-full">
-                  <img
-                    src={profile512}
-                    srcSet={`${profile256} 256w, ${profile512} 512w`}
-                    sizes="(max-width: 639px) 112px, (max-width: 1023px) 144px, 292px"
-                    alt="Circular portrait of Krushil Modi"
-                    width="512"
-                    height="512"
-                    loading="eager"
-                    decoding="async"
-                    fetchPriority="high"
-                    className="w-full h-full object-cover object-[52%_20%] select-none"
-                  />
-                  <div className="portrait-sheen" aria-hidden="true" />
-                </div>
+            <div className="portrait-halo ambient-float w-28 h-28 sm:w-36 sm:h-36 lg:w-[292px] lg:h-[292px]">
+              <div className="portrait-inner-ring w-full h-full">
+                <img
+                  src={profile512}
+                  srcSet={`${profile256} 256w, ${profile512} 512w`}
+                  sizes="(max-width: 639px) 112px, (max-width: 1023px) 144px, 292px"
+                  alt="Circular portrait of Krushil Modi"
+                  width="512"
+                  height="512"
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  className="w-full h-full object-cover object-[52%_20%] select-none"
+                />
+                <div className="portrait-sheen" aria-hidden="true" />
               </div>
-
-              <p className="inline-flex items-center rounded-full px-3.5 py-1 text-[11px] font-medium glass-surface text-[var(--text-secondary)] tracking-wide">
-                {PROFILE.portraitTagline}
-              </p>
             </div>
           </div>
         </div>

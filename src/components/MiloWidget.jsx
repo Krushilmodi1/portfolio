@@ -197,6 +197,7 @@ export default function MiloWidget({
   onClose,
   onTriggerAction,
   actionLabels,
+  hideLauncher = false,
 }) {
   const getInitialGreeting = () =>
     typeof window !== "undefined" && window.innerWidth < 500
@@ -220,6 +221,7 @@ export default function MiloWidget({
   const [copiedId, setCopiedId] = useState(null);
   const [lastQuestion, setLastQuestion] = useState("");
   const [keyboardOffset, setKeyboardOffset] = useState(0);
+  const [modeStatus, setModeStatus] = useState("standby");
 
   const listRef = useRef(null);
   const inputRef = useRef(null);
@@ -315,6 +317,7 @@ export default function MiloWidget({
       });
       if (convGenRef.current !== myGen) return;
       setMood(reply.mood || "happy");
+      setModeStatus(reply.provider || "verified-knowledge");
       setMessages((prev) => [
         ...prev,
         {
@@ -323,6 +326,7 @@ export default function MiloWidget({
           text: reply.answer,
           mood: reply.mood || "happy",
           actions: reply.actions || [],
+          provider: reply.provider,
           canRetry: Boolean(reply.canRetry),
         },
       ]);
@@ -375,8 +379,8 @@ export default function MiloWidget({
 
   return (
     <>
-      {/* Dedicated Fluid Glass Milo Launcher on Desktop */}
-      {!open && (
+      {/* Dedicated Fluid Glass Milo Launcher on Desktop (skipped when inline launcher renders in App) */}
+      {!open && !hideLauncher && (
         <button
           type="button"
           onClick={onOpen}
@@ -442,7 +446,11 @@ export default function MiloWidget({
                 <div className="text-[11px] text-[var(--text-muted)] truncate">
                   {loading
                     ? "Thinking & checking verified info..."
-                    : "Portfolio Guide · Live Weather & Time · Data/AI Q&A"}
+                    : modeStatus.startsWith("gemini")
+                      ? "Full AI Mode (Gemini) · Live Weather & Portfolio"
+                      : modeStatus === "key-not-configured"
+                        ? "Limited Mode (Verified Portfolio + Open-Meteo)"
+                        : "Portfolio Guide · Open-Meteo Weather & Time"}
                 </div>
               </div>
             </div>

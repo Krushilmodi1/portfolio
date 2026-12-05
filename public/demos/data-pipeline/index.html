@@ -3,124 +3,111 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Data Processing &amp; Analysis Pipeline | Krushil Modi</title>
-  <meta name="description" content="Plain-English interactive explorer showing how 1,661 spatial grid records are collected, checked, cleaned, stored in SQLite tables, verified, and visualized." />
+  <title>Data Processing &amp; Quality Pipeline — SQLite Warehouse Console | Krushil Modi</title>
+  <meta name="description" content="Plain-English interactive engineering console showing how 1,661 1 km spatial grid records are collected, checked, cleaned, stored in SQLite tables, verified, and visualized." />
   <script>
     (function () {
       try {
-        var pref = localStorage.getItem("krushil_theme_pref") || "system";
+        var pref = localStorage.getItem("pipeline_theme") || "dark";
         var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
         var dark = pref === "dark" || (pref === "system" && sysDark);
         document.documentElement.classList.toggle("dark", dark);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
       } catch (e) {
         document.documentElement.classList.add("dark");
-        document.documentElement.dataset.theme = "dark";
       }
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg-base: #f3f7fc;
-      --bg-card: rgba(255, 255, 255, 0.78);
-      --bg-soft: rgba(231, 239, 248, 0.85);
-      --border: rgba(20, 48, 76, 0.14);
-      --specular: rgba(255, 255, 255, 0.92);
-      --text: #0f2133;
-      --text-sec: #3b536b;
-      --accent: #1d5d8c;
-      --accent-soft: rgba(29, 93, 140, 0.10);
-      --green: #059669;
-      --amber: #d97706;
-      --shadow: 0 20px 42px -22px rgba(15, 38, 66, 0.18);
+      --bg-base: #f6f8fa;
+      --bg-card: #ffffff;
+      --bg-soft: #eef2f6;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --text-sec: #57606a;
+      --accent: #0969da;
+      --accent-soft: rgba(9, 105, 218, 0.09);
+      --green: #1a7f37;
+      --amber: #9a6700;
+      --shadow: 0 2px 8px -3px rgba(31, 35, 40, 0.08);
     }
     html.dark {
-      --bg-base: #080d16;
-      --bg-card: rgba(15, 25, 40, 0.72);
-      --bg-soft: rgba(22, 36, 56, 0.82);
-      --border: rgba(176, 214, 244, 0.16);
-      --specular: rgba(226, 242, 255, 0.14);
-      --text: #f1f6fb;
-      --text-sec: #b8cae0;
-      --accent: #7fc3ef;
-      --accent-soft: rgba(127, 195, 239, 0.14);
-      --green: #34d399;
-      --amber: #fbbf24;
-      --shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.72);
+      --bg-base: #0d1117;
+      --bg-card: #161b22;
+      --bg-soft: #21262d;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-sec: #8b949e;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --green: #3fb950;
+      --amber: #d29922;
+      --shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.65);
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
-      background: radial-gradient(circle at top right, var(--accent-soft), transparent 45%), var(--bg-base);
+      background: var(--bg-base);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.55; overflow-x: clip;
     }
     header {
       position: sticky; top: 0; z-index: 40;
       background: var(--bg-card);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
       border-bottom: 1px solid var(--border);
     }
-    .header-inner {
-      max-width: 1200px; margin: 0 auto; padding: 12px 16px;
-      display: grid; gap: 10px;
-    }
+    .header-inner { max-width: 1200px; margin: 0 auto; padding: 12px 16px; display: grid; gap: 10px; }
     .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); display: block; }
-    h1 { margin: 2px 0 0; font-size: clamp(1rem, 2.3vw, 1.35rem); }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    h1 { margin: 2px 0 0; font-size: clamp(1rem, 2.3vw, 1.32rem); }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill-link, .theme-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px;
-      border-radius: 9999px; border: 1px solid var(--border); background: var(--bg-soft);
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 6px; border: 1px solid var(--border); background: var(--bg-soft);
       color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap;
-      box-shadow: inset 0 1px 0 var(--specular);
     }
     nav.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
     .tab-btn {
-      flex: 0 0 auto; border: 1px solid var(--border); background: transparent;
-      color: var(--text-sec); padding: 7px 13px; border-radius: 9999px;
-      font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 150ms ease;
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--bg-soft);
+      color: var(--text-sec); padding: 6px 12px; border-radius: 6px;
+      font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
-    .tab-btn[aria-selected="true"] {
-      background: var(--accent); color: #06101a; border-color: transparent;
-    }
+    .tab-btn[aria-selected="true"] { background: var(--accent); color: #091017; border-color: var(--accent); }
     html:not(.dark) .tab-btn[aria-selected="true"] { color: #ffffff; }
-    main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 52px; display: grid; gap: 18px; }
-    .panel-view { display: none; gap: 18px; }
+    main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 52px; display: grid; gap: 16px; }
+    .panel-view { display: none; gap: 16px; }
     .panel-view.active { display: grid; }
     .card {
       background: var(--bg-card);
-      backdrop-filter: blur(14px) saturate(145%);
-      -webkit-backdrop-filter: blur(14px) saturate(145%);
       border: 1px solid var(--border);
-      border-radius: 22px; padding: 20px;
-      box-shadow: var(--shadow), inset 0 1px 0 var(--specular); min-width: 0;
+      border-radius: 8px; padding: 20px;
+      box-shadow: var(--shadow); min-width: 0;
     }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
-    .kpi { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
-    .kpi-val { font-size: 1.45rem; font-weight: 700; }
+    .kpi { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 6px; padding: 14px; }
+    .kpi-val { font-size: 1.4rem; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .kpi-lbl { font-size: 12px; font-weight: 700; color: var(--accent); margin-top: 4px; }
     .kpi-sub { font-size: 11.5px; color: var(--text-sec); margin-top: 4px; }
-    .callout { border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; font-size: 13px; }
-    .what-shows { font-size: 12.5px; color: var(--text-sec); background: var(--bg-soft); border-radius: 12px; padding: 10px 12px; margin-top: 10px; border-left: 3px solid var(--accent); }
-    .pass-badge { display: inline-block; padding: 2px 9px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: rgba(5, 150, 105, 0.15); color: var(--green); }
+    .callout { border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 12px 14px; font-size: 13px; }
+    .what-shows { font-size: 12.5px; color: var(--text-sec); background: var(--bg-soft); border-radius: 6px; padding: 10px 12px; margin-top: 10px; border-left: 3px solid var(--accent); }
+    .pass-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; background: rgba(63, 185, 80, 0.16); color: var(--green); font-family: ui-monospace, monospace; }
     .chip-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chip-btn {
       border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-sec);
-      border-radius: 9999px; padding: 6px 13px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .chip-btn.active { background: var(--accent); color: #06101a; border-color: transparent; }
+    .chip-btn.active { background: var(--accent); color: #091017; border-color: var(--accent); }
     html:not(.dark) .chip-btn.active { color: #ffffff; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
     .table-scroll { overflow-x: auto; }
     .chart-wrap { position: relative; width: 100%; height: 270px; }
-    pre { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 14px; padding: 13px; overflow-x: auto; font-size: 12px; margin: 0; }
+    pre { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 6px; padding: 13px; overflow-x: auto; font-size: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     details summary { cursor: pointer; font-weight: 600; color: var(--accent); font-size: 13px; }
     .muted { color: var(--text-sec); font-size: 0.9rem; }
   </style>
@@ -130,8 +117,8 @@
     <div class="header-inner">
       <div class="top-bar">
         <div>
-          <span class="eyebrow">Data Processing &amp; Quality Explorer · Python &amp; SQLite Workflow</span>
-          <h1>From Raw Data to Useful Insights</h1>
+          <span class="eyebrow">DATA ENGINEERING DEMONSTRATION · PYTHON &amp; SQLITE QUALITY PIPELINE</span>
+          <h1>Data Processing &amp; Analysis Pipeline Console</h1>
         </div>
         <div class="actions">
           <a class="pill-link" href="/">&larr; Portfolio Home</a>
@@ -141,14 +128,14 @@
         </div>
       </div>
 
-      <nav class="tabs" role="tablist" aria-label="Data Pipeline Explorer Sections">
-        <button class="tab-btn" role="tab" aria-selected="true" data-tab="overview">1. Overview</button>
+      <nav class="tabs" role="tablist" aria-label="Data Pipeline Console Sections">
+        <button class="tab-btn" role="tab" aria-selected="true" data-tab="overview">1. Overview &amp; Flow</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="sources">2. Data Sources</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="cleaning">3. Data Cleaning</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="quality">4. Data Quality</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="explorer">5. Database Explorer</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="analysis">6. Analysis</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="technical">7. Technical Details</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="quality">4. Quality Tests</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="explorer">5. Database Tables</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="analysis">6. Analysis Charts</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="technical">7. SQL &amp; Code</button>
       </nav>
     </div>
   </header>
@@ -157,39 +144,41 @@
     <!-- 1. Overview -->
     <section class="panel-view active" id="tab-overview" role="tabpanel">
       <div class="card">
-        <h2 style="margin:0 0 8px;">What This Pipeline Does</h2>
+        <h2 style="margin:0 0 8px;">What This Engineering Demonstration Shows</h2>
         <div class="callout" style="margin-bottom:14px;">
-          <strong>What does ETL mean?</strong> ETL stands for <em>Extract, Transform, and Load</em> — taking raw datasets, checking them for errors and missing pieces, cleaning the numbers, and storing them in organized database tables ready for charts and research. <em>(Runs offline in Python to verify and summarize precomputed research data; not a live streaming server.)</em>
+          <strong>Batch ETL Demonstration:</strong> Built offline in Python (<code>pipelines/etl_warehouse_demo.py</code>) to ingest 1,661 verified urban spatial grid records, validate coordinates and indices, load 3 linked SQLite tables, and pass 5 automated unit tests before exporting safe precomputed JSON summaries. Not a live streaming server.
         </div>
         <div class="grid-4" id="kpiGrid"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 8px;">End-to-End 6-Step Process</h3>
-        <div class="grid-2" id="stageSummaryGrid"></div>
+        <h3 style="margin:0 0 6px;">Interactive 6-Stage Processing Sequence (Click a Stage)</h3>
+        <p class="muted" style="margin:0 0 12px;">Inspect the exact input, validation check, tool, and verified output at each step of the pipeline.</p>
+        <div class="chip-bar" id="stageFlowBar"></div>
+        <div id="stageDetailPanel" class="kpi"></div>
       </div>
     </section>
 
     <!-- 2. Data Sources -->
     <section class="panel-view" id="tab-sources" role="tabpanel">
       <div class="card">
-        <h2 style="margin:0 0 8px;">Understanding the Research Data Sources</h2>
+        <h2 style="margin:0 0 8px;">Isolated Research Data Sources</h2>
         <p class="muted" style="margin:0 0 14px;">
-          Location-based urban grid measurements and anonymous student survey datasets are kept strictly separate so unrelated data are never mixed together.
+          Spatial city grid measurements and anonymous student survey datasets are kept strictly separate so unrelated projects are never mixed.
         </p>
         <div class="grid-2">
           <div class="kpi">
-            <div class="kpi-lbl">Source 1 · Location-Based Research Data (Primary ETL Input)</div>
-            <div class="kpi-val" style="margin-top:4px;">1,661 Ahmedabad Grid Locations</div>
+            <div class="kpi-lbl">Source 1 · Urban Spatial Grid Input (ETL Warehouse Source)</div>
+            <div class="kpi-val" style="margin-top:4px;">1,661 Ahmedabad Grid Cells (1 km &times; 1 km)</div>
             <p class="kpi-sub">
-              Each 250 m spatial grid cell contains geographic coordinates, modeled daytime land surface temperature (°C), vegetation index (NDVI), built-up index (NDBI), building footprint density (%), vulnerability score (UHVI), and estimated cooling impacts. Processed directly by <code>etl_warehouse_demo.py</code>.
+              Each 1 km &times; 1 km grid cell covers Greater Ahmedabad (1,570.08 km&sup2;) with coordinates, modeled surface temperature (&deg;C), vegetation index (NDVI), built-up index (NDBI), building density (%), UHVI score, and cooling scenario estimates.
             </p>
           </div>
           <div class="kpi">
-            <div class="kpi-lbl">Source 2 · Survey Research Data (Analyzed Separately)</div>
+            <div class="kpi-lbl">Source 2 · Behavioral Survey Data (Kept Completely Separate)</div>
             <div class="kpi-val" style="margin-top:4px;">207 Student Survey Responses</div>
             <p class="kpi-sub">
-              Stored and analyzed in a dedicated behavioral research workflow (see the Short-Form Video Research Explorer) across five Likert subscales and GPA—kept completely isolated from the spatial SQLite warehouse so unrelated domains never overlap.
+              Analyzed independently inside the Short-Form Video research pipeline across 5 psychometric subscales and GPA—zero student records enter the spatial SQLite warehouse.
             </p>
           </div>
         </div>
@@ -199,9 +188,9 @@
     <!-- 3. Data Cleaning -->
     <section class="panel-view" id="tab-cleaning" role="tabpanel">
       <div class="card">
-        <h2 style="margin:0 0 8px;">Checking and Organizing Data (Before &amp; After)</h2>
+        <h2 style="margin:0 0 8px;">Cleaning &amp; Range Enforcement (Before &amp; After)</h2>
         <p class="muted" style="margin:0 0 14px;">
-          Every record passes through automatic cleanup and range rules before being saved into the warehouse.
+          Every spatial record passes schema checks and numeric bounds validation before entering the SQLite tables.
         </p>
         <div class="table-scroll">
           <table>
@@ -214,28 +203,28 @@
       </div>
     </section>
 
-    <!-- 4. Data Quality -->
+    <!-- 4. Quality Tests -->
     <section class="panel-view" id="tab-quality" role="tabpanel">
       <div class="card">
-        <h2 style="margin:0 0 8px;">Data Quality Results</h2>
+        <h2 style="margin:0 0 8px;">Automated Quality Assertions</h2>
         <p class="muted" style="margin:0 0 14px;">
-          Completed checks: <strong>5</strong> &middot; Passed: <strong>5</strong> &middot; Failed: <strong>0</strong> &mdash; verified directly by <code>python -m unittest pipelines/test_etl_pipeline.py</code>.
+          Completed assertions: <strong>5</strong> &middot; Passed: <strong>5</strong> &middot; Failed: <strong>0</strong> &mdash; verified via <code>python -m unittest pipelines/test_etl_pipeline.py</code>.
         </p>
         <div class="table-scroll">
           <table>
-            <thead><tr><th>Validation Check</th><th>Outcome</th><th>Verified Measurement &amp; Plain Meaning</th></tr></thead>
+            <thead><tr><th>Validation Check</th><th>Status</th><th>Verified Measurement &amp; Meaning</th></tr></thead>
             <tbody id="qaBody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- 5. Database Explorer (Safe Read-Only View) -->
+    <!-- 5. Database Tables -->
     <section class="panel-view" id="tab-explorer" role="tabpanel">
       <div class="card">
-        <h2 style="margin:0 0 6px;">Safe Read-Only Database Explorer</h2>
+        <h2 style="margin:0 0 6px;">Read-Only SQLite Warehouse Explorer</h2>
         <p class="muted" style="margin:0 0 12px;">
-          Select a database table or saved summary view to inspect its columns, integrity rules, and aggregated results (no raw student info or open query input exposed).
+          Inspect table columns, foreign-key constraints, and saved SQL summary views safely in your browser.
         </p>
         <div class="chip-bar" id="dbTabs">
           <button type="button" class="chip-btn active" data-db="dim_grid_cells">dim_grid_cells (Table)</button>
@@ -249,7 +238,7 @@
       </div>
     </section>
 
-    <!-- 6. Analysis -->
+    <!-- 6. Analysis Charts -->
     <section class="panel-view" id="tab-analysis" role="tabpanel">
       <div class="grid-2">
         <div class="card">
@@ -270,7 +259,7 @@
       </div>
     </section>
 
-    <!-- 7. Technical Details -->
+    <!-- 7. SQL & Code -->
     <section class="panel-view" id="tab-technical" role="tabpanel">
       <div class="card">
         <h2 style="margin:0 0 8px;">Expandable Implementation Notes &amp; SQL Schema</h2>
@@ -301,23 +290,48 @@
       const m = R.pipelineMeta;
 
       document.getElementById("kpiGrid").innerHTML = [
-        { v: m.recordsIngested.toLocaleString(), l: "Records Processed", s: "Raw urban spatial grid cells read" },
-        { v: "2 Distinct", l: "Research Sources", s: "Spatial grid & survey data kept separate" },
+        { v: m.recordsIngested.toLocaleString(), l: "Records Processed", s: "1 km × 1 km Ahmedabad spatial grid cells" },
+        { v: "2 Isolated", l: "Research Sources", s: "Spatial grid & survey data separated" },
         { v: "5 / 5 PASS", l: "Quality Checks", s: "Zero failed schema or range tests" },
         { v: "3 Tables · 2 Views", l: "Warehouse Outputs", s: "1,661 verified rows loaded cleanly" },
       ].map((x) => `<div class="kpi"><div class="kpi-val">${x.v}</div><div class="kpi-lbl">${x.l}</div><div class="kpi-sub">${x.s}</div></div>`).join("");
 
-      const stages = [
-        ["1. Collect Data", "Reads 1,661 raw spatial cell objects with required coordinate and temperature fields."],
-        ["2. Check Data", "Validates ID uniqueness, Ahmedabad coordinate box [22–24°N], and NDVI [-1, 1] limits."],
-        ["3. Clean Data", "Enforces non-negative building density, standard decimals, and clean priority tier text."],
-        ["4. Store Data", "Loads normalized records into 3 linked SQLite tables with foreign-key protection."],
-        ["5. Analyze Data", "Runs SQL summary views and checks exact counts using Python unittest assertions."],
-        ["6. Visualize Results", "Exports safe aggregate figures for interactive charts without raw file paths."],
+      const flowStages = [
+        { id: "collect", label: "1. Collect", tool: "Python JSON reader", input: "Raw spatial grid records (1,661 cells)", checks: "Verify required schema keys exist", output: "Raw Python records list" },
+        { id: "check", label: "2. Check", tool: "Validation contract", input: "Unchecked coordinates & spectral indices", checks: "Null PK check, duplicate cell_id check, city coordinate bounds", output: "0 nulls · 0 duplicates" },
+        { id: "clean", label: "3. Clean", tool: "Normalization helper", input: "Validated records", checks: "Clamp NDVI [-1, 1], LST [10, 60], non-negative density", output: "Clean decimal fields + priority tiers" },
+        { id: "store", label: "4. Store", tool: "SQLite3 + FK rules", input: "Normalized dictionaries", checks: "PRAGMA foreign_keys = ON + CHECK constraints", output: "dim_grid_cells + 2 fact tables" },
+        { id: "analyze", label: "5. Analyze", tool: "SQL Views + unittest", input: "3 linked SQLite tables", checks: "5 automated unittest integrity assertions", output: "vw_priority_tier_summary + stats" },
+        { id: "visualize", label: "6. Visualize", tool: "Static JS report export", input: "Precomputed SQL summary rows", checks: "No raw file paths or internal secrets exported", output: "Safe interactive charts & tables" },
       ];
-      document.getElementById("stageSummaryGrid").innerHTML = stages.map(([t, d]) =>
-        `<div class="kpi"><div class="kpi-lbl">${t}</div><p class="kpi-sub" style="margin:6px 0 0;font-size:13px;">${d}</p></div>`
+
+      function renderStageDetail(id) {
+        const s = flowStages.find((x) => x.id === id) || flowStages[0];
+        document.getElementById("stageDetailPanel").innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <strong style="font-size:1rem;color:var(--text);">${s.label}</strong>
+            <span class="pass-badge">${s.tool}</span>
+          </div>
+          <div class="grid-4" style="gap:10px;margin-top:6px;">
+            <div><div class="kpi-lbl">Input</div><div class="kpi-sub">${s.input}</div></div>
+            <div><div class="kpi-lbl">Checks Applied</div><div class="kpi-sub">${s.checks}</div></div>
+            <div><div class="kpi-lbl">Output Verified</div><div class="kpi-sub">${s.output}</div></div>
+            <div><div class="kpi-lbl">Mode</div><div class="kpi-sub">Offline batch script (verified)</div></div>
+          </div>
+        `;
+      }
+      const flowBar = document.getElementById("stageFlowBar");
+      flowBar.innerHTML = flowStages.map((s, idx) =>
+        `<button type="button" class="chip-btn ${idx === 0 ? "active" : ""}" data-stage="${s.id}">${s.label}</button>`
       ).join("");
+      renderStageDetail(flowStages[0].id);
+      flowBar.querySelectorAll(".chip-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          flowBar.querySelectorAll(".chip-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          renderStageDetail(b.dataset.stage);
+        });
+      });
 
       document.getElementById("cleaningBody").innerHTML = [
         ["Missing cell identifiers", "1,661 raw rows", `${m.nullKeysDropped} dropped`, "1,661 complete IDs"],
@@ -327,11 +341,11 @@
       ].map((r) => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
 
       const checkMeanings = {
-        "Primary Key Uniqueness (cell_id)": "Confirms no location appears more than once.",
-        "Foreign Key Referential Integrity": "Links every temperature and cooling row strictly to an existing cell.",
-        "Domain Coordinate Bounds (Ahmedabad)": "Verifies every point falls within the Greater Ahmedabad coordinate box.",
-        "Spectral NDVI Bounds": "Ensures satellite vegetation values remain physically valid (-1 to +1).",
-        "Non-Negative Building Density": "Guarantees no invalid negative structure percentages exist.",
+        "Primary Key Uniqueness (cell_id)": "Confirms no grid location appears more than once.",
+        "Foreign Key Referential Integrity": "Links every temperature and cooling row strictly to an existing grid cell.",
+        "Domain Coordinate Bounds (Ahmedabad)": "Verifies every point falls inside Greater Ahmedabad coordinates.",
+        "Spectral NDVI Bounds": "Ensures satellite vegetation values stay physically valid (-1 to +1).",
+        "Non-Negative Building Density": "Guarantees no invalid negative building percentages exist.",
       };
       document.getElementById("qaBody").innerHTML = R.qualityChecks.map((q) =>
         `<tr><td><strong>${q.check}</strong></td><td><span class="pass-badge">${q.status}</span></td><td>${q.detail} &mdash; ${checkMeanings[q.check] || ""}</td></tr>`
@@ -341,7 +355,7 @@
         dim_grid_cells: {
           desc: "<strong>dim_grid_cells</strong> — Dimension table storing cell_id (PK), latitude [22–24], longitude [71.5–73.5], city boundary flag, and heat priority tier.",
           html: () => `<table><thead><tr><th>Column Name</th><th>SQLite Type &amp; Rule</th><th>Purpose</th></tr></thead><tbody>
-            <tr><td><strong>cell_id</strong></td><td>TEXT PRIMARY KEY</td><td>Unique spatial grid cell ID</td></tr>
+            <tr><td><strong>cell_id</strong></td><td>TEXT PRIMARY KEY</td><td>Unique 1 km spatial grid cell ID</td></tr>
             <tr><td>latitude / longitude</td><td>REAL NOT NULL CHECK(...)</td><td>WGS84 city coordinate center</td></tr>
             <tr><td>priority_tier</td><td>TEXT NOT NULL</td><td>Assigned heat priority level (Tier 1–4)</td></tr>
           </tbody></table>`,
@@ -355,7 +369,7 @@
           </tbody></table>`,
         },
         fact_cooling_scenarios: {
-          desc: "<strong>fact_cooling_scenarios</strong> — Stores estimated surface cooling deltas (°C) for cool roofs, green roofs, urban trees, and combined mitigation per cell.",
+          desc: "<strong>fact_cooling_scenarios</strong> — Stores modeled surface cooling deltas (&deg;C) for cool roofs, green roofs, urban trees, and combined interventions per cell.",
           html: () => `<table><thead><tr><th>Column Name</th><th>SQLite Type &amp; Rule</th><th>Purpose</th></tr></thead><tbody>
             <tr><td><strong>cell_id</strong></td><td>TEXT PK FK -> dim_grid_cells</td><td>Foreign-key cell link</td></tr>
             <tr><td>dlst_cool_roof / green_roof / urban_trees</td><td>REAL NOT NULL</td><td>Single-strategy modeled cooling</td></tr>
@@ -364,13 +378,13 @@
         },
         vw_priority_tier_summary: {
           desc: "<strong>vw_priority_tier_summary</strong> — Saved SQL join aggregating all 1,661 cells by heat priority tier.",
-          html: () => `<table><thead><tr><th>Priority Tier</th><th>Cells</th><th>Mean LST (°C)</th><th>Max LST (°C)</th><th>Mean NDVI</th><th>Combined &Delta;LST</th></tr></thead><tbody>
-            ${R.tierSummary.map((r) => `<tr><td><strong>${r.priority_tier}</strong></td><td>${r.cell_count}</td><td>${r.mean_lst_c}</td><td>${r.max_lst_c}</td><td>${r.mean_ndvi}</td><td>${r.mean_combined_dlst} °C</td></tr>`).join("")}
+          html: () => `<table><thead><tr><th>Priority Tier</th><th>Cells</th><th>Mean LST (&deg;C)</th><th>Max LST (&deg;C)</th><th>Mean NDVI</th><th>Combined &Delta;LST</th></tr></thead><tbody>
+            ${R.tierSummary.map((r) => `<tr><td><strong>${r.priority_tier}</strong></td><td>${r.cell_count}</td><td>${r.mean_lst_c}</td><td>${r.max_lst_c}</td><td>${r.mean_ndvi}</td><td>${r.mean_combined_dlst} &deg;C</td></tr>`).join("")}
           </tbody></table>`,
         },
         vw_density_buckets: {
           desc: "<strong>Building Density Query</strong> — Groups all 1,661 cells by built structure percentage to compare surface warmth and green cover.",
-          html: () => `<table><thead><tr><th>Built Density Bucket</th><th>Cells</th><th>Avg LST (°C)</th><th>Avg NDVI</th></tr></thead><tbody>
+          html: () => `<table><thead><tr><th>Built Density Bucket</th><th>Cells</th><th>Avg LST (&deg;C)</th><th>Avg NDVI</th></tr></thead><tbody>
             ${R.densityBins.map((r) => `<tr><td><strong>${r.density_bucket}</strong></td><td>${r.cells}</td><td>${r.avg_lst}</td><td>${r.avg_ndvi}</td></tr>`).join("")}
           </tbody></table>`,
         },
@@ -395,17 +409,17 @@
       const charts = {};
       function drawCharts() {
         const dark = document.documentElement.classList.contains("dark");
-        const sec = dark ? "#b8cae0" : "#3b536b";
-        const grid = dark ? "rgba(127,195,239,0.14)" : "rgba(15,38,66,0.10)";
-        const accent = dark ? "#7fc3ef" : "#1d5d8c";
-        const green = dark ? "#34d399" : "#059669";
+        const sec = dark ? "#8b949e" : "#57606a";
+        const grid = dark ? "rgba(139,148,158,0.14)" : "rgba(31,35,40,0.08)";
+        const accent = dark ? "#38bdf8" : "#0969da";
+        const green = dark ? "#3fb950" : "#1a7f37";
 
         if (charts.tier) charts.tier.destroy();
         charts.tier = new Chart(document.getElementById("tierChart"), {
           type: "bar",
           data: {
             labels: R.tierSummary.map((r) => r.priority_tier.split(":")[0]),
-            datasets: [{ label: "Mean LST (°C)", data: R.tierSummary.map((r) => r.mean_lst_c), backgroundColor: accent, borderRadius: 8 }],
+            datasets: [{ label: "Mean LST (°C)", data: R.tierSummary.map((r) => r.mean_lst_c), backgroundColor: accent, borderRadius: 4 }],
           },
           options: {
             responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
@@ -418,7 +432,7 @@
           type: "bar",
           data: {
             labels: R.densityBins.map((d) => d.density_bucket.split(" (")[0]),
-            datasets: [{ label: "Avg LST (°C)", data: R.densityBins.map((d) => d.avg_lst), backgroundColor: green, borderRadius: 8 }],
+            datasets: [{ label: "Avg LST (°C)", data: R.densityBins.map((d) => d.avg_lst), backgroundColor: green, borderRadius: 4 }],
           },
           options: {
             responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
@@ -442,7 +456,7 @@
         const nextDark = !document.documentElement.classList.contains("dark");
         document.documentElement.classList.toggle("dark", nextDark);
         document.documentElement.dataset.theme = nextDark ? "dark" : "light";
-        try { localStorage.setItem("krushil_theme_pref", nextDark ? "dark" : "light"); } catch (e) {}
+        try { localStorage.setItem("pipeline_theme", nextDark ? "dark" : "light"); } catch (e) {}
         drawCharts();
       });
     })();

@@ -3,7 +3,7 @@
 **Live Website:** [https://krushilmodi.netlify.app/](https://krushilmodi.netlify.app/)  
 **Repository:** [https://github.com/Krushilmodi1/portfolio](https://github.com/Krushilmodi1/portfolio)
 
-Personal portfolio showcasing my work in **Data Analytics, Artificial Intelligence, Machine Learning, and Software Engineering**.
+Personal portfolio showcasing my work across **Data Engineering, Data Analytics, Data Science, Artificial Intelligence, and Machine Learning**.
 
 ---
 
@@ -28,8 +28,9 @@ Personal portfolio showcasing my work in **Data Analytics, Artificial Intelligen
 - **Hero, Recruiter Quick Overview & Dedicated Resume Section (`/resume/Krushil_Modi_Resume.pdf`)**: Identity, availability, structured recruiter brief, and direct **View Resume** / **Download PDF** controls backed by a hyperlinked 1-page PDF maintained via `scripts/update_resume_links.py` and `src/data/projectRegistry.json`.
 - **Selected Projects, Architecture Flows & Interactive Dashboards**:
   - **Mitigating Urban Heat & Enhancing Cooling Strategies through Deep Learning**: Case study (`/projects/urban-heat`) + staged live Leaflet & Chart.js dashboard (`/demos/urban-heat/`).
-  - **Impact of Short-Form Video Usage on Academic Performance**: Case study (`/projects/shortform-video`) + 6-tab anonymized Research Explorer (`/demos/shortform-video/`).
-  - **UPI FraudGuard — AI-Powered Fraud Detection Platform**: Case study (`/projects/upi-fraudguard`), live auth-gated Netlify + Render app (`https://upi-frauddetection.netlify.app/`), and public synthetic Risk Explorer (`/demos/upi-fraudguard/`).
+  - **Impact of Short-Form Video Usage on Academic Performance**: Case study (`/projects/shortform-video`) + anonymized academic Research Explorer (`/demos/shortform-video/`).
+  - **UPI FraudGuard — AI-Powered Fraud Detection Platform**: Case study (`/projects/upi-fraudguard`), live auth-gated Netlify + Render app (`https://upi-frauddetection.netlify.app/`), and public Fintech Risk Explorer (`/demos/upi-fraudguard/`).
+  - **Data Processing & Analysis Pipeline**: Interactive 6-stage workflow inside Projects + standalone SQLite Warehouse Console (`/demos/data-pipeline/`).
   - **Nestory — Real Estate Marketplace** & **CodeAlpha Python Tasks** (`/projects/:id`).
 - **Evidence-Based Capabilities & Verified Credentials**: Skills mapped directly to implemented repos and coursework, grouped credentials with verified Kaggle, Credly, Microsoft & LinkedIn, and Udemy links + inline certificate previews.
 - **GitHub Activity & Contact Form**: Asynchronous public GitHub profile integration with static offline fallback alongside an accessible Web3Forms contact form (`react-hot-toast` feedback, honeypot check, and validation).
@@ -67,7 +68,7 @@ npx vite preview --port 4173
 
 ## Performance, Accessibility & AI Configuration
 
-- **AI Assistant (`netlify/functions/assistant.js`)**: Supports generative Q&A via Google Gemini when `GEMINI_API_KEY` is configured as a Netlify server-side environment variable (never exposed in client code). Without an external key configured, `src/utils/assistantEngine.js` operates cleanly in a clearly labeled **Verified Knowledge Fallback** mode grounded in `src/data/assistantKnowledge.json`.
+- **Milo AI Companion (`netlify/functions/assistant.js`, `src/components/MiloWidget.jsx`, `src/utils/miloService.js`)**: Fluid Glass puppy guide supporting generative Q&A via Google Gemini when `GEMINI_API_KEY` is configured as a Netlify server-side environment variable (never exposed in client code), live Open-Meteo weather/time lookups, and clearly labeled Verified Portfolio Fallback mode.
 - **Adding Projects or Updating Resume Links**: Add entries in `src/data/projectRegistry.json`, run `python scripts/update_resume_links.py` to refresh PDF annotations while checking `0` text/pixel diff, and run `python pipelines/etl_warehouse_demo.py` + `python -m unittest discover -s pipelines` to verify the SQLite ETL demo.
 - **Optimization**: Only the active theme's responsive background WebP (`≤ 33 KB` desktop, `≤ 15 KB` mobile) loads initially; Search and AI Assistant dialogs are dynamically code-split (`React.lazy`).
 - **Privacy & Integrity**: Excludes personal phone numbers from public DOM and JSON-LD metadata and never exposes raw respondent records.

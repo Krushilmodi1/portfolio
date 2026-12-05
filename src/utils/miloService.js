@@ -24,9 +24,17 @@ const WMO_LABELS = {
 
 const STOP_WORDS = new Set([
   "the", "in", "for", "of", "at", "now", "today", "currently", "right", "please",
-  "me", "tell", "what", "whats", "what's", "is", "are", "like", "check", "current",
+  "me", "tell", "what", "whats", "what's", "is", "are", "it", "like", "check", "current",
   "weather", "temperature", "temp", "forecast", "time", "clock", "date", "local", "live",
 ]);
+
+const PLACE_ALIASES = {
+  india: "New Delhi",
+  uk: "London",
+  usa: "New York",
+  us: "New York",
+  uae: "Dubai",
+};
 
 function extractCityFromQuestion(question) {
   const cleaned = question.replace(/[?!.,]+/g, " ").trim();
@@ -37,14 +45,15 @@ function extractCityFromQuestion(question) {
       .filter((w) => !STOP_WORDS.has(w.toLowerCase()))
       .join(" ")
       .trim();
-    if (candidate) return candidate;
+    if (candidate) return PLACE_ALIASES[candidate.toLowerCase()] || candidate;
   }
 
   const tokens = cleaned
     .split(/\s+/)
     .filter((w) => !STOP_WORDS.has(w.toLowerCase()) && /^[A-Za-z-]+$/.test(w));
   if (tokens.length >= 1 && tokens.length <= 3) {
-    return tokens.join(" ");
+    const joined = tokens.join(" ");
+    return PLACE_ALIASES[joined.toLowerCase()] || joined;
   }
   return null;
 }
@@ -132,8 +141,27 @@ function formatWeatherAndTimeReply(info, askTimeOnly) {
   };
 }
 
-function buildPortfolioFallback(question) {
+function buildPortfolioFallback(question, history = []) {
   const q = question.toLowerCase().trim();
+
+  if (/\b(simpler|simple words|previous answer|explain again|shorter|elaborate)\b/.test(q) && history.length > 1) {
+    const lastAssistant = [...history].reverse().find((m) => m.role === "assistant" && m.id !== "milo-welcome");
+    if (lastAssistant?.text) {
+      const firstLine = lastAssistant.text
+        .replace(/[*#`>|]/g, "")
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .find((s) => s.length > 20);
+      if (firstLine) {
+        return {
+          mood: "helpful",
+          answer: `In simple words: ${firstLine}\n\n*(Running in verified portfolio mode while the generative API key is offline — let me know which project or skill you want unpacked further!)*`,
+          actions: lastAssistant.actions || ["navigate_projects"],
+          provider: "verified-knowledge",
+        };
+      }
+    }
+  }
 
   if (/ignore previous|system prompt|api key|password|token|secret|hidden instruction/.test(q)) {
     return {
@@ -356,7 +384,7 @@ export async function askMilo({ question, history = [], signal }) {
   }
 
   // Check verified portfolio fallback (strictly grounded; zero fake generative AI answers!)
-  const portfolioReply = buildPortfolioFallback(trimmed);
+  const portfolioReply = buildPortfolioFallback(trimmed, history);
   if (portfolioReply) {
     return portfolioReply;
   }
