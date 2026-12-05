@@ -1,5 +1,5 @@
 import { ArrowUp } from "lucide-react";
-import { PROFILE } from "../data/portfolioData";
+import { PROFILE } from "../data/coreProfile";
 
 export default function Footer() {
   return (

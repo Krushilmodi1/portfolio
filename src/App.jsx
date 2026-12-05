@@ -6,7 +6,7 @@ import Footer from "./components/Footer";
 import MiloMascot from "./components/MiloMascot";
 import DeferredSection from "./components/DeferredSection";
 import { unlockAllSections } from "./utils/sectionEvents";
-import { PROJECTS, RESUME_VIEW_URL } from "./data/portfolioData";
+import { PROJECT_SLUG_ROUTES, RESUME_VIEW_URL } from "./data/coreProfile";
 
 const Projects = lazy(() => import("./components/Projects"));
 const ResearchSection = lazy(() => import("./components/ResearchSection"));
@@ -47,9 +47,9 @@ function resolveTheme(pref) {
   return "dark";
 }
 
-function findProjectByPath(pathname) {
+function findRouteByPath(pathname) {
   const clean = pathname.replace(/\/+$/, "");
-  return PROJECTS.find((p) => `/projects/${p.slug}` === clean || p.slug === clean) || null;
+  return PROJECT_SLUG_ROUTES.find((p) => `/projects/${p.slug}` === clean || p.slug === clean) || null;
 }
 
 export default function App() {
@@ -86,8 +86,8 @@ export default function App() {
     return new URLSearchParams(window.location.search).get("open") === "assistant";
   });
 
-  const [routeProject, setRouteProject] = useState(() =>
-    typeof window !== "undefined" ? findProjectByPath(window.location.pathname) : null,
+  const [routeInfo, setRouteInfo] = useState(() =>
+    typeof window !== "undefined" ? findRouteByPath(window.location.pathname) : null,
   );
 
   const openMilo = useCallback(() => {
@@ -97,7 +97,7 @@ export default function App() {
 
   useEffect(() => {
     const onPopState = () => {
-      setRouteProject(findProjectByPath(window.location.pathname));
+      setRouteInfo(findRouteByPath(window.location.pathname));
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -119,12 +119,12 @@ export default function App() {
   }, [miloOpen]);
 
   useEffect(() => {
-    if (routeProject) {
-      document.title = `${routeProject.title} | Krushil Modi`;
+    if (routeInfo) {
+      document.title = `${routeInfo.title} | Krushil Modi`;
     } else {
       document.title = "Krushil Modi | Data Engineering, Analytics, Data Science & AI";
     }
-  }, [routeProject]);
+  }, [routeInfo]);
 
   // Sync theme, accent tint, and reduced transparency
   useEffect(() => {
@@ -152,9 +152,9 @@ export default function App() {
     return () => mq.removeEventListener("change", listener);
   }, [themePref, accent, reducedFx]);
 
-  // Reveal sections smoothly on scroll (including lazily mounted sections)
+  // Reveal sections smoothly on scroll without expensive global DOM mutation observers
   useEffect(() => {
-    if (routeProject) return undefined;
+    if (routeInfo) return undefined;
     const observed = new WeakSet();
     const revealObserver = new IntersectionObserver(
       (entries) => {
@@ -178,30 +178,25 @@ export default function App() {
     };
 
     scanReveals();
-    const rootMain = document.getElementById("main-content");
-    const domObserver = rootMain
-      ? new MutationObserver(scanReveals)
-      : null;
-    domObserver?.observe(rootMain, { childList: true, subtree: true });
-
+    window.addEventListener("portfolio:section-mounted", scanReveals);
     return () => {
       revealObserver.disconnect();
-      domObserver?.disconnect();
+      window.removeEventListener("portfolio:section-mounted", scanReveals);
     };
-  }, [routeProject]);
+  }, [routeInfo]);
 
   const openCaseStudy = useCallback((project) => {
     if (!project?.slug) return;
     const nextPath = project.slug.startsWith("/") ? project.slug : `/projects/${project.slug}`;
     window.history.pushState({}, "", nextPath);
-    setRouteProject(project);
+    setRouteInfo({ slug: project.slug, title: project.title });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   const openCaseStudyBySlug = useCallback(
     (slug) => {
-      const proj = PROJECTS.find((p) => p.slug === slug || `/projects/${p.slug}` === slug);
-      if (proj) openCaseStudy(proj);
+      const route = PROJECT_SLUG_ROUTES.find((p) => p.slug === slug || `/projects/${p.slug}` === slug);
+      if (route) openCaseStudy(route);
     },
     [openCaseStudy],
   );
@@ -222,9 +217,9 @@ export default function App() {
         }
       };
 
-      if (routeProject) {
+      if (routeInfo) {
         window.history.pushState({}, "", "/");
-        setRouteProject(null);
+        setRouteInfo(null);
         if (sectionId === "home") {
           setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 80);
         } else {
@@ -240,7 +235,7 @@ export default function App() {
         scrollWhenReady(sectionId);
       }
     },
-    [routeProject],
+    [routeInfo],
   );
 
   const handleMiloAction = useCallback(
@@ -318,17 +313,17 @@ export default function App() {
         onSetAccent={setAccent}
         reducedFx={reducedFx}
         onToggleReducedFx={() => setReducedFx((v) => !v)}
-        isCaseStudy={Boolean(routeProject)}
+        isCaseStudy={Boolean(routeInfo)}
         onGoHome={navigateHomeSection}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenMilo={openMilo}
       />
 
       <main id="main-content" className="flex-1">
-        {routeProject ? (
+        {routeInfo ? (
           <Suspense fallback={<div className="min-h-screen" />}>
             <ProjectCaseStudyPage
-              project={routeProject}
+              projectSlug={routeInfo.slug}
               onBack={() => navigateHomeSection("projects")}
             />
           </Suspense>

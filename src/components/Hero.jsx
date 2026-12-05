@@ -3,7 +3,7 @@ import { ArrowDownRight, FileText, Github, Linkedin, Mail } from "lucide-react";
 import profile192 from "../assets/profile-192.webp";
 import profile256 from "../assets/profile-256.webp";
 import profile512 from "../assets/profile-512.webp";
-import { PROFILE, RESUME_VIEW_URL } from "../data/portfolioData";
+import { PROFILE, RESUME_VIEW_URL } from "../data/coreProfile";
 import MiloMascot from "./MiloMascot";
 
 export default function Hero({ onOpenMilo }) {

@@ -14,17 +14,17 @@ import MiloMascot from "./MiloMascot";
 import { askMilo } from "../utils/miloService";
 
 const DESKTOP_WELCOME =
-  "Hey there! I'm Milo, your little guide to Krushil's world. Ask me about his projects, skills, research or anything you're curious about!";
+  "Hey there! I'm Milo—part-time puppy, full-time brainiac. Ask me about Krushil's Data & AI work, live weather/time, coding, math, jokes, or chat in English, Hindi, or Gujarati!";
 const MOBILE_WELCOME =
-  "Hey! I'm Milo, your guide to Krushil's work, Data/AI topics, or live city weather!";
+  "Hey! I'm Milo—ask about Krushil's work, coding, jokes, or live city weather!";
 
 const SUGGESTED_PROMPTS = [
   "Who is Krushil Modi?",
   "Show strongest projects",
   "Weather in Ahmedabad",
-  "Time in London",
-  "Explain machine learning",
   "Tell me a joke",
+  "Explain machine learning",
+  "Hindi mein hello bolo!",
 ];
 
 function isSafeHref(url) {
@@ -447,10 +447,12 @@ export default function MiloWidget({
                   {loading
                     ? "Thinking & checking verified info..."
                     : modeStatus.startsWith("gemini")
-                      ? "Full AI Mode (Gemini) · Live Weather & Portfolio"
-                      : modeStatus === "key-not-configured"
-                        ? "Limited Mode (Verified Portfolio + Open-Meteo)"
-                        : "Portfolio Guide · Open-Meteo Weather & Time"}
+                      ? `Full AI Mode (${modeStatus}) · Live Tools`
+                      : modeStatus === "quota-reached"
+                        ? "Limited Mode (Free AI Quota Reached)"
+                        : modeStatus === "key-not-configured"
+                          ? "Limited Mode (Verified Portfolio + Open-Meteo)"
+                          : "Portfolio Guide · Open-Meteo Weather & Time"}
                 </div>
               </div>
             </div>

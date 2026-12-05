@@ -9,16 +9,21 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 
+import { PROJECTS } from "../data/portfolioData";
+
 const GROUP_SUMMARIES = [
   { label: "Low Usage Group (n = 41)", usageMean: "1.54", attentionFrag: "1.90", medianGpa: "~8.2 / 10" },
   { label: "Moderate Usage Group (n = 102)", usageMean: "2.82", attentionFrag: "2.84", medianGpa: "~7.2 / 10" },
   { label: "High Usage Group (n = 64)", usageMean: "3.96", attentionFrag: "3.65", medianGpa: "~5.7 / 10" },
 ];
 
-export default function ProjectCaseStudyPage({ project, onBack }) {
+export default function ProjectCaseStudyPage({ project: propProject, projectSlug, onBack }) {
+  const project = propProject || PROJECTS.find((p) => p.slug === projectSlug);
   const [usageIdx, setUsageIdx] = useState(1);
   const [showTech, setShowTech] = useState(false);
   const selectedGroup = GROUP_SUMMARIES[usageIdx];
+
+  if (!project) return null;
 
   const fiveQuestions = [
     { q: "1. What problem does this address?", a: project.whatProblem || project.problem },

@@ -1,5 +1,5 @@
 import { BarChart3, BrainCircuit, Database, Sparkles } from "lucide-react";
-import { PROFILE, RECRUITER_QUICK_VIEW } from "../data/portfolioData";
+import { PROFILE, RECRUITER_QUICK_VIEW } from "../data/coreProfile";
 
 const FOCUS_ICONS = [BarChart3, BrainCircuit, Database, Sparkles];
 

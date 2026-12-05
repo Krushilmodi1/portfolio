@@ -1,6 +1,13 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { SECTION_MOUNTED_EVENT, UNLOCK_SECTIONS_EVENT } from "../utils/sectionEvents";
 
+function LoadedNotifier({ id }) {
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(SECTION_MOUNTED_EVENT, { detail: id }));
+  }, [id]);
+  return null;
+}
+
 export default function DeferredSection({
   id,
   minHeight = "220px",
@@ -14,10 +21,7 @@ export default function DeferredSection({
   const hostRef = useRef(null);
 
   useEffect(() => {
-    if (mounted) {
-      window.dispatchEvent(new CustomEvent(SECTION_MOUNTED_EVENT, { detail: id }));
-      return undefined;
-    }
+    if (mounted) return undefined;
 
     const mountNow = () => setMounted(true);
     const el = hostRef.current;
@@ -60,6 +64,7 @@ export default function DeferredSection({
   return (
     <Suspense fallback={<div id={id} data-deferred="true" style={{ minHeight }} aria-hidden="true" />}>
       {children}
+      <LoadedNotifier id={id} />
     </Suspense>
   );
 }

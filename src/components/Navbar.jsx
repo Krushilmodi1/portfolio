@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   FileText,
   Home,
@@ -11,7 +11,7 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { RESUME_VIEW_URL } from "../data/portfolioData";
+import { RESUME_VIEW_URL } from "../data/coreProfile";
 import { unlockAllSections } from "../utils/sectionEvents";
 import MiloMascot from "./MiloMascot";
 
@@ -89,7 +89,7 @@ export default function Navbar({
   }, [isCaseStudy]);
 
   const updateIndicator = () => {
-    if (typeof window !== "undefined" && window.innerWidth < 1024) return;
+    if (typeof window !== "undefined" && !window.matchMedia("(min-width: 1024px)").matches) return;
     const track = navTrackRef.current;
     const btn = navBtnRefs.current[activeId];
     if (!track || !btn) return;
@@ -98,10 +98,13 @@ export default function Navbar({
     setPillStyle({ width, left, opacity: 1 });
   };
 
-  useLayoutEffect(() => {
+  useEffect(() => {
+    if (typeof window !== "undefined" && !window.matchMedia("(min-width: 1024px)").matches) {
+      return undefined;
+    }
     const raf = requestAnimationFrame(updateIndicator);
     const onResize = () => requestAnimationFrame(updateIndicator);
-    window.addEventListener("resize", onResize);
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);

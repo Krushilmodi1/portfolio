@@ -23,22 +23,27 @@ const WMO_LABELS = {
 };
 
 const STOP_WORDS = new Set([
-  "the", "in", "for", "of", "at", "now", "today", "currently", "right", "please",
+  "the", "in", "for", "of", "at", "now", "today", "tomorrow", "currently", "right", "please",
   "me", "tell", "what", "whats", "what's", "is", "are", "it", "like", "check", "current",
   "weather", "temperature", "temp", "forecast", "time", "clock", "date", "local", "live",
+  "mausam", "tapman", "samay", "waqt", "abhi", "ka", "ki", "ke", "mein", "me", "kya", "hai",
+  "havaman", "nu", "chhe", "kese", "aaj", "હવામાન", "તાપમાન", "સમય", "આજે", "કેવું", "છે", "નુ", "નું",
+  "मौसम", "तापमान", "समय", "आज", "क्या", "है", "का", "में", "अभी",
 ]);
 
 const PLACE_ALIASES = {
   india: "New Delhi",
+  bharat: "New Delhi",
   uk: "London",
   usa: "New York",
   us: "New York",
   uae: "Dubai",
+  amdavad: "Ahmedabad",
 };
 
-function extractCityFromQuestion(question) {
-  const cleaned = question.replace(/[?!.,]+/g, " ").trim();
-  const prepMatch = cleaned.match(/\b(?:in|at|for|of)\s+([A-Za-z][A-Za-z\s-]{1,40})$/i);
+function extractCityFromQuestion(question, history = []) {
+  const cleaned = question.replace(/[?!.,।]+/g, " ").trim();
+  const prepMatch = cleaned.match(/\b(?:in|at|for|of|from|mein|me|ka|nu|નું|માં)\s+([A-Za-z][A-Za-z\s-]{1,40})$/i);
   if (prepMatch?.[1]) {
     const candidate = prepMatch[1]
       .split(/\s+/)
@@ -54,6 +59,14 @@ function extractCityFromQuestion(question) {
   if (tokens.length >= 1 && tokens.length <= 3) {
     const joined = tokens.join(" ");
     return PLACE_ALIASES[joined.toLowerCase()] || joined;
+  }
+
+  if (/\b(there|tomorrow|aaj|kal|time too|local time)\b/i.test(cleaned) && Array.isArray(history)) {
+    for (let i = history.length - 1; i >= 0; i--) {
+      const text = String(history[i]?.text || "");
+      const locMatch = text.match(/\*\*([A-Z][A-Za-z\s-]+),\s*[A-Za-z\s-]+(?:,\s*[A-Za-z\s-]+)?\*\*/);
+      if (locMatch?.[1]) return locMatch[1].trim();
+    }
   }
   return null;
 }
@@ -195,7 +208,7 @@ function buildPortfolioFallback(question, history = []) {
 
   if (/\b(joke|funny|laugh|humor)\b/.test(q)) {
     return {
-      mood: "playful",
+      mood: "laughing",
       answer:
         "Why did the SQL query break up with the messy spreadsheet? Because it had way too many unjoined issues! Want to see how Krushil cleans messy data in his 6-stage pipeline?",
       actions: ["open_demo_pipeline"],
@@ -306,8 +319,8 @@ export async function askMilo({ question, history = [], signal }) {
   const qLower = trimmed.toLowerCase();
 
   // Check if live weather / time inquiry applies directly (runs cleanly everywhere, no secret needed)
-  const isWeatherQuery = /\b(weather|temperature|forecast|rain|sunny|climate outside)\b/.test(qLower);
-  const isTimeQuery = /\b(what(?:'s| is)?\s+(?:the\s+)?(?:current\s+)?time|local time|clock)\b/.test(qLower);
+  const isWeatherQuery = /(weather|temperature|forecast|rain|sunny|climate outside|mausam|tapman|havaman|હવામાન|તાપમાન|मौसम|तापमान)/i.test(qLower);
+  const isTimeQuery = /(what(?:'s| is)?\s+(?:the\s+)?(?:current\s+)?time|local time|clock|\bsamay\b|\bwaqt\b|સમય|समय)/i.test(qLower);
 
   let liveWeatherData = null;
   if (isWeatherQuery || isTimeQuery) {
@@ -321,7 +334,7 @@ export async function askMilo({ question, history = [], signal }) {
       };
     }
 
-    const city = extractCityFromQuestion(trimmed);
+    const city = extractCityFromQuestion(trimmed, history);
     if (!city) {
       return {
         mood: "curious",
@@ -340,6 +353,7 @@ export async function askMilo({ question, history = [], signal }) {
   }
 
   // Try genuine server-side Gemini + tool endpoint first
+  let quotaReached = false;
   try {
     const res = await fetch("/.netlify/functions/assistant", {
       method: "POST",
@@ -347,15 +361,18 @@ export async function askMilo({ question, history = [], signal }) {
       signal,
       body: JSON.stringify({
         question: trimmed,
-        history: history.slice(-8).map((m) => ({
+        history: history.slice(-10).map((m) => ({
           role: m.role === "assistant" ? "model" : "user",
-          text: String(m.text || "").slice(0, 600),
+          text: String(m.text || "").slice(0, 700),
         })),
         liveWeather: liveWeatherData,
       }),
     });
 
     const data = await res.json().catch(() => null);
+    if (res.status === 429 || data?.quotaExhausted) {
+      quotaReached = true;
+    }
     if (res.ok && data?.answer && !data.fallback) {
       return {
         mood: data.mood || "happy",
@@ -389,11 +406,22 @@ export async function askMilo({ question, history = [], signal }) {
     return portfolioReply;
   }
 
+  if (quotaReached) {
+    return {
+      mood: "sleepy",
+      answer:
+        "Whew—my AI brain hit the temporary free-tier rate limit just now! Give me a quick breather and hit Retry, or ask me about **Krushil's projects, resume, or live Open-Meteo weather** right away.",
+      actions: ["navigate_projects", "open_resume_view"],
+      provider: "quota-reached",
+      canRetry: true,
+    };
+  }
+
   // Honest disclosure for general open-ended generative questions when GEMINI_API_KEY is not configured
   return {
     mood: "apologetic",
     answer:
-      "I'm currently running in **Portfolio & Live Weather/Time mode** because the server generative API key (`GEMINI_API_KEY`) hasn't been added on Netlify yet.\n\nRight now, without an API key, I can genuinely answer **anything about Krushil Modi's projects, research, skills, certificates, and resume**, or pull **live weather & local city time** via Open-Meteo! Once Krushil adds `GEMINI_API_KEY` in Netlify environment settings, I'll also chat freely on open-ended AI, Python, SQL, and ML topics.",
+      "I'm currently running in **Portfolio & Live Weather/Time mode** because the server generative API key (`GEMINI_API_KEY`) hasn't been added on Netlify yet.\n\nRight now, without an API key, I can genuinely answer **anything about Krushil Modi's projects, research, skills, certificates, and resume**, or pull **live weather & local city time** via Open-Meteo! Once Krushil adds `GEMINI_API_KEY` in Netlify environment settings, I'll also chat freely in English, Hindi, or Gujarati on open-ended AI, coding, math, and humor.",
     actions: ["navigate_projects", "open_resume_view", "navigate_contact"],
     provider: "key-not-configured",
     canRetry: true,
