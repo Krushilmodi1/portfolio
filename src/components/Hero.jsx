@@ -149,7 +149,7 @@ export default function Hero({ onOpenMilo }) {
                 <img
                   src={profile256}
                   srcSet={`${profile192} 192w, ${profile256} 256w, ${profile512} 512w`}
-                  sizes="(max-width: 639px) 112px, (max-width: 1023px) 144px, 292px"
+                  sizes="(max-width: 639px) 96px, (max-width: 1023px) 144px, 292px"
                   alt="Circular portrait of Krushil Modi"
                   width="512"
                   height="512"

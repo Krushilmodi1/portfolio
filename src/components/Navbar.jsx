@@ -137,8 +137,11 @@ export default function Navbar({
     unlockAllSections();
     const attempt = (tries = 0) => {
       const target = document.getElementById(id);
-      if (target && (!target.dataset.deferred || tries >= 20)) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      const pending = document.querySelectorAll('[data-deferred="true"]').length;
+      if (target && ((pending === 0 && !target.dataset.deferred) || tries >= 30)) {
+        requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
         return;
       }
       setTimeout(() => attempt(tries + 1), 60);

@@ -210,11 +210,14 @@ export default function App() {
     (sectionId = "home") => {
       const scrollWhenReady = (targetId, tries = 0) => {
         const el = document.getElementById(targetId);
-        if (el && (!el.dataset.deferred || tries >= 20)) {
-          el.scrollIntoView({ behavior: "smooth" });
+        const pending = document.querySelectorAll('[data-deferred="true"]').length;
+        if (el && ((pending === 0 && !el.dataset.deferred) || tries >= 30)) {
+          requestAnimationFrame(() => {
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
           return;
         }
-        if (tries < 25) {
+        if (tries < 35) {
           setTimeout(() => scrollWhenReady(targetId, tries + 1), 60);
         }
       };
