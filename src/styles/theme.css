@@ -120,6 +120,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
   background-color: var(--bg-base);
   color: var(--text-primary);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -345,12 +346,10 @@ h1, h2, h3, h4 {
   transform: scale(0.96);
 }
 
-/* Progressive scroll reveal & content-visibility optimization */
+/* Progressive scroll reveal */
 .reveal {
   opacity: 0;
   transform: translateY(14px);
-  content-visibility: auto;
-  contain-intrinsic-size: auto 540px;
   transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
               transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
