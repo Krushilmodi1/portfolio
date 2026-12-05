@@ -40,6 +40,7 @@ export default function ContactSection() {
   const [submitError, setSubmitError] = useState("");
   const lastSubmitTsRef = useRef(0);
   const lastPayloadHashRef = useRef("");
+  const inFlightRef = useRef(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -69,7 +70,7 @@ export default function ContactSection() {
   };
 
   const submitForm = async () => {
-    if (sending) return;
+    if (inFlightRef.current || sending) return;
 
     // Silent honeypot discard for automated bots
     if (formData.botcheck) return;
@@ -90,11 +91,12 @@ export default function ContactSection() {
     // Prevent rapid duplicate submissions on double-clicks / retries
     const now = Date.now();
     const signature = `${cleanName}|${cleanEmail}|${cleanSubject}|${cleanMsg}`;
-    if (now - lastSubmitTsRef.current < 8000 && signature === lastPayloadHashRef.current) {
-      toast("Your previous submission is already being processed.");
+    if (now - lastSubmitTsRef.current < 10000 && signature === lastPayloadHashRef.current) {
+      toast("Your message was already submitted.");
       return;
     }
 
+    inFlightRef.current = true;
     setSending(true);
     setSubmitError("");
 
@@ -120,25 +122,6 @@ export default function ContactSection() {
         throw new Error(result?.message || "Form submission was not accepted.");
       }
 
-      // Non-blocking mirror into Netlify Forms dashboard when available
-      try {
-        const netlifyBody = new URLSearchParams({
-          "form-name": "portfolio-contact",
-          name: cleanName,
-          email: cleanEmail,
-          company: cleanCompany,
-          subject: cleanSubject,
-          message: cleanMsg,
-        });
-        fetch("/", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: netlifyBody.toString(),
-        }).catch(() => {});
-      } catch {
-        // Optional secondary copy ignored safely
-      }
-
       lastSubmitTsRef.current = now;
       lastPayloadHashRef.current = signature;
       setSent(true);
@@ -151,6 +134,7 @@ export default function ContactSection() {
       setSubmitError(failureText);
       toast.error(failureText);
     } finally {
+      inFlightRef.current = false;
       setSending(false);
     }
   };
