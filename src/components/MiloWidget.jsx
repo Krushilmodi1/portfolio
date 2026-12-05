@@ -158,6 +158,18 @@ function SafeMarkdown({ content }) {
       continue;
     }
 
+    // Markdown headings
+    const headingMatch = line.match(/^\s*#{1,4}\s+(.+)$/);
+    if (headingMatch) {
+      blocks.push(
+        <div key={k++} className="font-bold text-[var(--text-primary)] pt-1.5 text-[12.5px] sm:text-[13px]">
+          {renderInlineMarkdown(headingMatch[1])}
+        </div>,
+      );
+      i++;
+      continue;
+    }
+
     // Unordered list
     if (/^\s*[-*]\s+/.test(line)) {
       const items = [];
@@ -171,6 +183,23 @@ function SafeMarkdown({ content }) {
             <li key={idx}>{renderInlineMarkdown(it)}</li>
           ))}
         </ul>,
+      );
+      continue;
+    }
+
+    // Ordered list
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^\s*\d+\.\s+/, ""));
+        i++;
+      }
+      blocks.push(
+        <ol key={k++} className="list-decimal pl-4 space-y-1 my-1">
+          {items.map((it, idx) => (
+            <li key={idx}>{renderInlineMarkdown(it)}</li>
+          ))}
+        </ol>,
       );
       continue;
     }
