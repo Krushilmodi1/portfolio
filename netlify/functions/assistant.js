@@ -90,7 +90,31 @@ const WEATHER_STOP_WORDS = new Set([
   "मौसम", "तापमान", "समय", "आज", "क्या", "है", "का", "में", "अभी",
 ]);
 
+const NON_ASCII_CITY_STEMS = [
+  ["અમદાવાદ", "Ahmedabad"],
+  ["સુરત", "Surat"],
+  ["વડોદરા", "Vadodara"],
+  ["રાજકોટ", "Rajkot"],
+  ["ગાંધીનગર", "Gandhinagar"],
+  ["મુંબઈ", "Mumbai"],
+  ["દિલ્હી", "New Delhi"],
+  ["બેંગલોર", "Bengaluru"],
+  ["લંડન", "London"],
+  ["અમેરિકા", "New York"],
+  ["अहमदाबाद", "Ahmedabad"],
+  ["सूरत", "Surat"],
+  ["वडोदरा", "Vadodara"],
+  ["राजकोट", "Rajkot"],
+  ["मुंबई", "Mumbai"],
+  ["दिल्ली", "New Delhi"],
+  ["बेंगलुरु", "Bengaluru"],
+  ["लंदन", "London"],
+];
+
 function extractCityQuery(rawQuestion, history = []) {
+  for (const [stem, canonical] of NON_ASCII_CITY_STEMS) {
+    if (rawQuestion.includes(stem)) return canonical;
+  }
   const cleaned = rawQuestion.replace(/[?!.,।]+/g, " ").trim();
   const prepMatch = cleaned.match(/\b(?:in|at|for|of|from|mein|me|ka|nu|નું|માં)\s+([A-Za-z][A-Za-z\s-]{1,35})$/i);
   if (prepMatch?.[1]) {

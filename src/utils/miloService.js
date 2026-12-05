@@ -41,7 +41,31 @@ const PLACE_ALIASES = {
   amdavad: "Ahmedabad",
 };
 
+const NON_ASCII_CITY_STEMS = [
+  ["અમદાવાદ", "Ahmedabad"],
+  ["સુરત", "Surat"],
+  ["વડોદરા", "Vadodara"],
+  ["રાજકોટ", "Rajkot"],
+  ["ગાંધીનગર", "Gandhinagar"],
+  ["મુંબઈ", "Mumbai"],
+  ["દિલ્હી", "New Delhi"],
+  ["બેંગલોર", "Bengaluru"],
+  ["લંડન", "London"],
+  ["અમેરિકા", "New York"],
+  ["अहमदाबाद", "Ahmedabad"],
+  ["सूरत", "Surat"],
+  ["वडोदरा", "Vadodara"],
+  ["राजकोट", "Rajkot"],
+  ["मुंबई", "Mumbai"],
+  ["दिल्ली", "New Delhi"],
+  ["बेंगलुरु", "Bengaluru"],
+  ["लंदन", "London"],
+];
+
 function extractCityFromQuestion(question, history = []) {
+  for (const [stem, canonical] of NON_ASCII_CITY_STEMS) {
+    if (question.includes(stem)) return canonical;
+  }
   const cleaned = question.replace(/[?!.,।]+/g, " ").trim();
   const prepMatch = cleaned.match(/\b(?:in|at|for|of|from|mein|me|ka|nu|નું|માં)\s+([A-Za-z][A-Za-z\s-]{1,40})$/i);
   if (prepMatch?.[1]) {
@@ -323,33 +347,34 @@ export async function askMilo({ question, history = [], signal }) {
   const isTimeQuery = /(what(?:'s| is)?\s+(?:the\s+)?(?:current\s+)?time|local time|clock|\bsamay\b|\bwaqt\b|સમય|समय)/i.test(qLower);
 
   let liveWeatherData = null;
+  let explicitLocationAsk = false;
+  let missingCity = false;
   if (isWeatherQuery || isTimeQuery) {
     if (/\b(here|my location|where i am)\b/.test(qLower)) {
-      return {
-        mood: "curious",
-        answer:
-          "Planning an outing or checking outside? Tell me which **city** you want to check (for example, *Ahmedabad* or *London*) and I'll look up live weather and local time—I never collect your location silently.",
-        actions: [],
-        provider: "location-clarification",
-      };
+      explicitLocationAsk = true;
+    } else {
+      const city = extractCityFromQuestion(trimmed, history);
+      if (!city) {
+        missingCity = true;
+      } else {
+        try {
+          liveWeatherData = await fetchLiveWeatherAndTime(city, signal);
+        } catch (err) {
+          if (err?.name === "AbortError") throw err;
+        }
+      }
     }
+  }
 
-    const city = extractCityFromQuestion(trimmed, history);
-    if (!city) {
-      return {
-        mood: "curious",
-        answer:
-          "I'd love to check live weather or local time! Tell me a city name—like **\"What is the weather in Ahmedabad?\"** or **\"What is the time in London?\"**",
-        actions: [],
-        provider: "location-clarification",
-      };
-    }
-
-    try {
-      liveWeatherData = await fetchLiveWeatherAndTime(city, signal);
-    } catch (err) {
-      if (err?.name === "AbortError") throw err;
-    }
+  // Always let genuine Gemini AI respond first unless user asked about silent device geolocation
+  if (explicitLocationAsk) {
+    return {
+      mood: "curious",
+      answer:
+        "Planning an outing or checking outside? Tell me which **city** you want to check (for example, *Ahmedabad* or *London*) and I'll look up live weather and local time—I never collect your location silently.",
+      actions: [],
+      provider: "location-clarification",
+    };
   }
 
   // Try genuine server-side Gemini + tool endpoint first
@@ -388,6 +413,15 @@ export async function askMilo({ question, history = [], signal }) {
   // If live Open-Meteo resolved above cleanly, return real live reading even when LLM key is absent!
   if (liveWeatherData) {
     return formatWeatherAndTimeReply(liveWeatherData, isTimeQuery && !isWeatherQuery);
+  }
+  if (missingCity) {
+    return {
+      mood: "curious",
+      answer:
+        "I'd love to check live weather or local time! Tell me a city name—like **\"What is the weather in Ahmedabad?\"** or **\"What is the time in London?\"**",
+      actions: [],
+      provider: "location-clarification",
+    };
   }
   if (isWeatherQuery || isTimeQuery) {
     return {
