@@ -286,7 +286,7 @@ function buildPortfolioFallback(question, history = []) {
     return {
       mood: "successful",
       answer:
-        "You can view Krushil Modi's approved 1-page interactive resume (`Krushil_Modi_Resume.pdf`) directly in a new tab with clickable project and certificate links.",
+        "You can view Krushil Modi's 1-page interactive resume (`Krushil_Modi_Resume.pdf`) directly in a new tab with clickable project and certificate links.",
       actions: ["open_resume_view", "navigate_contact"],
       provider: "verified-knowledge",
     };

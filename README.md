@@ -25,11 +25,11 @@ Personal portfolio showcasing my work across **Data Engineering, Data Analytics,
 
 ## Sections & Key Features
 
-- **Hero, Recruiter Quick Overview & Dedicated Resume Section (`/resume/Krushil_Modi_Resume.pdf`)**: Identity, availability, structured recruiter brief, and direct **View Resume** / **Download PDF** controls backed by a hyperlinked 1-page PDF maintained via `scripts/update_resume_links.py` and `src/data/projectRegistry.json`.
+- **Hero, Recruiter Quick Overview & Dedicated Resume Section (`/resume/Krushil_Modi_Resume.pdf`)**: Identity, availability, structured recruiter brief, and direct **View Resume** / **Download PDF** controls backed by a hyperlinked 1-page PDF.
 - **Selected Projects, Architecture Flows & Interactive Dashboards**:
   - **Mitigating Urban Heat & Enhancing Cooling Strategies through Deep Learning**: Case study (`/projects/urban-heat`) + staged live Leaflet & Chart.js dashboard (`/demos/urban-heat/`).
   - **Impact of Short-Form Video Usage on Academic Performance**: Case study (`/projects/shortform-video`) + anonymized academic Research Explorer (`/demos/shortform-video/`).
-  - **UPI FraudGuard — AI-Powered Fraud Detection Platform**: Case study (`/projects/upi-fraudguard`), live auth-gated Netlify + Render app (`https://upi-frauddetection.netlify.app/`), and public Fintech Risk Explorer (`/demos/upi-fraudguard/`).
+  - **UPI FraudGuard — AI-Powered Fraud Detection Platform**: Case study (`/projects/upi-fraudguard`), live 1-click demo Netlify + Render FastAPI app (`https://upi-frauddetection.netlify.app/login` with TreeSHAP + TF-IDF triage), and public Fintech Risk Explorer (`/demos/upi-fraudguard/`).
   - **Data Processing & Analysis Pipeline**: Interactive 6-stage workflow inside Projects + standalone SQLite Warehouse Console (`/demos/data-pipeline/`).
   - **Nestory — Real Estate Marketplace** & **CodeAlpha Python Tasks** (`/projects/:id`).
 - **Evidence-Based Capabilities & Verified Credentials**: Skills mapped directly to implemented repos and coursework, grouped credentials with verified Kaggle, Credly, Microsoft & LinkedIn, and Udemy links + inline certificate previews.

@@ -118,7 +118,7 @@
       </div>
       <div class="actions">
         <a class="pill-link" href="/">&larr; Portfolio Home</a>
-        <a class="pill-link primary" href="https://upi-frauddetection.netlify.app/" target="_blank" rel="noopener noreferrer">Hosted Frontend App &nearr;</a>
+        <a class="pill-link primary" href="https://upi-frauddetection.netlify.app/login" target="_blank" rel="noopener noreferrer">Live App (1-Click Demo) &nearr;</a>
         <a class="pill-link" href="https://github.com/Krushilmodi1/upi-fraud-detection" target="_blank" rel="noopener noreferrer">GitHub Repo &nearr;</a>
         <button type="button" class="theme-btn" id="themeToggle">Theme</button>
       </div>
@@ -128,14 +128,14 @@
   <main>
     <section class="card">
       <div class="callout" style="margin-bottom:14px;">
-        <strong>Student research project — not a real payment or banking tool.</strong>
-        The standalone React frontend at <a href="https://upi-frauddetection.netlify.app/" target="_blank" rel="noopener noreferrer">upi-frauddetection.netlify.app</a> handles user login UI, while its free-tier Render FastAPI server (<code>upi-fraud-detection-qdxe.onrender.com</code>) is currently offline (HTTP 502 / sleeping). Never enter real UPI PINs, OTPs, or banking details. This dashboard shows verified notebook benchmarks over 26,393 synthetic records plus a safe local pattern tester.
+        <strong>Educational ML research project &mdash; not a banking service.</strong>
+        The full-stack app at <a href="https://upi-frauddetection.netlify.app/login" target="_blank" rel="noopener noreferrer">upi-frauddetection.netlify.app</a> features a <strong>1-Click Demo Recruiter Login</strong> backed by a live FastAPI ML service (XGBoost + native TreeSHAP + Isolation Forest + TF-IDF complaint triage on Render free tier; cold starts take ~30&ndash;50s). Never enter real UPI PINs or personal banking details.
       </div>
       <div class="grid-4">
-        <div class="kpi"><div class="kpi-val">26,393</div><div class="kpi-lbl">Transactions Evaluated</div><div class="kpi-sub">21,114 train / 5,279 test (17.22% fraud)</div></div>
-        <div class="kpi"><div class="kpi-val">97.12%</div><div class="kpi-lbl">Random Forest Accuracy</div><div class="kpi-sub">F1 91.29% &middot; ROC-AUC 0.9570</div></div>
-        <div class="kpi"><div class="kpi-val">97.04%</div><div class="kpi-lbl">XGBoost Accuracy</div><div class="kpi-sub">ROC-AUC 0.9591 (best separation)</div></div>
-        <div class="kpi"><div class="kpi-val">18</div><div class="kpi-lbl">Engineered Signals</div><div class="kpi-sub">Led by amount_zscore (44.75%)</div></div>
+        <div class="kpi"><div class="kpi-val">26,393</div><div class="kpi-lbl">Transactions (4,818 Users)</div><div class="kpi-sub">21,019 train / 5,374 unseen-user test</div></div>
+        <div class="kpi"><div class="kpi-val">0.9738</div><div class="kpi-lbl">XGBoost ROC-AUC</div><div class="kpi-sub">PR-AUC 0.9526 &middot; 5-fold CV 0.9670</div></div>
+        <div class="kpi"><div class="kpi-val">92.97%</div><div class="kpi-lbl">XGBoost F1 (thresh 0.78)</div><div class="kpi-sub">99.06% Precision &middot; 87.59% Recall &middot; 0.18% FPR</div></div>
+        <div class="kpi"><div class="kpi-val">13</div><div class="kpi-lbl">Leak-Free Features</div><div class="kpi-sub">Auth attempts (37.45%) &middot; Velocity (29.47%)</div></div>
       </div>
     </section>
 
@@ -181,9 +181,9 @@
 
     <section class="grid-2">
       <div class="card">
-        <h3 style="margin:0 0 8px; font-size:1.05rem;">Model Performance Comparison (n_test = 5,279)</h3>
+        <h3 style="margin:0 0 8px; font-size:1.05rem;">Model Performance Comparison (Unseen Users, n_test = 5,374)</h3>
         <div class="chart-wrap"><canvas id="modelChart"></canvas></div>
-        <div class="what-shows"><strong>What this chart shows:</strong> Random Forest and XGBoost reach ~97% test accuracy and 0.957–0.959 ROC-AUC on held-out synthetic transactions.</div>
+        <div class="what-shows"><strong>What this chart shows:</strong> With user-grouped splitting (`GroupShuffleSplit`), XGBoost achieves 0.9738 ROC-AUC, 0.9526 PR-AUC, and 92.97% F1 at 0.18% FPR.</div>
         <div class="table-scroll" style="margin-top:12px;">
           <table>
             <thead><tr><th>Model</th><th>Acc.</th><th>Prec.</th><th>Recall</th><th>F1</th><th>AUC</th></tr></thead>
@@ -194,13 +194,13 @@
       <div class="card">
         <h3 style="margin:0 0 8px; font-size:1.05rem;">Top-10 Feature Importances (XGBoost, %)</h3>
         <div class="chart-wrap"><canvas id="fiChart"></canvas></div>
-        <div class="what-shows"><strong>What this chart shows:</strong> Spending spikes relative to a user&apos;s normal average (<code>amount_zscore</code>) and verification retry counts carry the strongest predictive signal.</div>
+        <div class="what-shows"><strong>What this chart shows:</strong> Authentication attempts (37.45%), transaction velocity (29.47%), collection requests (12.04%), and pasted PINs (10.68%) drive predictions.</div>
         <div class="kpi" style="margin-top:12px;">
-          <div class="kpi-lbl">Unsupervised Anomaly Detection: Isolation Forest Confusion Breakdown (n = 5,279)</div>
+          <div class="kpi-lbl">XGBoost Confusion Matrix (Unseen Users, n = 5,374, threshold = 0.78)</div>
           <div class="table-scroll" style="margin-top:8px;">
             <table id="isoTable"></table>
           </div>
-          <div class="kpi-sub">Without fraud labels during training, Isolation Forest flagged 653 anomalies (590 true fraud caught, 63 false alarms; ROC-AUC <strong>0.8173</strong>, F1 <strong>0.7554</strong>).</div>
+          <div class="kpi-sub">Only 8 false positives (0.18% FPR) with 840 true fraud catches; secondary Isolation Forest anomaly detector hits <strong>0.9428 ROC-AUC</strong> (<strong>0.8957 PR-AUC</strong>).</div>
         </div>
       </div>
     </section>
@@ -260,12 +260,12 @@
         </tr>
       `).join("");
 
-      const iso = D.isolationForest?.confusionOverlap;
+      const iso = D.isolationForest?.xgbConfusionMatrix;
       if (iso) {
         document.getElementById("isoTable").innerHTML = `
-          <thead><tr><th>Actual \\ Predicted</th><th>Pred Normal</th><th>Pred Anomaly</th></tr></thead>
+          <thead><tr><th>Actual \\ Predicted</th><th>Pred Safe</th><th>Pred Fraud</th></tr></thead>
           <tbody>
-            <tr><th>Actual Normal</th><td style="color:var(--green);font-weight:700;">${iso.tn.toLocaleString()} (TN)</td><td style="color:var(--amber);">${iso.fp} (FP)</td></tr>
+            <tr><th>Actual Safe</th><td style="color:var(--green);font-weight:700;">${iso.tn.toLocaleString()} (TN)</td><td style="color:var(--amber);">${iso.fp} (FP)</td></tr>
             <tr><th>Actual Fraud</th><td style="color:var(--red);">${iso.fn} (FN)</td><td style="color:var(--green);font-weight:700;">${iso.tp} (TP)</td></tr>
           </tbody>
         `;

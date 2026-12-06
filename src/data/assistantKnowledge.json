@@ -58,11 +58,11 @@
     {
       "id": "upi-fraudguard",
       "title": "UPI FraudGuard — AI-Powered Fraud Detection Platform",
-      "focus": "Classification ML, Anomaly Detection & Feature Engineering",
-      "summary": "Evaluates 26,393 synthetic payment records (21,114 train / 5,279 test; 17.22% fraud ratio) with 18 engineered features comparing Random Forest, XGBoost, and Isolation Forest.",
-      "findings": "Random Forest achieved 97.12% accuracy (F1 91.29%, ROC-AUC 0.9570); XGBoost achieved 97.04% accuracy (ROC-AUC 0.9591, F1 91.02%); Isolation Forest reached ROC-AUC 0.8173 (590 TP, 63 FP), led by spend z-score (44.75%).",
-      "limitations": "Student project for fraud detection research. Not a banking service. Hosted Render inference API is currently offline (502/timeout), so the public Risk Explorer displays verified benchmarks + educational synthetic testing without credentials.",
-      "liveUrl": "https://upi-frauddetection.netlify.app/",
+      "focus": "Explainable Classification ML, TreeSHAP, Anomaly Detection & NLP Triage",
+      "summary": "Evaluates 26,393 UPI transactions across 4,818 users (21,019 train / 5,374 unseen-user test; 17.22% fraud) using 13 leak-free transaction-time features, XGBoost + native TreeSHAP explainability, Isolation Forest anomaly scoring, and TF-IDF complaint triage.",
+      "findings": "XGBoost (0.78 OOF threshold) achieved 0.9738 ROC-AUC, 0.9526 PR-AUC, 92.97% F1, 99.06% Precision, and 87.59% Recall at 0.18% FPR (5-fold group CV ROC-AUC 0.9670 +/- 0.0023); Isolation Forest hit 0.9428 ROC-AUC; TF-IDF complaint triage achieved 83.33% holdout accuracy across 5 UPI intents.",
+      "limitations": "Educational ML research demo — not a banking service. Live on Netlify + Render free tier (cold starts take ~30–50s) with 1-click Demo Recruiter Login; never enter real UPI PINs or banking details.",
+      "liveUrl": "https://upi-frauddetection.netlify.app/login",
       "explorerUrl": "https://krushilmodi.netlify.app/demos/upi-fraudguard/",
       "caseStudyUrl": "/projects/upi-fraudguard",
       "repoUrl": "https://github.com/Krushilmodi1/upi-fraud-detection"

@@ -102,23 +102,26 @@
       "categories": ["AI & Machine Learning", "Data Science", "Data Analytics"],
       "ownership": "Personal Machine Learning Project",
       "repositoryUrl": "https://github.com/Krushilmodi1/upi-fraud-detection",
-      "liveUrl": "https://upi-frauddetection.netlify.app/",
-      "livePath": "https://upi-frauddetection.netlify.app/",
+      "liveUrl": "https://upi-frauddetection.netlify.app/login",
+      "livePath": "https://upi-frauddetection.netlify.app/login",
       "companionDemoUrl": "https://krushilmodi.netlify.app/demos/upi-fraudguard/",
       "companionDemoPath": "/demos/upi-fraudguard/",
       "caseStudyUrl": "https://krushilmodi.netlify.app/projects/upi-fraudguard",
-      "resumeTargetUrl": "https://upi-frauddetection.netlify.app/",
-      "deploymentStatus": "Research Explorer + Web App",
+      "resumeTargetUrl": "https://upi-frauddetection.netlify.app/login",
+      "deploymentStatus": "Live Full-Stack App + Risk Explorer",
       "previewImage": "/media/projects/upi-ui.webp",
       "techStack": [
         "Python",
         "XGBoost",
-        "Random Forest",
+        "TreeSHAP",
+        "Scikit-learn",
         "Isolation Forest",
         "FastAPI",
+        "Docker",
         "Node.js",
         "React",
-        "MongoDB"
+        "MongoDB",
+        "pytest"
       ]
     },
     {

@@ -25,9 +25,9 @@ export default function GlobalSearchModal({
   const searchIndex = useMemo(() => {
     return [
       {
-        title: "Approved Resume (Krushil_Modi_Resume.pdf)",
+        title: "Resume (Krushil_Modi_Resume.pdf)",
         type: "Resume",
-        detail: "1-page verified PDF resume — opens in new tab",
+        detail: "1-page hyperlinked PDF resume — opens in new tab",
         action: () => window.open(RESUME_VIEW_URL, "_blank", "noopener,noreferrer"),
       },
       {
