@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import base64
+import hashlib
+import json
 import subprocess
 import tempfile
 from pathlib import Path
@@ -11,6 +13,8 @@ import pymupdf
 ROOT = Path(__file__).resolve().parents[1]
 SRC_HTML = ROOT / "scripts" / "resume_source.html"
 DEST_PDF = ROOT / "public" / "resume" / "Krushil_Modi_Resume.pdf"
+REGISTRY_JSON = ROOT / "src" / "data" / "projectRegistry.json"
+KNOWLEDGE_JSON = ROOT / "src" / "data" / "assistantKnowledge.json"
 EDGE_EXE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 FONT_DIR = Path(matplotlib.__file__).resolve().parent / "mpl-data" / "fonts" / "ttf"
 
@@ -18,6 +22,20 @@ FONT_DIR = Path(matplotlib.__file__).resolve().parent / "mpl-data" / "fonts" / "
 def _font_data_uri(filename: str) -> str:
     data = (FONT_DIR / filename).read_bytes()
     return "data:font/ttf;base64," + base64.b64encode(data).decode("ascii")
+
+
+def _sync_resume_version(version: str) -> None:
+    """Keep fallback resume version metadata aligned with the built PDF hash."""
+    if REGISTRY_JSON.exists():
+        reg = json.loads(REGISTRY_JSON.read_text(encoding="utf-8"))
+        if isinstance(reg.get("resume"), dict):
+            reg["resume"]["version"] = version
+            REGISTRY_JSON.write_text(json.dumps(reg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if KNOWLEDGE_JSON.exists():
+        know = json.loads(KNOWLEDGE_JSON.read_text(encoding="utf-8"))
+        if isinstance(know.get("owner"), dict):
+            know["owner"]["resumeUrl"] = f"/resume/Krushil_Modi_Resume.pdf?v={version}"
+            KNOWLEDGE_JSON.write_text(json.dumps(know, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -66,7 +84,9 @@ def main() -> None:
     assert "SUMMARY" in text and "TECHNICAL SKILLS" in text and "PROJECTS" in text
     links = page.get_links()
     fonts = {f[3] for f in page.get_fonts()}
-    print(f"Pages: {len(doc)} | Size: {DEST_PDF.stat().st_size // 1024} KB | Links: {len(links)}")
+    version = hashlib.sha256(DEST_PDF.read_bytes()).hexdigest()[:12]
+    _sync_resume_version(version)
+    print(f"Pages: {len(doc)} | Size: {DEST_PDF.stat().st_size // 1024} KB | Links: {len(links)} | Version: {version}")
     print("Embedded fonts:", sorted(fonts))
 
 

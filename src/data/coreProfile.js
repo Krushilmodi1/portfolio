@@ -1,6 +1,16 @@
 export const RESUME_FILENAME = "Krushil_Modi_Resume.pdf";
-export const RESUME_VIEW_URL = "/resume/Krushil_Modi_Resume.pdf";
-export const RESUME_DOWNLOAD_URL = "/resume/Krushil_Modi_Resume.pdf";
+export const RESUME_BASE_URL = "/resume/Krushil_Modi_Resume.pdf";
+export const RESUME_VERSION = import.meta.env.VITE_RESUME_VERSION || "";
+
+/** Append the current PDF content-hash query param so browsers bypass stale PDF caches after updates. */
+export function buildVersionedResumeUrl(baseUrl = RESUME_BASE_URL, version = RESUME_VERSION) {
+  if (!baseUrl || !version) return baseUrl;
+  const sep = baseUrl.includes("?") ? "&" : "?";
+  return `${baseUrl}${sep}v=${encodeURIComponent(version)}`;
+}
+
+export const RESUME_VIEW_URL = buildVersionedResumeUrl(RESUME_BASE_URL);
+export const RESUME_DOWNLOAD_URL = buildVersionedResumeUrl(RESUME_BASE_URL);
 
 export const PROFILE = {
   name: "Krushil Modi",

@@ -1,8 +1,19 @@
 import registry from "./projectRegistry.json";
+import {
+  buildVersionedResumeUrl,
+  RESUME_FILENAME as CORE_RESUME_FILENAME,
+  RESUME_VERSION,
+} from "./coreProfile";
 
-export const RESUME_FILENAME = registry.resume.filename;
-export const RESUME_VIEW_URL = registry.resume.viewUrl;
-export const RESUME_DOWNLOAD_URL = registry.resume.downloadUrl;
+export const RESUME_FILENAME = registry.resume.filename || CORE_RESUME_FILENAME;
+export const RESUME_VIEW_URL = buildVersionedResumeUrl(
+  registry.resume.viewUrl,
+  RESUME_VERSION || registry.resume.version
+);
+export const RESUME_DOWNLOAD_URL = buildVersionedResumeUrl(
+  registry.resume.downloadUrl,
+  RESUME_VERSION || registry.resume.version
+);
 
 export const PROFILE = {
   name: "Krushil Modi",
