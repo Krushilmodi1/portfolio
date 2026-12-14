@@ -14,10 +14,10 @@ export default function ResumeSection() {
             <span>Curriculum Vitae · Interactive PDF</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-            Approved One-Page Resume with Live Project Links
+            One-Page Resume with Live Project &amp; Certificate Links
           </h2>
           <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
-            Original, visually unchanged one-page PDF with searchable text and clickable project and verified certificate links that open directly in your browser.
+            Clean, ATS-friendly one-page PDF with verified metrics, searchable text, and clickable project and certificate links that open directly in your browser.
           </p>
         </div>
 

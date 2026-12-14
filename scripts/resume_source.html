@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Krushil Modi — Resume</title>
+<style>
+  @font-face {
+    font-family: "DejaVuSansCustom";
+    src: url("file:///C:/Users/Aryan/AppData/Local/Python/pythoncore-314-64/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "DejaVuSansCustom";
+    src: url("file:///C:/Users/Aryan/AppData/Local/Python/pythoncore-314-64/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "DejaVuSansCustom";
+    src: url("file:///C:/Users/Aryan/AppData/Local/Python/pythoncore-314-64/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans-Oblique.ttf") format("truetype");
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 18pt 20pt 16pt 20pt;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: "DejaVuSansCustom", "DejaVu Sans", Arial, sans-serif;
+    color: #1a1a1a;
+    background: #ffffff;
+    font-size: 7.9pt;
+    line-height: 1.36;
+  }
+  a {
+    color: #1a4fa0;
+    text-decoration: underline;
+    text-underline-offset: 1.5px;
+    text-decoration-thickness: 0.6px;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 8pt;
+  }
+  .header h1 {
+    font-size: 15.5pt;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #1a1a1a;
+    margin-bottom: 4pt;
+  }
+  .contact {
+    font-size: 7.4pt;
+    color: #333333;
+  }
+  .contact a.plain-mail {
+    color: #333333;
+    text-decoration: none;
+  }
+  .section {
+    margin-top: 9.5pt;
+  }
+  .section-title {
+    font-size: 8.2pt;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: #1a1a1a;
+    border-bottom: 0.75pt solid #444444;
+    padding-bottom: 2.5pt;
+    margin-bottom: 5.5pt;
+  }
+  .summary-text {
+    font-size: 7.8pt;
+    color: #1a1a1a;
+    line-height: 1.42;
+  }
+  .skills-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.5pt;
+  }
+  .skills-table td {
+    padding: 1.8pt 0;
+    vertical-align: top;
+    line-height: 1.38;
+  }
+  .skills-table td.label {
+    width: 162pt;
+    font-weight: 700;
+    color: #1a1a1a;
+    padding-right: 8pt;
+    white-space: nowrap;
+  }
+  .skills-table td.value {
+    color: #1a1a1a;
+  }
+  .project {
+    margin-bottom: 7pt;
+  }
+  .project:last-child {
+    margin-bottom: 0;
+  }
+  .row-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8pt;
+  }
+  .proj-title {
+    font-size: 8.1pt;
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+  .proj-title a {
+    color: #1a1a1a;
+    text-decoration: none;
+  }
+  .proj-links {
+    font-size: 7.3pt;
+    white-space: nowrap;
+    color: #444444;
+  }
+  .proj-stack {
+    font-style: italic;
+    font-size: 7.1pt;
+    color: #444444;
+    margin-top: 1pt;
+    margin-bottom: 2.5pt;
+  }
+  ul.bullets {
+    padding-left: 11pt;
+  }
+  ul.bullets li {
+    font-size: 7.6pt;
+    color: #1a1a1a;
+    line-height: 1.37;
+    margin-bottom: 2pt;
+  }
+  ul.bullets li:last-child {
+    margin-bottom: 0;
+  }
+  .edu-item {
+    margin-bottom: 5.5pt;
+  }
+  .edu-item:last-child {
+    margin-bottom: 0;
+  }
+  .edu-title {
+    font-size: 8.0pt;
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+  .edu-date {
+    font-size: 7.7pt;
+    font-weight: 700;
+    color: #1a1a1a;
+    white-space: nowrap;
+  }
+  .edu-coursework {
+    font-size: 7.1pt;
+    color: #444444;
+    margin-top: 1pt;
+  }
+  .cert-line {
+    font-size: 7.6pt;
+    color: #1a1a1a;
+    line-height: 1.45;
+    margin-bottom: 2pt;
+  }
+  .cert-line:last-child {
+    margin-bottom: 0;
+  }
+</style>
+</head>
+<body>
+
+  <header class="header">
+    <h1>Krushil Modi</h1>
+    <div class="contact">
+      Ahmedabad, Gujarat &middot; +91 78638 68115 &middot;
+      <a class="plain-mail" href="mailto:krushilmodi1234@gmail.com">krushilmodi1234@gmail.com</a> &middot;
+      <a href="https://krushilmodi.netlify.app/">Portfolio</a> &middot;
+      <a href="https://www.linkedin.com/in/krushil-modi-803037268">LinkedIn</a> &middot;
+      <a href="https://github.com/Krushilmodi1">GitHub</a>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="section-title">Summary</div>
+    <p class="summary-text">
+      M.Sc. Big Data Analytics student at St. Xavier&rsquo;s College, Ahmedabad (2025&ndash;2027) pursuing Data Engineering, AI/ML, and Data Analytics roles. Experienced in Python, SQL, data preprocessing, database modeling, and machine learning workflows across academic and full-stack projects, turning raw data into reliable, tested, and explainable applications.
+    </p>
+  </section>
+
+  <section class="section">
+    <div class="section-title">Technical Skills</div>
+    <table class="skills-table">
+      <tr>
+        <td class="label">Programming Languages</td>
+        <td class="value">Python, SQL, JavaScript, TypeScript</td>
+      </tr>
+      <tr>
+        <td class="label">Data Engineering &amp; Databases</td>
+        <td class="value">Pandas, NumPy, ETL Pipelines, Data Preprocessing, Schema Validation, SQLite, MongoDB Atlas, MySQL, Google Earth Engine</td>
+      </tr>
+      <tr>
+        <td class="label">Machine Learning &amp; Deep Learning</td>
+        <td class="value">XGBoost, Scikit-learn, PyTorch, Physics-Informed Neural Networks (PINNs), Random Forest, Isolation Forest, <span style="white-space:nowrap">K-Means,</span> TF-IDF, TreeSHAP</td>
+      </tr>
+      <tr>
+        <td class="label">Data Analytics &amp; Visualization</td>
+        <td class="value">Exploratory Data Analysis (EDA), Hypothesis Testing (ANOVA), Correlation Analysis, Leakage Auditing, Power BI, Streamlit, Matplotlib, Leaflet</td>
+      </tr>
+      <tr>
+        <td class="label">APIs, Deployment &amp; Tools</td>
+        <td class="value">FastAPI, Node.js, Express.js, React.js, REST APIs, Docker, pytest, Git, GitHub Actions</td>
+      </tr>
+    </table>
+  </section>
+
+  <section class="section">
+    <div class="section-title">Projects</div>
+
+    <div class="project">
+      <div class="row-between">
+        <div class="proj-title">
+          <a href="https://upi-frauddetection.netlify.app/login">UPI FraudGuard &mdash; Explainable Full-Stack Fraud Detection Platform</a>
+        </div>
+        <div class="proj-links">
+          <a href="https://upi-frauddetection.netlify.app/login">Live App</a> &middot;
+          <a href="https://krushilmodi.netlify.app/demos/upi-fraudguard/">Risk Explorer</a> &middot;
+          <a href="https://github.com/Krushilmodi1/upi-fraud-detection">GitHub</a>
+        </div>
+      </div>
+      <div class="proj-stack">Python &middot; XGBoost &middot; Isolation Forest &middot; TreeSHAP &middot; Scikit-learn &middot; FastAPI &middot; React &middot; Node.js &middot; MongoDB &middot; Docker &middot; pytest</div>
+      <ul class="bullets">
+        <li>Built a fraud classification pipeline on 26,393 synthetic UPI transactions across 4,818 users, using user-grouped train-test splitting and 5-fold group cross-validation to prevent user history leakage.</li>
+        <li>Trained an XGBoost classifier with threshold tuning across 13 transaction-time features, achieving 0.9738 ROC-AUC, 0.9526 PR-AUC, 92.97% F1, and 87.59% recall at a 0.18% false-positive rate alongside Isolation Forest anomaly scoring.</li>
+        <li>Built a FastAPI inference service returning TreeSHAP risk explanations and TF-IDF logistic regression complaint triage (83.33% holdout accuracy), backed by a React and Node.js app, Docker Compose, and automated pytest checks.</li>
+      </ul>
+    </div>
+
+    <div class="project">
+      <div class="row-between">
+        <div class="proj-title">
+          <a href="https://krushilmodi.netlify.app/demos/urban-heat/">Mitigating Urban Heat &amp; Enhancing Cooling Strategies through Deep Learning</a>
+        </div>
+        <div class="proj-links">
+          <a href="https://krushilmodi.netlify.app/demos/urban-heat/">Live Dashboard</a> &middot;
+          <a href="https://github.com/Krushilmodi1/urban_heat_mitigation">GitHub</a>
+        </div>
+      </div>
+      <div class="proj-stack">Python &middot; PyTorch &middot; PINNs &middot; Scikit-learn &middot; Google Earth Engine &middot; GeoPandas &middot; Leaflet</div>
+      <ul class="bullets">
+        <li>Processed Landsat satellite imagery and building density data from Google Earth Engine across 1,661 1 km grid cells in Ahmedabad using NDVI, NDBI, and land surface temperature features.</li>
+        <li>Evaluated models on contiguous 8 km spatial holdout blocks with Moran&rsquo;s I residual checks to prevent spatial leakage, comparing Ridge Regression, Random Forest, and a PyTorch Physics-Informed Neural Network.</li>
+        <li>Reduced physics-residual error by 22.2% compared to an unguided neural network, while reporting Ridge Regression (0.396 &deg;C RMSE) slightly ahead of the PINN (0.405 &deg;C RMSE) on spatial prediction, paired with an interactive cooling dashboard.</li>
+      </ul>
+    </div>
+
+    <div class="project">
+      <div class="row-between">
+        <div class="proj-title">
+          <a href="https://krushilmodi.netlify.app/demos/shortform-video/">Impact of Short-Form Video Usage on Academic Performance</a>
+        </div>
+        <div class="proj-links">
+          <a href="https://krushilmodi.netlify.app/demos/shortform-video/">Research Explorer</a> &middot;
+          <a href="https://github.com/Krushilmodi1/Impact-of-shortform_video">GitHub</a>
+        </div>
+      </div>
+      <div class="proj-stack">Python &middot; Pandas &middot; Scikit-learn &middot; K-Means &middot; One-Way ANOVA &middot; Statistical Analysis</div>
+      <ul class="bullets">
+        <li>Collected and cleaned 207 anonymized student survey responses across five behavioral scales, finding negative correlations with GPA (<span style="white-space:nowrap">r = &minus;0.72</span> for academic impact) and significant ANOVA differences across viewing groups (F = 11.75, p &lt; 0.001) while distinguishing correlation from causation.</li>
+        <li>Segmented respondents into three usage cohorts with K-Means and audited the modeling pipeline to remove circular cluster-label data leakage, adjusting Random Forest holdout R&sup2; from 0.7942 to a clean 0.7192 (69.05% classification accuracy).</li>
+        <li>Published an aggregated interactive research explorer displaying cohort distributions, statistical tests, and model comparisons without exposing individual student records.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">Education</div>
+    <div class="edu-item">
+      <div class="row-between">
+        <div class="edu-title">M.Sc. in Big Data Analytics &mdash; St. Xavier&rsquo;s College (Autonomous), Ahmedabad</div>
+        <div class="edu-date">2025 &ndash; 2027 (Ongoing)</div>
+      </div>
+      <div class="edu-coursework">Relevant Coursework: Data Engineering, Big Data Technologies, Machine Learning, Deep Learning, Statistical Inference, Database Systems</div>
+    </div>
+    <div class="edu-item">
+      <div class="row-between">
+        <div class="edu-title">Bachelor of Computer Applications (BCA) &mdash; Indus University, Ahmedabad</div>
+        <div class="edu-date">2022 &ndash; 2025 &middot; CGPA: 8.86/10</div>
+      </div>
+      <div class="edu-coursework">Relevant Coursework: Database Management Systems (DBMS), Data Structures &amp; Algorithms, OOP, Software Engineering, Web Technologies</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">Certifications</div>
+    <p class="cert-line"><strong>Microsoft &amp; LinkedIn Learning:</strong> <a href="https://www.linkedin.com/learning/certificates/48b7177809caad0766cd5182216ebeede95aa5705e80c85fe75d851005e71a0c">Career Essentials in Data Analysis</a> &middot; <strong>IBM SkillsBuild (Credly):</strong> <a href="https://www.credly.com/badges/3d8cc920-458c-4077-9ea9-cd39209c548b/public_url">Data Fundamentals</a></p>
+    <p class="cert-line"><strong>Kaggle:</strong> <a href="https://www.kaggle.com/learn/certification/krushilmodi19/intro-to-machine-learning">Intro to Machine Learning</a> &middot; <a href="https://www.kaggle.com/learn/certification/krushilmodi19/data-cleaning">Data Cleaning</a> &middot; <a href="https://www.kaggle.com/learn/certification/krushilmodi19/feature-engineering">Feature Engineering</a></p>
+  </section>
+
+</body>
+</html>

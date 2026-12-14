@@ -286,7 +286,7 @@ function buildPortfolioFallback(question, history = []) {
     return {
       mood: "successful",
       answer:
-        "You can view Krushil Modi's approved 1-page interactive resume (`Krushil_Modi_Resume.pdf`) directly in a new tab with clickable project and certificate links.",
+        "You can view Krushil Modi's 1-page interactive resume (`Krushil_Modi_Resume.pdf`) directly in a new tab with clickable project and certificate links.",
       actions: ["open_resume_view", "navigate_contact"],
       provider: "verified-knowledge",
     };
@@ -331,7 +331,7 @@ function buildPortfolioFallback(question, history = []) {
   if (/\b(who|about|krushil|role|opportunity|opportunities|interest|project|strongest|best|work)\b/.test(q)) {
     return {
       mood: "excited",
-      answer: `**${knowledge.owner.name}** is pursuing an **M.Sc. in Big Data Analytics** at St. Xavier's College, Ahmedabad (${knowledge.owner.headline}).\n\nHe is open to opportunities across **Data Analytics, Data Science, Artificial Intelligence, Machine Learning, Data Engineering, and Business Intelligence**. Highlights include:\n- **QuickPulse AI** (6,600 orders analyzed, Kafka/PySpark/dbt, 28.8% relative reduction in late deliveries, 81 automated tests)\n- **Urban Heat & Cooling AI** (1,661 cells, 6-stage SQLite ETL + PyTorch PINN vs Ridge)\n- **Short-Form Video & GPA Study** (n = 207, r = -0.72, clean ML R² = 0.719)\n- **UPI FraudGuard** (26,393 transactions, 0.9591 XGBoost ROC-AUC)`,
+      answer: `**${knowledge.owner.name}** is pursuing an **M.Sc. in Big Data Analytics** at St. Xavier's College, Ahmedabad (${knowledge.owner.headline}).\n\nHe is open to opportunities across **Data Analytics, Data Science, Artificial Intelligence, Machine Learning, Data Engineering, and Business Intelligence**. Highlights include:\n- **QuickPulse AI** (6,600 orders analyzed, Kafka/PySpark/dbt, 28.8% relative reduction in late deliveries, 81 automated tests)\n- **Urban Heat & Cooling AI** (1,661 cells, 6-stage SQLite ETL + PyTorch PINN vs Ridge)\n- **Short-Form Video & GPA Study** (n = 207, r = -0.72, clean ML R² = 0.719)\n- **UPI FraudGuard** (26,393 transactions, 0.9738 XGBoost ROC-AUC)`,
       actions: ["navigate_projects", "open_resume_view"],
       provider: "verified-knowledge",
     };
