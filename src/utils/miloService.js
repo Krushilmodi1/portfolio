@@ -272,12 +272,12 @@ function buildPortfolioFallback(question, history = []) {
     };
   }
 
-  if (/\b(pipeline|etl|sqlite|warehouse|sql)\b/.test(q)) {
-    const p = knowledge.projects.find((x) => x.id === "data-pipeline");
+  if (/\b(quickpulse|quick commerce|guardrail|kafka|pyspark|dbt|prefect)\b/.test(q)) {
+    const p = knowledge.projects.find((x) => x.id === "quickpulse-ai");
     return {
-      mood: "happy",
-      answer: `**${p.title}**\n\n${p.summary}\n\n- **Quality Results:** ${p.findings}\n- **Note:** ${p.limitations}`,
-      actions: ["open_demo_pipeline", "navigate_pipeline"],
+      mood: "excited",
+      answer: `**${p.title}**\n\n${p.summary}\n\n- **Key Outcome:** ${p.findings}\n- **Scope Note:** ${p.limitations}`,
+      actions: ["open_demo_quickpulse", "open_case_quickpulse"],
       provider: "verified-knowledge",
     };
   }
@@ -331,7 +331,7 @@ function buildPortfolioFallback(question, history = []) {
   if (/\b(who|about|krushil|role|opportunity|opportunities|interest|project|strongest|best|work)\b/.test(q)) {
     return {
       mood: "excited",
-      answer: `**${knowledge.owner.name}** is pursuing an **M.Sc. in Big Data Analytics** at St. Xavier's College, Ahmedabad (${knowledge.owner.headline}).\n\nHe is open to opportunities across **Data Analytics, Data Science, Artificial Intelligence, Machine Learning, Data Engineering, and Business Intelligence**. Highlights include:\n- **Urban Heat & Cooling AI** (1,661 cells, Leaflet + PyTorch PINN vs Ridge)\n- **Short-Form Video & GPA Study** (n = 207, r = -0.72, clean ML R² = 0.719)\n- **UPI FraudGuard** (26,393 transactions, 0.9591 XGBoost ROC-AUC)\n- **Data Processing Pipeline** (Python + SQLite, 5/5 passing tests)`,
+      answer: `**${knowledge.owner.name}** is pursuing an **M.Sc. in Big Data Analytics** at St. Xavier's College, Ahmedabad (${knowledge.owner.headline}).\n\nHe is open to opportunities across **Data Analytics, Data Science, Artificial Intelligence, Machine Learning, Data Engineering, and Business Intelligence**. Highlights include:\n- **QuickPulse AI** (6,600 orders analyzed, Kafka/PySpark/dbt, 28.8% relative reduction in late deliveries, 81 automated tests)\n- **Urban Heat & Cooling AI** (1,661 cells, 6-stage SQLite ETL + PyTorch PINN vs Ridge)\n- **Short-Form Video & GPA Study** (n = 207, r = -0.72, clean ML R² = 0.719)\n- **UPI FraudGuard** (26,393 transactions, 0.9591 XGBoost ROC-AUC)`,
       actions: ["navigate_projects", "open_resume_view"],
       provider: "verified-knowledge",
     };

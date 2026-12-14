@@ -30,9 +30,11 @@ const ACTION_LABELS = {
   navigate_contact: "Contact Krushil",
   navigate_pipeline: "Data Pipeline",
   open_resume_view: "View Resume",
+  open_case_quickpulse: "QuickPulse Case Study",
   open_case_urban_heat: "Urban Heat Study",
   open_case_shortform: "Short-Form Study",
   open_case_fraudguard: "UPI FraudGuard",
+  open_demo_quickpulse: "Explore QuickPulse AI",
   open_demo_urban_heat: "Open Dashboard",
   open_demo_shortform: "Open Dashboard",
   open_demo_fraudguard: "Open Dashboard",
@@ -262,11 +264,11 @@ export default function App() {
         case "navigate_contact":
           navigateHomeSection("contact");
           break;
-        case "navigate_pipeline":
-          navigateHomeSection("pipeline");
-          break;
         case "open_resume_view":
           window.open(RESUME_VIEW_URL, "_blank", "noopener,noreferrer");
+          break;
+        case "open_case_quickpulse":
+          openCaseStudyBySlug("quickpulse-ai");
           break;
         case "open_case_urban_heat":
           openCaseStudyBySlug("urban-heat");
@@ -277,6 +279,9 @@ export default function App() {
         case "open_case_fraudguard":
           openCaseStudyBySlug("upi-fraudguard");
           break;
+        case "open_demo_quickpulse":
+          window.open("/demos/quickpulse-ai/", "_blank", "noopener,noreferrer");
+          break;
         case "open_demo_urban_heat":
           window.open("/demos/urban-heat/", "_blank", "noopener,noreferrer");
           break;
@@ -285,9 +290,6 @@ export default function App() {
           break;
         case "open_demo_fraudguard":
           window.open("/demos/upi-fraudguard/", "_blank", "noopener,noreferrer");
-          break;
-        case "open_demo_pipeline":
-          window.open("/demos/data-pipeline/", "_blank", "noopener,noreferrer");
           break;
         default:
           break;

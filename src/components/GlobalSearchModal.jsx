@@ -30,23 +30,11 @@ export default function GlobalSearchModal({
         detail: "1-page verified PDF resume — opens in new tab",
         action: () => window.open(RESUME_VIEW_URL, "_blank", "noopener,noreferrer"),
       },
-      {
-        title: "Data Processing & Analysis Pipeline",
-        type: "Workflow",
-        detail: "6-stage interactive data cleaning, checking, storage & insights flow",
-        action: () => onNavigateSection("pipeline"),
-      },
       ...PROJECTS.map((p) => ({
         title: p.title,
         type: "Project",
         detail: `${p.category} · ${p.tech.join(", ")}`,
-        action: () => {
-          if (p.id === "data-pipeline") {
-            window.open(p.live, "_blank", "noopener,noreferrer");
-          } else {
-            onOpenCaseStudy(p);
-          }
-        },
+        action: () => onOpenCaseStudy(p),
       })),
       ...EVIDENCE_SKILLS.flatMap((g) =>
         g.items.map((sk) => ({

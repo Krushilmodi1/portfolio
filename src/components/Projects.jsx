@@ -1,11 +1,20 @@
-import { useState } from "react";
-import { ArrowRight, BarChart3, ChevronDown, ExternalLink, FolderGit2, Layers } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  BarChart3,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  FolderGit2,
+  Maximize2,
+  X,
+} from "lucide-react";
 import {
   PROJECT_CATEGORIES,
   PROJECT_COMPARISON,
   PROJECTS,
 } from "../data/portfolioData";
-import PipelineShowcase from "./PipelineShowcase";
 
 export default function Projects({
   onSelectProject,
@@ -13,6 +22,23 @@ export default function Projects({
   onSelectCategory,
 }) {
   const [showComparison, setShowComparison] = useState(false);
+  const [slideMap, setSlideMap] = useState({});
+  const [expandedTech, setExpandedTech] = useState({});
+  const [lightbox, setLightbox] = useState(null);
+
+  useEffect(() => {
+    if (!lightbox) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") setLightbox(null);
+      else if (e.key === "ArrowRight" && lightbox.items.length > 1) {
+        setLightbox((prev) => prev ? { ...prev, idx: (prev.idx + 1) % prev.items.length } : null);
+      } else if (e.key === "ArrowLeft" && lightbox.items.length > 1) {
+        setLightbox((prev) => prev ? { ...prev, idx: (prev.idx - 1 + prev.items.length) % prev.items.length } : null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightbox]);
 
   const visibleProjects =
     selectedCategory === "All"
@@ -126,44 +152,103 @@ export default function Projects({
       )}
 
       {/* Primary Flagship Cards */}
-      <div className="grid md:grid-cols-2 gap-6">
-        {primaryList.map((project) => (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {primaryList.map((project) => {
+          const gallery = project.gallery?.length
+            ? project.gallery
+            : project.heroImage
+              ? [{ src: project.heroImage, caption: project.heroAlt || project.title }]
+              : [];
+          const activeSlide = Math.min(slideMap[project.id] || 0, Math.max(0, gallery.length - 1));
+          const currentImg = gallery[activeSlide] || null;
+          const imgSrc = currentImg ? currentImg.src : project.heroImage;
+          const isTechExpanded = Boolean(expandedTech[project.id]);
+          const shownTech = isTechExpanded ? project.tech : project.tech.slice(0, 6);
+
+          return (
           <article
             key={project.id}
-            className="editorial-panel rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-5"
+            className="editorial-panel rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-5 min-w-0 overflow-hidden"
           >
-            <div className="space-y-4">
-              {project.heroImage ? (
-                <div className="rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-slate-50 dark:bg-slate-200/95">
+            <div className="space-y-4 min-w-0">
+              {imgSrc ? (
+                <div className="group relative min-w-0 rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-slate-50 dark:bg-slate-200/95">
                   <img
-                    src={project.heroImage}
+                    src={imgSrc}
                     srcSet={
-                      project.heroImage === "/media/projects/uhm-lst-density.webp"
+                      imgSrc === "/media/projects/uhm-lst-density.webp"
                         ? "/media/projects/uhm-lst-density-760.webp 760w, /media/projects/uhm-lst-density.webp 1400w"
-                        : project.heroImage === "/media/projects/sf-corr-heatmap.webp"
+                        : imgSrc === "/media/projects/sf-corr-heatmap.webp"
                           ? "/media/projects/sf-corr-heatmap-560.webp 560w, /media/projects/sf-corr-heatmap.webp 777w"
-                          : undefined
+                          : imgSrc === "/media/projects/qp-overview.webp"
+                            ? "/media/projects/qp-overview-760.webp 760w, /media/projects/qp-overview.webp 1024w"
+                            : undefined
                     }
                     sizes="(max-width: 767px) 90vw, 500px"
-                    alt={project.heroAlt || project.title}
+                    alt={(currentImg && currentImg.caption) || project.heroAlt || project.title}
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-48 sm:h-52 object-contain p-2 dark:brightness-[0.96]"
+                    onClick={() => setLightbox({ title: project.title, items: gallery, idx: activeSlide })}
+                    className="w-full h-48 sm:h-52 object-contain p-2 dark:brightness-[0.96] cursor-zoom-in"
                   />
+
+                  <button
+                    type="button"
+                    onClick={() => setLightbox({ title: project.title, items: gallery, idx: activeSlide })}
+                    aria-label={`Expand preview for ${project.title}`}
+                    className="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-slate-900/75 text-white hover:bg-slate-900 transition shadow-sm"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+
+                  {gallery.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSlideMap((prev) => ({
+                            ...prev,
+                            [project.id]: (activeSlide - 1 + gallery.length) % gallery.length,
+                          }))
+                        }
+                        aria-label={`Previous screenshot for ${project.title}`}
+                        className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-slate-900/70 text-white hover:bg-slate-900 transition shadow-sm"
+                      >
+                        <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSlideMap((prev) => ({
+                            ...prev,
+                            [project.id]: (activeSlide + 1) % gallery.length,
+                          }))
+                        }
+                        aria-label={`Next screenshot for ${project.title}`}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-slate-900/70 text-white hover:bg-slate-900 transition shadow-sm"
+                      >
+                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                      <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-slate-900/80 text-white text-[11px] min-w-0">
+                        <span className="truncate min-w-0 flex-1">{currentImg?.label || currentImg?.caption}</span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {gallery.map((g, gi) => (
+                            <button
+                              key={g.src}
+                              type="button"
+                              aria-label={`Show screenshot ${gi + 1}: ${g.label || g.caption}`}
+                              onClick={() => setSlideMap((prev) => ({ ...prev, [project.id]: gi }))}
+                              className={`h-1.5 rounded-full transition-all ${
+                                gi === activeSlide ? "w-4 bg-white" : "w-1.5 bg-white/50 hover:bg-white/80"
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </div>
-              ) : (
-                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/65 p-5 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-strong)]">
-                      Automated Workflow · SQLite + Python
-                    </span>
-                    <div className="text-base font-bold text-[var(--text-primary)] mt-1">
-                      6-Stage Quality-Checked Pipeline
-                    </div>
-                  </div>
-                  <Layers className="w-7 h-7 text-[var(--accent)] shrink-0" aria-hidden="true" />
-                </div>
-              )}
+              ) : null}
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)]">
@@ -212,7 +297,7 @@ export default function Projects({
               )}
 
               <div className="flex flex-wrap gap-1.5">
-                {project.tech.slice(0, 6).map((t) => (
+                {shownTech.map((t) => (
                   <span
                     key={t}
                     className="text-[11px] font-medium px-2.5 py-0.5 rounded-lg bg-[var(--bg-secondary)]/70 border border-[var(--border-subtle)] text-[var(--text-secondary)]"
@@ -220,6 +305,17 @@ export default function Projects({
                     {t}
                   </span>
                 ))}
+                {project.tech.length > 6 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedTech((prev) => ({ ...prev, [project.id]: !isTechExpanded }))
+                    }
+                    className="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-strong)] hover:underline cursor-pointer"
+                  >
+                    {isTechExpanded ? "Show fewer" : `+${project.tech.length - 6} more`}
+                  </button>
+                )}
               </div>
             </div>
 
@@ -269,11 +365,9 @@ export default function Projects({
               </a>
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
-
-      {/* Interactive Data Processing & Analysis Pipeline integrated cleanly inside Projects */}
-      <PipelineShowcase />
 
       {/* Supporting Work */}
       {supportingList.length > 0 && (
@@ -326,6 +420,98 @@ export default function Projects({
                 </div>
               </article>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Project Screenshot Expansion Lightbox */}
+      {lightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${lightbox.title} screenshot viewer`}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setLightbox(null);
+          }}
+        >
+          <div className="glass-popover rounded-3xl max-w-5xl w-full p-4 sm:p-6 space-y-3">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h4 className="text-base font-bold text-[var(--text-primary)]">
+                  {lightbox.items[lightbox.idx]?.label || lightbox.title}
+                </h4>
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                  {lightbox.items[lightbox.idx]?.caption}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightbox(null)}
+                aria-label="Close screenshot viewer"
+                className="bubble-btn w-8 h-8 shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="relative">
+              <img
+                src={lightbox.items[lightbox.idx]?.src}
+                alt={lightbox.items[lightbox.idx]?.caption || lightbox.title}
+                className="w-full max-h-[76vh] object-contain rounded-2xl bg-slate-50 p-2"
+              />
+              {lightbox.items.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightbox((prev) =>
+                        prev ? { ...prev, idx: (prev.idx - 1 + prev.items.length) % prev.items.length } : null,
+                      )
+                    }
+                    aria-label="Previous screenshot"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-slate-900/75 text-white hover:bg-slate-900 shadow"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightbox((prev) =>
+                        prev ? { ...prev, idx: (prev.idx + 1) % prev.items.length } : null,
+                      )
+                    }
+                    aria-label="Next screenshot"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-slate-900/75 text-white hover:bg-slate-900 shadow"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+            </div>
+            {lightbox.items.length > 1 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+                <span>
+                  Screenshot {lightbox.idx + 1} of {lightbox.items.length}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {lightbox.items.map((it, idx) => (
+                    <button
+                      key={it.src}
+                      type="button"
+                      onClick={() => setLightbox((prev) => (prev ? { ...prev, idx } : null))}
+                      className={`px-2.5 py-1 rounded-full border text-[11px] font-medium transition ${
+                        idx === lightbox.idx
+                          ? "bg-[var(--accent-strong)] text-white dark:text-[#06101a] border-transparent"
+                          : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      {it.label || `View ${idx + 1}`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

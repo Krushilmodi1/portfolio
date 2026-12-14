@@ -34,13 +34,26 @@
   ],
   "projects": [
     {
+      "id": "quickpulse-ai",
+      "title": "QuickPulse AI — Intelligent Quick-Commerce Operations",
+      "fullTitle": "QuickPulse AI — Real-Time Operational Intelligence & Decision Optimization for Quick Commerce",
+      "focus": "Data Engineering, Streaming Pipelines, Machine Learning, Decision Optimization, GenAI & Business Intelligence",
+      "summary": "End-to-end intelligence platform analyzing 6,600 operational orders and 600 streaming orders using Apache Kafka, PySpark, Delta Lake, PostgreSQL, dbt, Prefect, CatBoost, MLflow, SHAP, FastAPI, Gemini, and Power BI.",
+      "findings": "In a controlled evaluation of 1,114 unseen orders, the decision engine lowered late deliveries from 23.7% to 16.9% (28.8% relative reduction) while improving estimated net contribution by +2.04% and passing all 81 automated tests (32 Python + 49 dbt).",
+      "limitations": "Evaluated using modeled operational data informed by Open-Meteo Ahmedabad weather and public grocery price references—not live commercial operations.",
+      "liveUrl": "https://krushilmodi.netlify.app/demos/quickpulse-ai/",
+      "caseStudyUrl": "/projects/quickpulse-ai",
+      "repoUrl": "https://github.com/Krushilmodi1"
+    },
+    {
       "id": "urban-heat",
       "title": "Mitigating Urban Heat & Enhancing Cooling Strategies through Deep Learning",
-      "focus": "Spatial Analytics, PyTorch PINNs, Machine Learning & Interactive GIS Map",
-      "summary": "Analyzes 1,661 1 km grid locations in Ahmedabad (1,570.08 km²) using satellite surface temperature, vegetation, and building density to map urban heat vulnerability and test cool/green roof + urban tree scenarios.",
-      "findings": "Modeled combined interventions achieve up to -0.74 °C surface cooling; on 8 km spatial holdouts Ridge Regression (0.396 °C RMSE) slightly outperformed PINN (0.405 °C) and Random Forest (0.401 °C), while PINN physics regularization reduced PDE residual (0.748 vs. 0.962 MLP) and Moran's I stayed near zero (-0.006).",
-      "limitations": "Research prototype using modeled environmental data rather than live weather sensors.",
+      "focus": "6-Stage Python/SQLite ETL, Spatial Analytics, PyTorch PINNs & Interactive GIS Map",
+      "summary": "Combines a 6-stage automated Python & SQLite data pipeline (1,661 validated grid records, 0 duplicate keys, cleaning/range checks across 3 database tables and 2 SQL views, 5/5 automated quality tests pass) with spatial temperature, vegetation, and PINN cooling benchmarks.",
+      "findings": "All 1,661 records pass validation cleanly with zero duplicates; modeled combined interventions achieve up to -0.74 °C surface cooling; on 8 km spatial holdouts Ridge Regression (0.396 °C RMSE) slightly outperformed PINN (0.405 °C) and Random Forest (0.401 °C), while PINN physics regularization reduced PDE residual (0.748 vs. 0.962 MLP) and Moran's I stayed near zero (-0.006).",
+      "limitations": "Research prototype using modeled environmental data and offline batch SQLite ETL rather than live weather sensors.",
       "liveUrl": "https://krushilmodi.netlify.app/demos/urban-heat/",
+      "pipelineUrl": "https://krushilmodi.netlify.app/demos/data-pipeline/",
       "caseStudyUrl": "/projects/urban-heat",
       "repoUrl": "https://github.com/Krushilmodi1/urban_heat_mitigation"
     },
@@ -66,16 +79,6 @@
       "explorerUrl": "https://krushilmodi.netlify.app/demos/upi-fraudguard/",
       "caseStudyUrl": "/projects/upi-fraudguard",
       "repoUrl": "https://github.com/Krushilmodi1/upi-fraud-detection"
-    },
-    {
-      "id": "data-pipeline",
-      "title": "Data Processing & Analysis Pipeline",
-      "focus": "Data Engineering, ETL Validation & Relational SQLite Warehouse",
-      "summary": "Reproducible Python + SQLite ETL pipeline validating 1,661 spatial records, loading 3 normalized foreign-key tables and 2 SQL summary views, verified by 5 automated unittest checks.",
-      "findings": "Zero duplicate keys, zero null IDs, strict latitude/longitude/NDVI bounds checks, and clean SQL priority tier aggregations (167 Critical cells averaging 32.192 °C vs. 830 Monitoring cells at 32.025 °C).",
-      "limitations": "Offline batch ETL script creating verified static summaries rather than live database querying in the browser.",
-      "liveUrl": "https://krushilmodi.netlify.app/demos/data-pipeline/",
-      "repoUrl": "https://github.com/Krushilmodi1/portfolio/tree/main/pipelines"
     },
     {
       "id": "real-estate-marketplace",

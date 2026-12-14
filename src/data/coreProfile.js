@@ -48,10 +48,10 @@ export const RECRUITER_QUICK_VIEW = [
 ];
 
 export const PROJECT_SLUG_ROUTES = [
+  { slug: "quickpulse-ai", title: "QuickPulse AI — Operational Intelligence & Decision Optimization for Quick Commerce" },
   { slug: "urban-heat", title: "Mitigating Urban Heat & Enhancing Cooling Strategies through Deep Learning" },
   { slug: "shortform-video", title: "Impact of Short-Form Video Usage on Academic Performance" },
   { slug: "upi-fraudguard", title: "UPI FraudGuard: Hybrid Real-Time Fraud Detection Platform" },
-  { slug: "data-pipeline", title: "Data Processing & Analysis Pipeline" },
   { slug: "real-estate-marketplace", title: "Real Estate Marketplace" },
   { slug: "codealpha-tasks", title: "CodeAlpha Data Analytics Tasks" },
 ];

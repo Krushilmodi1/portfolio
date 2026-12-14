@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickPulse AI — Quick-Commerce Intelligence &amp; Decision Platform</title>
+  <meta name="description" content="Understand delivery performance, anticipate operational risks, and make financially informed decisions across quick-commerce dark-store networks." />
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("quickpulse_ui_theme") || "system";
+        var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var resolved = pref === "system" ? (sysDark ? "dark" : "light") : pref;
+        document.documentElement.classList.toggle("dark", resolved === "dark");
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.dataset.themePref = pref;
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+        document.documentElement.dataset.themePref = "light";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=5" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <a href="#mainWorkspace" class="skip-link">Skip to main dashboard</a>
+
+  <div class="app-shell" id="appShell">
+    <div class="backdrop" id="mobileBackdrop" hidden></div>
+
+    <!-- Collapsible Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
+      <div class="sidebar-top">
+        <a href="#overview" class="brand" id="brandHomeLink" aria-label="QuickPulse AI Overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h4l3-7 4 14 3-7h4"></path>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">QuickPulse AI</span>
+            <span class="brand-tag">Operations Intelligence</span>
+          </span>
+        </a>
+        <button type="button" class="icon-btn collapse-toggle" id="collapseSidebarBtn" aria-label="Collapse navigation sidebar" aria-expanded="true" title="Collapse sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn mobile-close-btn" id="mobileCloseBtn" aria-label="Close navigation menu" title="Close menu">&times;</button>
+      </div>
+
+      <nav class="nav-groups" aria-label="Main sections">
+        <button type="button" class="nav-link active" data-route="overview" aria-current="page" aria-label="Executive Overview" title="Executive Overview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+          </svg>
+          <span class="nav-text">Executive Overview</span>
+        </button>
+
+        <button type="button" class="nav-link" data-route="operations" aria-label="Operations Analytics" title="Operations Analytics">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+          <span class="nav-text">Operations Analytics</span>
+        </button>
+
+        <button type="button" class="nav-link" data-route="inventory" aria-label="Inventory Intelligence" title="Inventory Intelligence">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line>
+          </svg>
+          <span class="nav-text">Inventory Intelligence</span>
+        </button>
+
+        <button type="button" class="nav-link" data-route="decision-studio" aria-label="Decision Studio" title="Decision Studio">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span class="nav-text">Decision Studio</span>
+        </button>
+
+        <button type="button" class="nav-link" data-route="ai-insights" aria-label="QuickPulse AI Assistant" title="QuickPulse AI Assistant">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span class="nav-text">QuickPulse AI Assistant</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace-col">
+      <header class="topbar">
+        <div class="topbar-title-row">
+          <button type="button" class="icon-btn mobile-nav-trigger" id="mobileNavBtn" aria-label="Open navigation menu" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="title-stack">
+            <h1 class="page-h1" id="pageTitle">Executive Overview</h1>
+            <p class="page-sub" id="pageSubtitle">Track delivery performance, store pressure, stock shortages, and estimated net contribution across Ahmedabad</p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <!-- Custom Accessible Filter Bar -->
+          <div class="filter-cluster" id="filterCluster" role="region" aria-label="Dataset filters">
+            <div class="popover-anchor">
+              <button type="button" class="control-pill" id="dateFilterBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="dateCalendarPopover">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span class="pill-meta">Period</span>
+                <span class="pill-val" id="dateFilterValue">Jun 10 – Jul 4, 2025</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </div>
+
+            <!-- Accessible Territory Selector -->
+            <div class="popover-anchor">
+              <button type="button" class="control-pill" id="zoneFilterBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="zonePopover">
+                <span class="pill-meta">Territory</span>
+                <span class="pill-val" id="zoneFilterValue">All 5 Clusters</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </div>
+
+            <!-- Accessible Dark Store Selector -->
+            <div class="popover-anchor">
+              <button type="button" class="control-pill" id="storeFilterBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="storePopover">
+                <span class="pill-meta">Store</span>
+                <span class="pill-val" id="storeFilterValue">All 8 Stores</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </div>
+
+            <button type="button" class="reset-inline-btn" id="globalResetBtn" hidden>Reset</button>
+          </div>
+
+          <!-- Assistant Header Action (Visible cleanly only in QuickPulse AI Assistant) -->
+          <button type="button" class="control-pill" id="headerNewChatBtn" aria-label="Start a new chat" hidden>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>New Chat</span>
+          </button>
+
+          <!-- Unambiguous Light / Dark / System Selector -->
+          <div class="popover-anchor">
+            <button type="button" class="control-pill theme-trigger" id="themeMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="themePopover">
+              <span id="themeTriggerIcon" aria-hidden="true"></span>
+              <span id="themeTriggerLabel">Theme: System</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-canvas" id="mainWorkspace">
+        <!-- MODULE 1: EXECUTIVE OVERVIEW -->
+        <section class="route-view" id="view-overview"></section>
+
+        <!-- MODULE 2: OPERATIONS ANALYTICS -->
+        <section class="route-view" id="view-operations" hidden></section>
+
+        <!-- MODULE 3: INVENTORY INTELLIGENCE -->
+        <section class="route-view" id="view-inventory" hidden></section>
+
+        <!-- MODULE 4: DECISION STUDIO -->
+        <section class="route-view" id="view-decision-studio" hidden></section>
+
+        <!-- MODULE 5: QUICKPULSE AI ASSISTANT -->
+        <section class="route-view" id="view-ai-insights" hidden></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Root-Level Floating Popovers (never clipped by sticky headers or glass backdrops) -->
+  <div id="popoverPortal">
+    <div class="popover-panel calendar-popover" id="dateCalendarPopover" role="dialog" aria-modal="true" aria-label="Select date range within verified dataset boundaries" hidden>
+      <div class="popover-head">
+        <div>
+          <h2 class="popover-title">Operational Date Range</h2>
+          <p class="popover-hint">Recorded dataset boundary: Jun 10 – Jul 4, 2025 (25 days)</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeDateBtn" aria-label="Close calendar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="cal-presets" aria-label="Date range presets">
+        <button type="button" class="preset-btn" data-preset="all">All 25 Days</button>
+        <button type="button" class="preset-btn" data-preset="first_12">First 12 Days</button>
+        <button type="button" class="preset-btn" data-preset="last_13">Last 13 Days</button>
+        <button type="button" class="preset-btn" data-preset="last_7">Last 7 Days</button>
+        <button type="button" class="preset-btn" data-preset="single_peak">Single Rain Peak (Jul 2)</button>
+      </div>
+      <div class="cal-draft-bar" id="calDraftSummary" aria-live="polite"></div>
+      <div class="cal-months-grid" id="calMonthsGrid"></div>
+      <div class="popover-actions">
+        <button type="button" class="btn-ghost" id="calResetBtn">Reset</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-ghost" id="calCancelBtn">Cancel</button>
+          <button type="button" class="btn-primary" id="calApplyBtn">Apply Range</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="popover-panel select-popover" id="zonePopover" role="dialog" aria-label="Select dispatch territory" hidden>
+      <div class="select-search-wrap">
+        <input type="search" class="select-search" id="zoneSearchInput" placeholder="Search territory or locality..." aria-label="Search territory" />
+      </div>
+      <div class="select-list" id="zoneOptionsList" role="listbox" aria-label="Dispatch territories"></div>
+    </div>
+
+    <div class="popover-panel select-popover" id="storePopover" role="dialog" aria-label="Select dark store" hidden>
+      <div class="select-search-wrap">
+        <input type="search" class="select-search" id="storeSearchInput" placeholder="Search store name..." aria-label="Search store" />
+      </div>
+      <div class="select-list" id="storeOptionsList" role="listbox" aria-label="Dark stores"></div>
+    </div>
+
+    <div class="popover-panel theme-popover" id="themePopover" role="menu" aria-label="Appearance preference" hidden>
+      <button type="button" class="select-option" role="menuitemradio" data-theme-choice="light">Light Appearance</button>
+      <button type="button" class="select-option" role="menuitemradio" data-theme-choice="dark">Dark Appearance</button>
+      <button type="button" class="select-option" role="menuitemradio" data-theme-choice="system">Match System</button>
+    </div>
+  </div>
+
+  <script src="./data.js?v=5"></script>
+  <script src="./js/state.js?v=5"></script>
+  <script src="./js/modules_core.js?v=5"></script>
+  <script src="./js/modules_intelligence.js?v=5"></script>
+</body>
+</html>

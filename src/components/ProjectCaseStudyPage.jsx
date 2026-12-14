@@ -1,12 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertCircle,
   ArrowLeft,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   FolderGit2,
   Layers,
+  Maximize2,
   SlidersHorizontal,
+  X,
 } from "lucide-react";
 
 import { PROJECTS } from "../data/portfolioData";
@@ -21,7 +25,20 @@ export default function ProjectCaseStudyPage({ project: propProject, projectSlug
   const project = propProject || PROJECTS.find((p) => p.slug === projectSlug);
   const [usageIdx, setUsageIdx] = useState(1);
   const [showTech, setShowTech] = useState(false);
+  const [lightboxIdx, setLightboxIdx] = useState(null);
   const selectedGroup = GROUP_SUMMARIES[usageIdx];
+
+  useEffect(() => {
+    if (lightboxIdx === null || !project?.gallery?.length) return undefined;
+    const len = project.gallery.length;
+    const onKey = (e) => {
+      if (e.key === "Escape") setLightboxIdx(null);
+      else if (e.key === "ArrowRight" && len > 1) setLightboxIdx((i) => (i + 1) % len);
+      else if (e.key === "ArrowLeft" && len > 1) setLightboxIdx((i) => (i - 1 + len) % len);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxIdx, project?.gallery?.length]);
 
   if (!project) return null;
 
@@ -56,7 +73,7 @@ export default function ProjectCaseStudyPage({ project: propProject, projectSlug
         </div>
 
         <h1 className="text-3xl sm:text-4xl lg:text-[2.55rem] font-bold tracking-tight text-[var(--text-primary)] leading-tight">
-          {project.title}
+          {project.caseStudyTitle || project.title}
         </h1>
 
         <p className="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">
@@ -211,12 +228,12 @@ export default function ProjectCaseStudyPage({ project: propProject, projectSlug
             ))}
           </ul>
 
-          {project.limitations && (
+          {(project.caseStudyLimitations || project.limitations) && (
             <div className="rounded-2xl p-4 bg-[var(--accent-soft)] border border-[var(--border-subtle)] flex items-start gap-3 text-xs sm:text-sm text-[var(--text-secondary)] mt-4">
               <AlertCircle className="w-4 h-4 text-[var(--accent-strong)] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <strong className="text-[var(--text-primary)]">Research Scope &amp; Limitations: </strong>
-                {project.limitations}
+                <strong className="text-[var(--text-primary)]">Research Scope, Sources &amp; Limitations: </strong>
+                {project.caseStudyLimitations || project.limitations}
               </div>
             </div>
           )}
@@ -277,27 +294,97 @@ export default function ProjectCaseStudyPage({ project: propProject, projectSlug
             Project Charts &amp; Visual Outputs
           </h2>
           <div className="grid sm:grid-cols-2 gap-5">
-            {project.gallery.map((item) => (
+            {project.gallery.map((item, idx) => (
               <figure
                 key={item.src}
                 className="editorial-panel rounded-3xl overflow-hidden flex flex-col justify-between"
               >
-                <div className="bg-slate-50 dark:bg-slate-200/95 p-2">
+                <div className="relative bg-slate-50 dark:bg-slate-200/95 p-2">
                   <img
                     src={item.src}
                     alt={item.caption}
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-64 object-contain dark:brightness-[0.96]"
+                    onClick={() => setLightboxIdx(idx)}
+                    className="w-full h-64 object-contain dark:brightness-[0.96] cursor-zoom-in"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIdx(idx)}
+                    aria-label={`Expand ${item.label || item.caption}`}
+                    className="absolute top-3 right-3 p-1.5 rounded-full bg-slate-900/75 text-white hover:bg-slate-900 transition"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
                 </div>
                 <figcaption className="p-4 text-xs leading-relaxed text-[var(--text-secondary)] border-t border-[var(--border-subtle)]">
+                  {item.label ? <strong className="text-[var(--text-primary)] block mb-0.5">{item.label}</strong> : null}
                   {item.caption}
                 </figcaption>
               </figure>
             ))}
           </div>
         </section>
+      )}
+
+      {lightboxIdx !== null && project.gallery?.[lightboxIdx] && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Expanded project screenshot"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setLightboxIdx(null);
+          }}
+        >
+          <div className="glass-popover rounded-3xl max-w-5xl w-full p-4 sm:p-6 space-y-3">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3 className="text-base font-bold text-[var(--text-primary)]">
+                  {project.gallery[lightboxIdx].label || project.caseStudyTitle || project.title}
+                </h3>
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                  {project.gallery[lightboxIdx].caption}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxIdx(null)}
+                aria-label="Close expanded screenshot"
+                className="bubble-btn w-8 h-8 shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="relative">
+              <img
+                src={project.gallery[lightboxIdx].src}
+                alt={project.gallery[lightboxIdx].caption}
+                className="w-full max-h-[76vh] object-contain rounded-2xl bg-slate-50 p-2"
+              />
+              {project.gallery.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIdx((i) => (i - 1 + project.gallery.length) % project.gallery.length)}
+                    aria-label="Previous screenshot"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-slate-900/75 text-white hover:bg-slate-900 shadow"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIdx((i) => (i + 1) % project.gallery.length)}
+                    aria-label="Next screenshot"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-slate-900/75 text-white hover:bg-slate-900 shadow"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       <div className="editorial-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">

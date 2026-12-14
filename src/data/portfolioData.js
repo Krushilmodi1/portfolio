@@ -58,153 +58,192 @@ export const PROJECT_CATEGORIES = [
   "Research & Visualization",
 ];
 
-export const PIPELINE_STAGES = [
-  {
-    id: "collect",
-    step: "01",
-    shortLabel: "Collect Data",
-    title: "Collect Data",
-    plainHeading: "Collecting and Preparing Data",
-    summary:
-      "Gather raw inputs from separate verified sources without mixing unrelated datasets.",
-    visualMetric: "1,661 spatial grid records",
-    visualDetail: "Location coordinates, surface temperature, vegetation, and built density",
-    outputArtifact: "Verified raw input files",
-    nextConnection: "Sent to automated validation rules",
-    pythonSnippet:
-      'required = ("id", "lat", "lon", "zone", "lst", "ndvi", "ndbi", "dens", "uhvi", "tier")\nraw_cells = payload.get("grid_cells", [])  # 1,661 records',
-  },
-  {
-    id: "check",
-    step: "02",
-    shortLabel: "Check Data",
-    title: "Check Data",
-    plainHeading: "Checking Data Quality",
-    summary:
-      "Check every record for missing IDs, duplicate rows, valid city coordinates, and realistic ranges.",
-    visualMetric: "0 duplicate IDs · 0 null keys",
-    visualDetail: "Latitude [22, 24], Longitude [71.5, 73.5], NDVI [-1, 1]",
-    outputArtifact: "Validated records list",
-    nextConnection: "Passed to cleaning and formatting",
-    pythonSnippet:
-      'if not cid or cid in seen_ids: continue\nif not (-1.0 <= ndvi <= 1.0) or not (10.0 <= lst <= 60.0):\n    out_of_range += 1',
-  },
-  {
-    id: "clean",
-    step: "03",
-    shortLabel: "Clean Data",
-    title: "Clean Data",
-    plainHeading: "Cleaning and Organizing Data",
-    summary:
-      "Standardize numeric precision, ensure non-negative building density, and label every city priority tier.",
-    visualMetric: "1,661 / 1,661 clean records",
-    visualDetail: "Consistent decimal rounding & normalized priority labels",
-    outputArtifact: "Clean typed Python dictionaries",
-    nextConnection: "Loaded into relational database tables",
-    pythonSnippet:
-      'dens = max(0.0, float(row.get("dens", 0.0)))\ntier = str(row.get("tier") or "Moderate")\nlat = round(float(row["lat"]), 6)',
-  },
-  {
-    id: "store",
-    step: "04",
-    shortLabel: "Store Data",
-    title: "Store Data",
-    plainHeading: "Storing Data Safely",
-    summary:
-      "Organize records into three linked database tables so geography, temperature measurements, and cooling scenarios stay consistent.",
-    visualMetric: "3 linked SQLite tables",
-    visualDetail: "dim_grid_cells · fact_thermal_observations · fact_cooling_scenarios",
-    outputArtifact: "Relational SQLite warehouse",
-    nextConnection: "Queried by summary views and tests",
-    pythonSnippet:
-      "CREATE TABLE fact_thermal_observations (\n  cell_id TEXT PRIMARY KEY REFERENCES dim_grid_cells(cell_id),\n  lst_c REAL NOT NULL, ndvi REAL CHECK (ndvi BETWEEN -1.0 AND 1.0)\n);",
-  },
-  {
-    id: "analyze",
-    step: "05",
-    shortLabel: "Analyze Data",
-    title: "Analyze Data",
-    plainHeading: "Summarizing and Testing",
-    summary:
-      "Run saved database queries to group heat zones by severity and execute 5 automated tests to verify the results.",
-    visualMetric: "5 / 5 quality tests pass",
-    visualDetail: "167 Critical · 249 High · 415 Moderate · 830 Monitoring cells",
-    outputArtifact: "2 analytical SQL summary views",
-    nextConnection: "Exported as safe summary JSON",
-    pythonSnippet:
-      "SELECT priority_tier, COUNT(*) AS cell_count, ROUND(AVG(lst_c), 3) AS mean_lst_c\nFROM vw_priority_tier_summary;",
-  },
-  {
-    id: "visualize",
-    step: "06",
-    shortLabel: "Visualize Results",
-    title: "Visualize Results",
-    plainHeading: "Sharing Visual Insights",
-    summary:
-      "Turn the verified summaries into easy-to-read charts, tables, and interactive explorers without exposing raw internal paths.",
-    visualMetric: "2 interactive web dashboards",
-    visualDetail: "Interactive Pipeline Explorer + Urban Heat Map",
-    outputArtifact: "Recruiter-ready analytics views",
-    nextConnection: "Explore full dashboard",
-    pythonSnippet:
-      'export_summary_json("public/demos/data-pipeline/data.js")  # Offline precomputed output',
-  },
-];
-
 export const PROJECTS = [
+  {
+    id: "quickpulse-ai",
+    slug: "quickpulse-ai",
+    featured: true,
+    category: "Data Engineering · AI & Machine Learning · Business Intelligence",
+    categories: ["Data Engineering", "Data Analytics", "Data Science", "AI & Machine Learning", "Research & Visualization"],
+    ownership: "Personal End-to-End Platform",
+    deploymentStatus: "Interactive Decision Application",
+    title: "QuickPulse AI — Intelligent Quick-Commerce Operations",
+    caseStudyTitle:
+      "QuickPulse AI — Real-Time Operational Intelligence & Decision Optimization for Quick Commerce",
+    summary:
+      "Built an end-to-end intelligence platform for quick-commerce operations that helps identify delivery delays, manage inventory, predict operational risks and recommend better business decisions. The platform combines real-time data processing, machine learning, interactive analytics and an AI-powered business assistant in one application.",
+    whatProblem:
+      "Quick-commerce dark stores face sudden rain surges, empty shelves, and rider shortages, yet most analytics dashboards stop at reporting past delays instead of testing whether intervening actually protects delivery reliability and contribution margin.",
+    whatBuilt:
+      "A five-module decision application backed by an Apache Kafka and PySpark/Delta Lake streaming pipeline, a dbt-tested PostgreSQL warehouse under Prefect orchestration, calibrated delivery-risk and ETA models tracked in MLflow with SHAP explanations, the QuickPulse Guardrail decision engine, a FastAPI + Gemini SQL assistant, and an 8-view Power BI semantic model.",
+    howWorks:
+      "Validates and streams order, inventory, and rider updates through Apache Kafka into PySpark Delta Lake and a PostgreSQL star schema rebuilt via dbt Core under Prefect workflows. Orders are scored causally at placement using only information available at that moment, and the decision engine weighs pacing intake vs. shifting nearby riders vs. taking no action before the Gemini assistant explains store insights in plain business terms.",
+    whatFound:
+      "In a controlled evaluation of 1,114 unseen orders, the decision engine reduced late deliveries from 23.7% to 16.9% while improving estimated net contribution by 2.04%.",
+    whatLearned:
+      "Keeping training and live scoring on identical causal features, calibrating predicted probabilities honestly, and testing conservative fleet-capacity assumptions avoids brittle rules that over-intervene when extra riders are already available.",
+    problem:
+      "Ten-to-fifteen-minute neighborhood delivery teams operate on razor-thin margins where rain congestion, picking queues, and missing everyday staples quickly compound into missed delivery promises.",
+    objective:
+      "Connect streaming data engineering, causal machine learning, constraint-aware decision simulation, business intelligence, and grounded natural-language Q&A into one coherent platform—including knowing when taking no action is the best business choice.",
+    contribution:
+      "Engineered the end-to-end architecture: configurable YAML data adapters, Aiven Kafka streaming + PySpark Delta MERGE processing, PostgreSQL + dbt Core star schema (49 automated tests), Prefect orchestration, calibrated CatBoost & Ridge regression models (MLflow + SHAP), deterministic Guardrail policy evaluation, FastAPI + SQLGlot + Gemini assistant, Power BI PBIP model, and this five-module web application.",
+    architecture:
+      "Configurable Adapters / Aiven Kafka → PySpark & Delta Lake → PostgreSQL + dbt Core (Prefect) → Calibrated ML & Live Scorer → QuickPulse Guardrail → FastAPI / Gemini / Power BI / Interactive App",
+    architectureSteps: [
+      {
+        stage: "1. Ingestion & Streaming",
+        detail: "Validates order, inventory, and rider events via Pandera contracts and streams them across Aiven Apache Kafka topics with deduplication and late-event quarantine.",
+      },
+      {
+        stage: "2. Processing & Lakehouse",
+        detail: "Uses PySpark Structured Streaming with Delta Lake MERGE upserts and watermarks in cloud execution to maintain idempotent Bronze and Silver tables across restarts.",
+      },
+      {
+        stage: "3. Warehouse & dbt Core",
+        detail: "Loads verified batches into a PostgreSQL star schema transformed by dbt Core models and checked with 49 automated schema, freshness, and financial consistency tests.",
+      },
+      {
+        stage: "4. Prefect Orchestration",
+        detail: "Coordinates batch pipelines, warehouse rebuilds, ML retraining, and PostgreSQL lifecycle leases automatically without wasting local host memory.",
+      },
+      {
+        stage: "5. ML & Calibration",
+        detail: "Combines a Platt-calibrated CatBoost classifier (0.8291 ROC-AUC, 0.6991 PR-AUC, 0.0754 ECE) and Ridge ETA model (1.4698 min MAE) tracked via MLflow and explained via SHAP.",
+      },
+      {
+        stage: "6. Decision Optimization",
+        detail: "QuickPulse Guardrail compares pacing orders, moving nearby riders (locked if rider feeds are outdated), and staying normal using cost, neighbor spillover, and uncertainty margins.",
+      },
+      {
+        stage: "7. Gemini AI Assistant",
+        detail: "FastAPI backend uses SQLGlot AST allowlists, read-only PostgreSQL permissions, and multi-step Gemini tool calls to ground answers in warehouse numbers and surface clear explanations.",
+      },
+      {
+        stage: "8. Power BI & Verification",
+        detail: "Delivers an 8-view Power BI PBIP/TMDL semantic model, 5 interactive web modules, and an 81-test regression suite (32 Python + 49 dbt tests pass).",
+      },
+    ],
+    results: [
+      "Controlled evaluation on 1,114 unseen completed orders: late deliveries (>15m) fell from 23.70% to 16.88% (28.8% relative reduction) while estimated net contribution rose +2.04% (+₹513.54, zero partial goodwill); under conservative higher-capacity assumptions, the engine stayed passive on 99.91% of orders to avoid unnecessary intervention cost.",
+      "Predictive benchmarks on unseen orders: Platt-calibrated CatBoost achieved 0.8291 ROC-AUC, 0.6991 PR-AUC, and improved ECE from 0.1364 raw to 0.0754; Ridge Regression reached 1.4698 min MAE on ETA.",
+      "Live streaming test across 600 simulated orders processed 2,828 unique Kafka events (20 duplicates skipped) with steady-state p50 latency of 6.52 ms (14.57 s max EOF flush) and causal all-order queue state.",
+      "End-to-end reliability backed by 81 automated tests (32 Python integration tests + 49 dbt schema & data tests) and 19/19 assistant security and grounding checks (11/11 live Gemini tool calls).",
+    ],
+    limitations:
+      "Evaluated using modeled operational data informed by public weather and retail reference datasets.",
+    caseStudyLimitations:
+      "Evaluated using modeled operational data informed by Open-Meteo historical Ahmedabad weather (CC BY 4.0) and public retail grocery price references (CC0) across three separated datasets: 6,600 operational orders and 2,200 stock checks (Jun 10 – Jul 4), 600 simulated streaming orders (Jul 5 – Jul 7), and 1,114 unseen delivered holdout orders (Jul 8 – Jul 14). Represents a controlled Windows + free-tier cloud engineering platform rather than commercial production operations or realized P&L profit. The public web preview runs on verified static outputs without exposing live database credentials.",
+    metrics: [
+      { label: "Orders Analyzed", value: "6,600" },
+      { label: "Relative Reduction in Late Deliveries", value: "28.8%" },
+      { label: "Streaming Orders Evaluated", value: "600" },
+      { label: "Automated Tests Passed", value: "81" },
+    ],
+    tech: [
+      "Apache Kafka",
+      "PySpark",
+      "Delta Lake",
+      "PostgreSQL",
+      "dbt",
+      "Prefect",
+      "Python",
+      "CatBoost",
+      "Scikit-learn",
+      "MLflow",
+      "SHAP",
+      "FastAPI",
+      "Gemini",
+      "Power BI",
+    ],
+    github: "https://github.com/Krushilmodi1",
+    live: "/demos/quickpulse-ai/",
+    liveLabel: "Explore QuickPulse AI",
+    heroImage: "/media/projects/qp-overview.webp",
+    heroAlt: "QuickPulse AI Executive Overview showing orders placed, on-time delivery rate, and estimated net contribution across Ahmedabad stores",
+    gallery: [
+      {
+        src: "/media/projects/qp-overview.webp",
+        label: "Executive Overview",
+        caption: "Executive Overview displaying total order volume, delivery time distribution, on-time performance, and estimated net contribution.",
+      },
+      {
+        src: "/media/projects/qp-operations.webp",
+        label: "Operations Analytics",
+        caption: "Operations Analytics showing packing, dispatch wait, and travel stage breakdowns across dark stores and busy delivery hours.",
+      },
+      {
+        src: "/media/projects/qp-inventory.webp",
+        label: "Inventory Intelligence",
+        caption: "Inventory Intelligence tracking stockout rates, replacement delays, category value at risk, and store restock priorities.",
+      },
+      {
+        src: "/media/projects/qp-decision-studio.webp",
+        label: "Decision Studio",
+        caption: "Decision Studio comparing order pacing, rider transfers, and doing nothing across expected delivery time and contribution margin.",
+      },
+      {
+        src: "/media/projects/qp-ai-assistant.webp",
+        label: "QuickPulse AI Assistant",
+        caption: "QuickPulse AI Assistant providing data-backed diagnostics, visual store charts, and practical recommendations in plain language.",
+      },
+    ],
+  },
   {
     id: "urban-heat",
     slug: "urban-heat",
     featured: true,
-    category: "AI & Machine Learning · Climate Analytics",
+    category: "AI & Machine Learning · Data Engineering & Climate Analytics",
     categories: ["AI & Machine Learning", "Data Science", "Data Analytics", "Data Engineering", "Research & Visualization"],
-    ownership: "Personal Research Prototype",
-    deploymentStatus: "Interactive Research Dashboard",
+    ownership: "Personal Research & Data Engineering Prototype",
+    deploymentStatus: "Interactive Research & Pipeline Dashboards",
     title: "Mitigating Urban Heat & Enhancing Cooling Strategies through Deep Learning",
     summary:
-      "A spatial data and machine learning study of 1,661 locations across Ahmedabad to pinpoint extreme heat pockets and compare cool roofs, green roofs, and urban tree planting.",
+      "A spatial ML study and 6-stage automated Python & SQLite data pipeline across 1,661 Ahmedabad locations—validating zero duplicates across 3 SQLite tables and 2 SQL views (5/5 quality tests) while benchmarking cooling strategies and PINNs.",
     whatProblem:
-      "Rapid urban construction traps heat across city neighborhoods. City planners need an easy way to see which zones overheat first and how different cooling steps compare.",
+      "Rapid urban construction traps heat across city neighborhoods, while raw spatial datasets can harbor duplicate keys or out-of-range coordinates that corrupt downstream models.",
     whatBuilt:
-      "A data preparation pipeline, machine learning and physics-guided neural network benchmark, and an interactive Leaflet map dashboard with neighborhood building overlays.",
+      "A 6-stage automated Python & SQLite ETL workflow (1,661 validated records, 3 linked tables, 2 SQL views, 5 automated quality tests, 0 duplicates), physics-guided neural network vs. Ridge/RF benchmarks, an interactive Leaflet map, and a 6-stage Pipeline Explorer.",
     howWorks:
-      "Combines surface temperature, vegetation, and built-density signals across 1,661 1 km grid cells (1,570.08 km²), tests spatial generalization over 8 km city blocks, and lets visitors simulate cooling scenarios.",
+      "Runs automated validation and cleaning checks (coordinate bounds lat [22, 24], lon [71.5, 73.5], NDVI [-1, 1], zero duplicate keys or nulls) before storing 1,661 1 km grid cells into 3 foreign-key SQLite tables and 2 summary views, verified by 5/5 automated quality tests, then evaluates 8 km spatial ML splits and cooling scenarios.",
     whatFound:
-      "Dense hotspots reach roughly 32.2 °C average modeled surface temperature, combined green/cool interventions show up to -0.74 °C local cooling, and linear Ridge Regression slightly outperformed deep neural networks on small-sample spatial holdouts.",
+      "All 1,661 grid records passed schema and range validation with 0 duplicates; dense hotspots reach ~32.2 °C average modeled temperature, combined green/cool interventions show up to -0.74 °C local cooling, and Ridge Regression slightly outperformed deep networks on unseen 8 km spatial holdouts.",
     whatLearned:
-      "Simple statistical baselines often beat deep learning on modest tabular spatial samples, making honest spatial cross-validation essential before trusting predictions.",
+      "Automated schema validation before relational storage prevents silent data drift, and honest 8 km spatial blocking keeps statistical baselines fairly compared against neural models.",
     problem:
-      "Dense concrete development creates localized heat islands across Ahmedabad. Understanding where heat concentrates and testing practical cooling scenarios requires combining spatial analytics with reliable machine learning evaluation.",
+      "Dense concrete development creates localized heat islands across Ahmedabad. Studying them reliably requires automated ETL validation, clean relational storage, and honest spatial cross-validation.",
     objective:
-      "Compare classical machine learning and a Physics-Informed Neural Network (PINN) across 1,661 city grid cells, while prioritizing honest spatial validation and easy-to-read visual maps.",
+      "Build a reproducible 6-stage Python & SQLite pipeline alongside classical ML and Physics-Informed Neural Network (PINN) benchmarks across 1,661 city grid cells.",
     contribution:
-      "Built the end-to-end Python data workflow, trained Ridge, Random Forest, MLP, and PINN models under spatial block holdouts, verified residual patterns using Moran's I, and created an interactive 6-tab visual explorer.",
+      "Built the 6-stage automated Python & SQLite workflow (1,661 clean rows, 0 duplicates, 3 linked tables + 2 SQL summary views, 5/5 quality tests), trained Ridge, Random Forest, MLP, and PINN models under spatial block holdouts, verified Moran's I residuals, and built both interactive map and pipeline dashboards.",
     architecture:
-      "Spatial Grid Data (1,661 cells) → Python Preprocessing → Model Benchmarks (Ridge / RF / PINN) → Interactive Map & Cooling Simulator",
+      "Raw Grid Inputs (1,661 cells) → 6-Stage Python Validation & Cleaning (0 dupes) → 3 SQLite Tables & 2 SQL Views (5/5 Tests) → Ridge/RF/PINN Benchmarks → Heat Map & Pipeline Dashboards",
     architectureSteps: [
-      { stage: "1. Collect & Clean", detail: "Assembles temperature, vegetation, built-up index, and building density for 1,661 city grid cells." },
-      { stage: "2. Feature Prep", detail: "Normalizes spatial features and prepares 8 km holdout blocks so nearby cells do not leak across splits." },
-      { stage: "3. Model Comparison", detail: "Compares Mean Baseline, Ridge Regression, Random Forest, MLP, and PDE-guided PINN fairly." },
-      { stage: "4. Visual Explorer", detail: "Publishes priority maps, building footprints, cooling scenario sliders, and CSV data exports." },
+      { stage: "1. Validate & Clean (6-Stage ETL)", detail: "Checks 1,661 records for duplicate IDs (0 found), nulls, lat [22, 24] / lon [71.5, 73.5] / NDVI [-1, 1] bounds, and standardized tier labels." },
+      { stage: "2. Store & Test (3 Tables + 2 Views)", detail: "Stores cleaned data across 3 foreign-key/CHECK SQLite tables and 2 analytical SQL views verified by 5 automated unittest quality tests." },
+      { stage: "3. Spatial ML Benchmark", detail: "Compares Mean Baseline, Ridge Regression, Random Forest, MLP, and PDE-guided PINN on non-overlapping 8 km spatial blocks." },
+      { stage: "4. Dual Interactive Dashboards", detail: "Publishes both the Urban Heat Map Explorer (/demos/urban-heat/) and the 6-Stage Pipeline Dashboard (/demos/data-pipeline/)." },
     ],
     results: [
+      "6-stage automated Python & SQLite ETL workflow processed 1,661 / 1,661 records cleanly with 0 duplicate keys, strict cleaning/validation bounds, 3 linked database tables, 2 SQL views, and 5 / 5 automated quality tests passing.",
       "Peak modeled cooling: -0.74 °C surface temperature (-0.29 °C estimated air) under combined cool/green roof & tree scenarios.",
       "Honest finding: Ridge Regression (RMSE 0.396 °C) slightly beat PINN (RMSE 0.405 °C) and Random Forest (0.401 °C) on unseen 8 km blocks.",
-      "PINN physics regularizer reduced heat-equation residual error vs. an unguided neural network (0.748 vs. 0.962) with near-zero spatial error clustering (Moran's I = -0.006).",
-      "Classified 167 Tier-1 Critical grid zones alongside an interactive top-50 hotspot explorer and building map.",
+      "PINN physics regularizer reduced heat-equation residual error vs. an unguided neural network (0.748 vs. 0.962) with near-zero spatial error clustering (Moran's I = -0.006) across 167 Critical grid zones.",
     ],
     limitations:
-      "Research prototype using modeled environmental data for Ahmedabad baseline comparisons rather than real-time city sensor streams.",
+      "Research prototype using modeled environmental data for baseline scenario comparisons alongside an offline batch SQLite ETL workflow, rather than live city IoT streams.",
     metrics: [
-      { label: "Grid Locations", value: "1,661" },
+      { label: "Clean ETL Records", value: "1,661 (0 dupes)" },
+      { label: "SQLite Warehouse", value: "3 Tables · 2 Views" },
+      { label: "Quality / Ridge RMSE", value: "5/5 Tests · 0.396°C" },
       { label: "Peak Modeled Cooling", value: "-0.74 °C" },
-      { label: "Ridge Test RMSE", value: "0.396 °C" },
-      { label: "PINN Test RMSE", value: "0.405 °C" },
     ],
-    tech: ["Python", "PyTorch", "Scikit-learn", "GeoPandas", "Google Earth Engine", "Leaflet", "Chart.js"],
+    tech: ["Python", "SQLite", "SQL", "PyTorch", "Scikit-learn", "GeoPandas", "Leaflet", "Chart.js"],
     github: "https://github.com/Krushilmodi1/urban_heat_mitigation",
     live: "/demos/urban-heat/",
     liveLabel: "Open Urban Heat Map",
+    companionDemo: "/demos/data-pipeline/",
+    companionLabel: "Open 6-Stage Pipeline Dashboard",
     heroImage: "/media/projects/uhm-lst-density.webp",
     heroAlt: "Surface temperature and building density heatmap across Ahmedabad grid cells",
     gallery: [
@@ -341,62 +380,6 @@ export const PROJECTS = [
     ],
   },
   {
-    id: "data-pipeline",
-    slug: "data-pipeline",
-    featured: true,
-    category: "Data Engineering Demonstration",
-    categories: ["Data Engineering", "Data Analytics", "Research & Visualization"],
-    ownership: "Original Pipeline Demonstration",
-    deploymentStatus: "Interactive Pipeline Dashboard",
-    title: "Data Processing & Analysis Pipeline",
-    summary:
-      "A clear end-to-end data pipeline built with Python and SQLite that checks 1,661 urban grid records for quality, stores them across three linked database tables, and passes 5 automated tests.",
-    whatProblem:
-      "Raw research datasets often contain messy fields, missing IDs, or inconsistent numbers that silently break downstream charts and ML models.",
-    whatBuilt:
-      "A standalone Extract, Transform, and Load (ETL) Python workflow, a 3-table relational SQLite database with 2 summary views, an automated test suite, and a 7-tab Pipeline Explorer dashboard.",
-    howWorks:
-      "Reads verified spatial grid files, runs schema and numeric-range checks, loads clean records into foreign-key SQLite tables, executes saved SQL summaries, and verifies exact counts automatically.",
-    whatFound:
-      "All 1,661 records passed coordinate, vegetation, and density validations with zero duplicate keys, grouping heat priority cleanly from 167 Critical zones (mean 32.19 °C) to 830 Monitoring zones (32.03 °C).",
-    whatLearned:
-      "Writing small, automated quality assertions catches silent data drift before analysis ever begins.",
-    problem:
-      "Analytical dashboards only stay trustworthy when every table row passes schema contracts, uniqueness rules, and realistic value limits first.",
-    objective:
-      "Demonstrate transparent Extract, Transform, and Load (ETL) engineering using standard Python, relational SQL modeling, and automated regression tests.",
-    contribution:
-      "Authored the reproducible ETL script, designed the normalized SQLite tables and summary views, wrote automated unittest assertions, and built the plain-English Pipeline Explorer.",
-    architecture:
-      "Raw JSON Data → Schema & Range Validation → 3 Linked SQLite Tables → SQL Summary Views → Automated Tests & Explorer",
-    architectureSteps: [
-      { stage: "1. Collect & Check", detail: "Reads 1,661 grid records and checks for missing IDs, duplicates, and coordinate limits." },
-      { stage: "2. Clean & Store", detail: "Normalizes values into 3 linked SQLite tables with CHECK and FOREIGN KEY rules." },
-      { stage: "3. Summarize & Test", detail: "Queries saved SQL views and verifies all 5 automated unittest assertions in ~0.23s." },
-      { stage: "4. Explore Visually", detail: "Presents clean tables, quality checks, and Tier charts without needing live server queries." },
-    ],
-    results: [
-      "1,661 / 1,661 records loaded cleanly with 0 duplicate keys and 0 null identifiers.",
-      "Enforces SQLite FOREIGN KEY and CHECK bounds on Ahmedabad latitude [22, 24], longitude [71.5, 73.5], and NDVI [-1, 1].",
-      "Computes verified tier summaries via saved SQL views (Tier 1 Critical: 167 cells averaging 32.192 °C vs. Tier 4: 830 cells at 32.025 °C).",
-      "Offline reproducible batch workflow generating precomputed verified summaries rather than real-time streaming.",
-    ],
-    limitations:
-      "Runs offline in Python to generate verified static warehouse summaries; public dashboard explorer provides safe read-only views rather than unrestricted SQL input.",
-    metrics: [
-      { label: "Records Processed", value: "1,661" },
-      { label: "SQLite Tables", value: "3 + 2 Views" },
-      { label: "Quality Tests", value: "5 / 5 PASS" },
-      { label: "Duplicates", value: "0" },
-    ],
-    tech: ["Python", "SQLite", "SQL", "Data Cleaning", "Schema Validation", "Chart.js"],
-    github: "https://github.com/Krushilmodi1/portfolio/tree/main/pipelines",
-    live: "/demos/data-pipeline/",
-    liveLabel: "Open Pipeline Dashboard",
-    heroImage: null,
-    gallery: [],
-  },
-  {
     id: "real-estate-marketplace",
     slug: "real-estate-marketplace",
     featured: false,
@@ -467,11 +450,20 @@ export const PROJECTS = [
 
 export const PROJECT_COMPARISON = [
   {
+    project: "QuickPulse AI",
+    focus: "Data Engineering, ML & BI Operations",
+    dataScale: "6,600 operational + 1,114 evaluation + 600 stream orders",
+    keyMethod: "Kafka, PySpark, PostgreSQL/dbt, Prefect, CatBoost, Gemini & Power BI",
+    verifiedOutcome: "28.8% relative late-delivery cut; +2.04% net contribution; 81 tests",
+    demoUrl: "/demos/quickpulse-ai/",
+    caseSlug: "quickpulse-ai",
+  },
+  {
     project: "Urban Heat Mitigation",
-    focus: "AI & Climate Analytics",
-    dataScale: "1,661 city grid locations",
-    keyMethod: "Ridge Regression, Random Forest & Physics-Guided NN",
-    verifiedOutcome: "Ridge RMSE 0.396 °C; Modeled peak cooling -0.74 °C",
+    focus: "AI, 6-Stage ETL & Climate Analytics",
+    dataScale: "1,661 city grid locations (0 dupes)",
+    keyMethod: "6-Stage SQLite ETL (3+2 Views), Ridge, RF & PINN",
+    verifiedOutcome: "5/5 tests pass; Ridge RMSE 0.396 °C; -0.74 °C cooling",
     demoUrl: "/demos/urban-heat/",
     caseSlug: "urban-heat",
   },
@@ -493,15 +485,6 @@ export const PROJECT_COMPARISON = [
     demoUrl: "/demos/upi-fraudguard/",
     caseSlug: "upi-fraudguard",
   },
-  {
-    project: "Data Processing Pipeline",
-    focus: "Data Engineering & SQL",
-    dataScale: "1,661 spatial records in SQLite",
-    keyMethod: "Schema checks, 3 FK tables, 2 SQL views, unittest",
-    verifiedOutcome: "5 / 5 quality assertions passed; 0 duplicates",
-    demoUrl: "/demos/data-pipeline/",
-    caseSlug: null,
-  },
 ];
 
 export const SKILL_CATEGORIES = [
@@ -509,10 +492,10 @@ export const SKILL_CATEGORIES = [
     domain: "Data Analytics & Business Intelligence",
     summary: "Turning raw tables and survey records into clear, accurate visual stories and business insights.",
     items: [
-      { name: "Data Cleaning & Preparation", status: "Applied + Certified", projectIds: ["data-pipeline", "shortform-video"], proof: "Handled missing values, bounds checks, and survey scaling across 1,661 grid & 207 survey rows." },
-      { name: "Exploratory Data Analysis (EDA)", status: "Applied", projectIds: ["shortform-video", "urban-heat", "upi-fraudguard"], proof: "Distribution analysis, correlation matrices, and cohort comparisons across all three flagship studies." },
-      { name: "Power BI & Tableau", status: "Academic + Workshop", projectIds: ["shortform-video"], proof: "Interactive BI visual storytelling & KPI reporting fundamentals." },
-      { name: "Data Visualization (Chart.js / Matplotlib / Leaflet)", status: "Applied", projectIds: ["urban-heat", "shortform-video", "data-pipeline"], proof: "Built four custom interactive dashboards and publication plots." },
+      { name: "Data Cleaning & Preparation", status: "Applied + Certified", projectIds: ["quickpulse-ai", "shortform-video"], proof: "Handled missing values, quarantine rules, bounds checks, and survey scaling across verified datasets." },
+      { name: "Exploratory Data Analysis (EDA)", status: "Applied", projectIds: ["shortform-video", "urban-heat", "upi-fraudguard"], proof: "Distribution analysis, correlation matrices, and cohort comparisons across primary studies." },
+      { name: "Power BI & Tableau", status: "Academic + Workshop", projectIds: ["quickpulse-ai", "shortform-video"], proof: "Interactive BI semantic modeling & KPI visual storytelling fundamentals." },
+      { name: "Data Visualization (Chart.js / Matplotlib / Leaflet)", status: "Applied", projectIds: ["quickpulse-ai", "urban-heat", "shortform-video"], proof: "Built custom interactive dashboards, maps, and publication plots." },
     ],
   },
   {
@@ -538,18 +521,18 @@ export const SKILL_CATEGORIES = [
     domain: "Data Engineering & Databases",
     summary: "Structuring datasets with reliable schemas, clean transformations, and fast relational queries.",
     items: [
-      { name: "SQL & Relational Modeling", status: "Applied + Academic", projectIds: ["data-pipeline"], proof: "3 foreign-key SQLite tables, indexed queries, and M.Sc. SQL vs. NoSQL comparative study." },
-      { name: "Python ETL & Schema Checks", status: "Applied", projectIds: ["data-pipeline", "urban-heat"], proof: "Automated ingestion, coordinate/range assertions, and unit tests (5 / 5 pass)." },
+      { name: "SQL & Relational Modeling", status: "Applied + Academic", projectIds: ["quickpulse-ai", "urban-heat"], proof: "Star Schema warehouse in PostgreSQL/dbt for QuickPulse AI alongside Urban Heat's 3-table + 2-view SQLite database and M.Sc. SQL vs. NoSQL study." },
+      { name: "Python ETL & Schema Checks", status: "Applied", projectIds: ["quickpulse-ai", "urban-heat"], proof: "Pandera quarantine workflows and Urban Heat's 6-stage Python ETL across 1,661 clean records (0 duplicates, 5 / 5 automated quality tests)." },
       { name: "Spatial Data (GeoPandas / Google Earth Engine)", status: "Applied", projectIds: ["urban-heat"], proof: "Processed Ahmedabad spatial grids, building density, and vegetation layers." },
-      { name: "NoSQL & PostgreSQL / MongoDB", status: "Applied + Academic", projectIds: ["upi-fraudguard", "real-estate-marketplace"], proof: "MongoDB document store for FraudGuard prototype and Supabase/Postgres practice." },
+      { name: "NoSQL & PostgreSQL / MongoDB", status: "Applied + Academic", projectIds: ["quickpulse-ai", "upi-fraudguard", "real-estate-marketplace"], proof: "PostgreSQL warehouse for QuickPulse AI, MongoDB for FraudGuard, and Supabase practice." },
     ],
   },
   {
     domain: "Programming & Supporting Dev Tools",
     summary: "Software engineering fundamentals that help turn models and analyses into usable interactive products.",
     items: [
-      { name: "Python (Pandas, NumPy)", status: "Core Language", projectIds: ["urban-heat", "shortform-video", "upi-fraudguard", "data-pipeline"], proof: "Primary language used across every data, research, and ML project." },
-      { name: "Git, GitHub & Automated Testing", status: "Applied", projectIds: ["data-pipeline", "urban-heat"], proof: "Version-controlled pipelines, unittest regression checks, and public documentation." },
+      { name: "Python (Pandas, NumPy)", status: "Core Language", projectIds: ["quickpulse-ai", "urban-heat", "shortform-video", "upi-fraudguard"], proof: "Primary language used across every data, research, and ML project." },
+      { name: "Git, GitHub & Automated Testing", status: "Applied", projectIds: ["quickpulse-ai", "urban-heat"], proof: "Version-controlled pipelines, Urban Heat's 5 / 5 ETL unittest checks, and QuickPulse automated regression suites." },
       { name: "React, JavaScript & TypeScript (Supporting)", status: "Applied", projectIds: ["upi-fraudguard", "real-estate-marketplace"], proof: "Supporting capability for building interactive portfolio dashboards and web apps." },
     ],
   },
